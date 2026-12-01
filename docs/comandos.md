@@ -35,6 +35,8 @@ Orden en una BD vacía: `migrate` → `seed` → `content:import` → `demo:data
 
 ## 4. Demo local en contenedores (respaldo sin internet)
 
+> Los apartados 4 a 6 son el flujo con Docker y Avahi (Linux). La presentación se hace en el portátil Windows **sin Docker**: apartado 9 y 10.12.
+
 | Comando | Para qué sirve |
 | --- | --- |
 | `mkdir -p storage` | Crea la carpeta de imágenes con tu usuario. Si la crea Docker, es de root y la app no puede escribir |
@@ -104,11 +106,35 @@ Para restaurar el nombre del equipo después de la demo: `sudo hostnamectl set-h
 
 ## 9. Día de la presentación, en orden
 
-1. `docker compose up -d` y `sudo systemctl start avahi-daemon`.
-2. `curl -i http://koma.local/api/health` desde el portátil.
-3. Abrir `http://koma.local` desde el móvil, escribiendo `http://`.
-4. Abrir la web online unos 5 minutos antes para que Render despierte, y comprobar su `/api/health`.
-5. Tener a mano el plan B (zona wifi) y el plan C (entrar por IP).
+En el portátil Windows, **sin Docker**: Node directamente y el PostgreSQL nativo. Es la demo probada del apartado 10.12, que tiene el detalle de cada paso. Todo en **PowerShell**, desde la raíz del repositorio.
+
+**Antes del día (una vez, y otra si hay código nuevo):** prepara el portátil como dice el 10.12 («Preparar el portátil»). Después carga las obras con `python tools/import_comics.py --si` (`comics-inbox/LEEME.txt`, apartado 7) y ejecuta `npm run demo:data`. Haz un ensayo completo con estos mismos pasos.
+
+1. Conecta el portátil a la wifi de la presentación, la misma que los móviles, y comprueba la BD: `Get-Service postgresql-x64-18` debe decir `Running`.
+2. **Terminal 1, la app** (puerto 80):
+
+   ```powershell
+   $ip = (Get-NetIPAddress -AddressFamily IPv4 -InterfaceAlias "Wi-Fi*" | Select-Object -First 1).IPAddress
+   $env:HOST = "0.0.0.0"
+   $env:PORT = "80"
+   $env:APP_URL = "http://koma.local"
+   $env:ALLOWED_ORIGINS = "http://koma.local,http://$ip,http://127.0.0.1,http://localhost"
+   "Plan B para los móviles: http://$ip"
+   node --env-file=.env server/dist/server.js
+   ```
+
+   Si Windows pregunta si permite a Node.js en esta red, pulsa «Permitir».
+3. **Terminal 2, el nombre en la red:** `npm run demo:mdns`.
+4. Comprueba desde el portátil: `curl.exe http://koma.local/api/health` debe devolver `{"status":"ok","db":"ok"}`.
+5. **Terminal 3, la actividad simulada** (idea 24), con la app ya arrancada: `npm run demo:activity`.
+6. Abre `http://koma.local` desde tu móvil, escribiendo `http://` delante. Cada móvil que entra aparece en la terminal 2.
+7. Unos 5 minutos antes, abre la web online para que Render despierte, y comprueba su `/api/health`.
+8. **Si algo falla:**
+   - **Un móvil no resuelve `koma.local` (plan B):** que entre por la dirección `http://<IP>` que imprime la terminal 1.
+   - **Nadie entra, ni por nombre ni por IP:** la wifi aísla a los dispositivos. Activa la zona wifi de un móvil, conecta a ella el portátil y los demás móviles, y reinicia las terminales 1 y 2. Está sin probar, y la zona wifi del propio portátil no sirvió.
+   - **Cambió la IP del portátil:** reinicia la terminal 1, porque `ALLOWED_ORIGINS` lleva la IP.
+   - **Sin internet:** la demo local funciona igual. Solo la web online lo necesita.
+9. **Al terminar:** Ctrl+C en las terminales 1 y 2. No dejes el puerto 80 abierto en una red ajena.
 
 ## 10. Levantar la app en local accesible desde la red
 

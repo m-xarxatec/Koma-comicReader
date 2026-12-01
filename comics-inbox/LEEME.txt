@@ -6,22 +6,18 @@ revisa, las prepara en content/ y las sube a la web con «npm run content:import
 Esta carpeta la ignora git (salvo este archivo): tus obras no se suben al repositorio.
 
 
-1. DOS EQUIPOS, DOS BASES DE DATOS
-----------------------------------
-  Las dos usan la misma URL, la de .env.example:  postgres://koma:koma@localhost:5432/koma
-  Lo que cambia es quién atiende el puerto 5432.
-
-  PC de casa (prepara las obras y las sube online)
+1. DOS EQUIPOS, LOS DOS EN NATIVO (SIN DOCKER)
+----------------------------------------------
+  PC de casa (prepara las obras y las sube online) y portátil (la demo, todo en local) usan lo mismo:
     - PostgreSQL NATIVO de Windows: el servicio «postgresql-x64-18» (usuario koma, contraseña koma,
-      base de datos koma). Arranca solo con Windows.
-    - La BD de Docker NO se usa aquí: no ejecutes «docker compose up -d db» ni «docker compose up».
-      El 5432 ya lo ocupa el servicio nativo y Docker falla con «ports are not available».
-
-  Portátil (la demo, todo en local)
-    - PostgreSQL en DOCKER:  docker compose up -d db   (o «docker compose up» para app + BD).
-    - Si el portátil también tiene un PostgreSQL nativo, páralo antes, porque ocupa el mismo puerto:
-      services.msc → «postgresql-x64-…» → Detener, y tipo de inicio «Manual».
-    - Se comprueba quién tiene el puerto con:  netstat -ano | findstr :5432
+      base de datos koma), que arranca solo con Windows. Es la URL de .env.example:
+        postgres://koma:koma@localhost:5432/koma
+    - La app con Node directamente (npm run dev, o la demo del apartado 10.12 de docs/comandos.md).
+    - Docker NO se usa: ni «docker compose up -d db» ni «docker compose up». El 5432 ya lo ocupa el
+      servicio nativo (Docker falla con «ports are not available»), y en Windows ningún móvil llegaba
+      a la app en Docker (docs/comandos.md, apartado 10).
+    - Comprobar que la BD está en marcha (PowerShell):  Get-Service postgresql-x64-18   → Running
+    - Quién ocupa el puerto:  netstat -ano | findstr :5432
 
   En los dos equipos, una vez por BD nueva:
     npm ci              (si es un clon nuevo)
@@ -104,10 +100,10 @@ Esta carpeta la ignora git (salvo este archivo): tus obras no se suben al reposi
       - Base de datos (la de DATABASE_URL en .env, apartado 1): la obra, sus etiquetas, capítulos y
         viñetas, y una entrada «content.import» en la auditoría.
       - Imágenes: en STORAGE_LOCAL_DIR (por defecto, storage/ en la raíz), con nombres UUID.ext. La web
-        las sirve siempre con URL firmada. El contenedor «app» de Docker monta esta misma carpeta.
+        las sirve siempre con URL firmada.
       - La obra queda publicada al momento («approved»), sin autor de cuenta (no sale en el estudio de
         ningún autor) y con el crédito de autor de la ficha. Se ve en http://localhost:<PORT>/obra/<slug>.
-      - Las dos cosas se conservan: al arrancar la app («npm run dev» o «docker compose up»), las obras
+      - Las dos cosas se conservan: al arrancar la app («npm run dev» o la demo del 10.12), las obras
         ya están ahí. Solo hay que volver a ejecutar el script para añadir obras o capítulos nuevos.
 
   content-adultos/<slug>/
@@ -151,12 +147,15 @@ Esta carpeta la ignora git (salvo este archivo): tus obras no se suben al reposi
 ------------------------------
   comics-inbox/ no viaja con git: cópiala a mano (USB, nube…) a la misma ruta del portátil, con sus
   koma-ficha.json (y los <obra>.koma-ficha.json de los .cbz), para que no vuelva a preguntar nada.
-  No hace falta copiar content/, content-adultos/, storage/ ni la BD: se regeneran. En el portátil:
-    docker compose up -d db
+  No hace falta copiar content/, content-adultos/, storage/ ni la BD: se regeneran. En el portátil
+  (PowerShell, desde la raíz; Get-Service postgresql-x64-18 debe decir Running):
+    npm ci
+    npm run build
     npm run migrate
     npm run seed
     python tools/import_comics.py --si
-    npm run dev          (o «docker compose up» para app + BD en contenedores)
+    npm run demo:data    (opcional: datos del panel del autor)
+  Después, la app: «npm run dev» para probar, o la demo para los móviles en docs/comandos.md, 10.12.
 
 
 8. VOLVER A EJECUTAR O CAMBIAR

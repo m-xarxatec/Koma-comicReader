@@ -2154,3 +2154,10 @@ Las entradas van en orden y agrupadas por bloque. Para verlas todas con su líne
   - Borrar el contenedor `koma-comicreader-db-1`, que quedó creado sin arrancar.
   - Mirar en el navegador la ficha y el lector de una obra importada.
   - Probar el modo con preguntas en una terminal real.
+
+### 2026-12-01 · Pulido · `comics-inbox/LEEME.txt`: el portátil también en nativo
+- **Pedido a la IA:** qué falta para dejar el portátil listo para la presentación, además de cargar los cómics.
+- **Resultado:** el LEEME decía que el portátil usa la BD de Docker. Ahora dice que los dos equipos van en nativo: el PostgreSQL `postgresql-x64-18` y la app con Node. Es la demo probada del 17-nov (`docs/comandos.md`, 10.12). El apartado 7 pasa a `npm ci`, `build`, `migrate`, `seed`, el script y `demo:data`, sin Docker.
+- **Fallos:** la entrada anterior («Decisiones del desarrollador») interpretó «en nativo, así la laptop va sin problemas con Docker» como «el portátil con Docker». Lo correcto es «el portátil sin Docker».
+- **Comprobación (IA):** no aplica, solo documentación.
+- **Ampliación (mismo día):** `docs/comandos.md`, apartado 9 («Día de la presentación»), reescrito con los pasos del 10.12: sin Docker, el PostgreSQL nativo, las terminales de la app, `demo:mdns` y `demo:activity`, `/api/health`, Render y los planes si algo falla. Una nota en el apartado 4 deja los apartados 4 a 6 (Docker y Avahi) como el flujo de Linux. Lo pidió el desarrollador porque la demo va sin Docker.
