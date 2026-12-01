@@ -53,10 +53,10 @@
 ├── client/
 │   ├── public/                 # pages/<página>.html, errors/<código>.html, styles/ (variables.css, layers.css, base.css, components/), icons/ (favicon.svg, sprite.svg, logo, ilustraciones de error, mascota de premium, banner del hero (`koma-hero.webp`), imagen Open Graph (`koma-og.png`) y `tutorials/<id>.webp`, la portada de cada vídeo de Tutoriales, 640 × 360, que genera `/anadir-video`)
 │   └── src/                    # TS → client/dist, servido en /js
-│       ├── pages/              # home, catalog, new-chapters, genres, comic, reader, auth, profile, premium, fake-checkout, author, admin, tutorials, community
-│       ├── components/         # header, comic-card, comment-panel, ad, timer, confirm-dialog (diálogo y aviso flotante del estudio, D2), hero-carousel y home-cover (carrusel del hero y portada de reserva, D22)
-│       ├── services/           # api.ts (todas las peticiones), auth.ts, admin.ts, payments.ts, illustrations.ts
-│       └── utils/              # validate.ts, redirect.ts, catalog.ts, fullscreen.ts, ratio.ts, admin.ts, tutorials.ts, illustrations.ts, author.ts, hero.ts
+│       ├── pages/              # home, catalog, new-chapters, genres, comic, reader, auth, profile, premium, fake-checkout, author, admin, tutorials, community, author-profile
+│       ├── components/         # header, comic-card, comment-panel, ad, timer, confirm-dialog (diálogo y aviso flotante del estudio, D2), hero-carousel y home-cover (carrusel del hero y portada de reserva, D22), author-link (nombre enlazado a la ficha), illustration-board e illustration-detail (mosaico y detalle), own-author y author-edit-form (fichas en /perfil y /admin)
+│       ├── services/           # api.ts (todas las peticiones), auth.ts, admin.ts, payments.ts, illustrations.ts, authors.ts
+│       └── utils/              # validate.ts, redirect.ts, catalog.ts, fullscreen.ts, ratio.ts, admin.ts, tutorials.ts, illustrations.ts, author.ts, authors.ts, hero.ts
 ├── content/ · storage/         # obras a importar · imágenes del driver local (ignorados por git)
 ├── tools/ · comics-inbox/      # import_comics.py, import_illustrations.py, tools/ilustraciones.mjs (lanzador de npm) y sus tests (Python, fuera de la app y de Docker) · obras e ilustraciones de entrada (ignorada por git salvo `LEEME.txt` y `LEEME_ILUSTRACIONES.txt`)
 └── docs/                       # plan_mvp.md, modelo_datos.md, ideas_base.md, casos_de_uso.md, bitacora.md, comandos.md, harness.md

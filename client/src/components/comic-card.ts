@@ -1,4 +1,5 @@
 import { sizeFromRatioToken } from '../utils/ratio.js';
+import { authorLink } from './author-link.js';
 
 export interface TagDto {
   slug: string;
@@ -10,14 +11,20 @@ export interface ComicCardDto {
   slug: string;
   title: string;
   authorCredit: string;
+  authorSlug: string | null; // ficha de autor (/autores/:slug); null si no la tiene
   coverUrl: string | null;
   tags: TagDto[];
 }
 
 const COVER_VARIANTS = ['violet', 'rose', 'blue', 'amber', 'indigo'] as const;
 
-// eager: la portada está en la primera pantalla y se carga sin loading="lazy".
-export function comicCard(comic: ComicCardDto, index: number, eager = false): HTMLElement {
+export interface ComicCardOptions {
+  showAuthor?: boolean; // false en la ficha del propio autor y en la tarjeta de capítulo
+}
+
+// Toda la tarjeta es pulsable hacia la obra (el enlace la cubre, por CSS) y el autor es un enlace aparte, hermano del
+// primero: nunca uno dentro de otro.
+export function comicCard(comic: ComicCardDto, index: number, { showAuthor = true }: ComicCardOptions = {}): HTMLElement {
   const article = document.createElement('article');
   article.className = 'comic-card';
 
@@ -37,7 +44,7 @@ export function comicCard(comic: ComicCardDto, index: number, eager = false): HT
       image.width = size.width;
       image.height = size.height;
     }
-    if (!eager) image.loading = 'lazy';
+    image.loading = 'lazy';
     cover.append(image);
   } else {
     cover.classList.add('comic-card__cover--empty');
@@ -55,11 +62,14 @@ export function comicCard(comic: ComicCardDto, index: number, eager = false): HT
     ...comic.tags.filter((tag) => tag.type === 'genre'),
     ...comic.tags.filter((tag) => tag.type === 'theme'),
   ].map((tag) => tag.name).join(' · ');
-  const author = document.createElement('p');
-  author.className = 'comic-card__author';
-  author.textContent = comic.authorCredit;
-  body.append(title, meta, author);
+  body.append(title, meta);
   link.append(cover, body);
   article.append(link);
+  if (showAuthor) {
+    const author = document.createElement('p');
+    author.className = 'comic-card__author';
+    author.append(authorLink(comic.authorCredit, comic.authorSlug));
+    article.append(author);
+  }
   return article;
 }

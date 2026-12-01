@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="/styles/components/site-footer.css">
   <link rel="stylesheet" href="/styles/components/breadcrumb.css">
   <link rel="stylesheet" href="/styles/components/form.css">
+  <link rel="stylesheet" href="/styles/components/text-link.css">
   <link rel="stylesheet" href="/styles/components/profile-page.css">
   <link rel="stylesheet" href="/styles/components/profile-card.css">
   <link rel="stylesheet" href="/styles/components/status-badge.css">
@@ -140,6 +141,57 @@
             <p class="form__error form__error--form" data-form-error role="alert" hidden></p>
             <div class="profile-card__actions">
               <button class="button button--outline" type="submit" disabled data-needs-js>Cambiar contraseña</button>
+              <p class="form__status" data-form-status role="status"></p>
+            </div>
+          </form>
+        </details>
+      </section>
+
+      <!-- «Mi ficha de autor» (1-dic): PATCH /api/me/author. La arranca components/own-author.ts; sin JS, y para el admin
+           (no tiene ficha), sigue oculta. Sin maxlength ni validación del navegador: bindForm, como el nombre. -->
+      <section class="profile-card profile-card--wide" id="mi-ficha" aria-labelledby="own-author-title" hidden>
+        <div class="profile-card__header">
+          <h2 class="profile-card__title" id="own-author-title">Mi ficha de autor</h2>
+          <p class="profile-card__text">Tu página pública, con tus obras e ilustraciones publicadas y tu nombre de usuario.</p>
+          <p class="profile-card__text" role="status" data-own-author-note></p>
+          <a class="text-link" href="/perfil#mi-ficha" data-own-author-view hidden>Ver mi ficha</a>
+          <button class="button button--outline" type="button" data-own-author-retry hidden>Reintentar</button>
+        </div>
+        <details class="profile-card__edit">
+          <summary class="profile-card__toggle">Editar ficha</summary>
+          <form class="form profile-card__form" id="own-author-form">
+            <div class="form__field">
+              <label class="form__label" for="own-author-bio">Biografía (opcional)</label>
+              <textarea class="form__input form__textarea" id="own-author-bio" name="bio" rows="4" aria-describedby="own-author-bio-hint own-author-bio-error"></textarea>
+              <p class="form__hint" id="own-author-bio-hint">Hasta 500 caracteres.</p>
+              <p class="form__error" id="own-author-bio-error" hidden></p>
+            </div>
+            <p class="form__hint" id="own-author-links-hint">Enlaces completos que empiecen por https://, de hasta 200 caracteres.</p>
+            <div class="form__row">
+                <div class="form__field">
+                  <label class="form__label" for="own-author-website">Web (opcional)</label>
+                  <input class="form__input" id="own-author-website" name="website" type="url" inputmode="url" autocomplete="off" aria-describedby="own-author-links-hint own-author-website-error">
+                  <p class="form__error" id="own-author-website-error" hidden></p>
+                </div>
+                <div class="form__field">
+                  <label class="form__label" for="own-author-instagram">Instagram (opcional)</label>
+                  <input class="form__input" id="own-author-instagram" name="instagram" type="url" inputmode="url" autocomplete="off" aria-describedby="own-author-links-hint own-author-instagram-error">
+                  <p class="form__error" id="own-author-instagram-error" hidden></p>
+                </div>
+                <div class="form__field">
+                  <label class="form__label" for="own-author-x">X (opcional)</label>
+                  <input class="form__input" id="own-author-x" name="x" type="url" inputmode="url" autocomplete="off" aria-describedby="own-author-links-hint own-author-x-error">
+                  <p class="form__error" id="own-author-x-error" hidden></p>
+                </div>
+                <div class="form__field">
+                  <label class="form__label" for="own-author-youtube">YouTube (opcional)</label>
+                  <input class="form__input" id="own-author-youtube" name="youtube" type="url" inputmode="url" autocomplete="off" aria-describedby="own-author-links-hint own-author-youtube-error">
+                  <p class="form__error" id="own-author-youtube-error" hidden></p>
+                </div>
+            </div>
+            <p class="form__error form__error--form" data-form-error role="alert" hidden></p>
+            <div class="profile-card__actions">
+              <button class="button button--primary" type="submit" disabled data-needs-js>Guardar ficha</button>
               <p class="form__status" data-form-status role="status"></p>
             </div>
           </form>

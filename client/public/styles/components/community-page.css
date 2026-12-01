@@ -1,5 +1,5 @@
 /* Comunidad (pages/community.html, CU-18): panel de arriba con el botón principal, tablero, tarjeta de Discord y
-   filtro por etiqueta. El tablero y el detalle van en illustration-board.css; el formulario, en share-dialog.css. */
+   desplegable del filtro. El tablero y el detalle van en illustration-board.css; las etiquetas, en tag-filter.css; el formulario, en share-dialog.css. */
 .community {
   display: grid;
   align-content: start;
@@ -198,41 +198,6 @@
 
 .discord-card__text strong {
   color: var(--color-text);
-}
-
-/* Filtro por etiqueta: enlaces en forma de píldora; la activa, con texto y borde (no solo color). */
-.tag-filter {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.tag-filter__link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: var(--touch-target);
-  max-width: 100%;
-  min-height: var(--touch-target);
-  padding: var(--community-tag-padding);
-  border: var(--border-width) solid var(--color-border-strong);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-  overflow-wrap: anywhere;
-}
-
-.tag-filter__link:hover {
-  border-color: var(--color-secondary);
-  color: var(--color-text);
-}
-
-.tag-filter__link--active {
-  border-color: var(--color-accent);
-  border-width: var(--border-width-strong);
-  color: var(--color-text);
-  font-weight: var(--font-weight-bold);
 }
 
 .community__fold[open] > .community__fold-body {

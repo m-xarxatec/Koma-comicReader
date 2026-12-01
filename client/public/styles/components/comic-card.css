@@ -8,6 +8,7 @@
 }
 
 .comic-card {
+  position: relative;
   min-width: 0;
   overflow: hidden;
   border: var(--border-width) solid var(--color-border);
@@ -25,11 +26,23 @@
 
 .comic-card__link {
   display: block;
-  height: 100%;
   border-radius: inherit; /* el anillo de foco sigue las esquinas redondeadas de la tarjeta */
 }
 
+/* El enlace a la obra cubre toda la tarjeta; el del autor, posicionado y después en el DOM, queda encima. */
+.comic-card__link::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  content: '';
+}
+
 .comic-card__link:focus-visible {
+  outline: none;
+}
+
+.comic-card__link:focus-visible::after {
+  outline: var(--focus-ring) solid var(--color-focus);
   outline-offset: calc(-1 * var(--focus-ring));
 }
 
@@ -80,6 +93,13 @@
   margin-top: var(--space-1);
   color: var(--color-text-muted);
   font-size: var(--font-size-home-card-meta);
+}
+
+/* Fuera del enlace a la obra: ocupa el relleno inferior del cuerpo, así que la tarjeta mide lo mismo. */
+.comic-card__author {
+  margin-top: calc(var(--space-1) - var(--space-3));
+  padding: 0 var(--space-3) var(--space-3);
+  overflow-wrap: anywhere;
 }
 
 @media (hover: hover) {

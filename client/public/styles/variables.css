@@ -458,6 +458,9 @@
   --community-board-columns-wide: 4;
   --community-board-gap: var(--space-3);
   --community-tile-caption-padding: var(--space-2) var(--space-3);
+  --community-tile-author-margin: calc(var(--space-1) - var(--space-2)); /* sobre el relleno inferior del título */
+  --community-tile-author-padding: 0 var(--space-3) var(--space-2);
+  --community-tile-image-radius: calc(var(--radius-md) - var(--border-width)) calc(var(--radius-md) - var(--border-width)) 0 0;
   --community-tag-padding: 0 var(--space-3);
   --community-discord-padding: var(--space-4);
   --community-discord-text-basis: 16rem; /* por debajo, el botón baja a otra línea */
@@ -479,6 +482,21 @@
   --own-illustrations-ease: var(--community-ease);
   --illustration-entry-offset: var(--space-2);
   --illustration-entry-range: entry 0% entry 85%;
+}
+
+/* Ficha de autor (/autores/:slug, 1-dic); el avatar, con los colores del de /perfil. */
+:root {
+  --author-profile-padding: var(--space-4) var(--space-12);
+  --author-profile-gap: var(--space-8); /* entre la cabecera y cada sección */
+  --author-profile-head-gap: var(--space-4);
+  --author-profile-head-padding: var(--space-panel);
+  --author-profile-text-gap: var(--space-3);
+  --author-profile-avatar-size: 84px;
+  --author-profile-avatar-size-medium: 120px;
+  --font-size-author-profile-avatar: 2.4rem;
+  --font-size-author-profile-avatar-medium: 3.4rem;
+  --measure-author-bio: 65ch;
+  --author-profile-link-padding: 0 var(--space-4);
 }
 
 /* Perfil (/perfil, bloque 3): valores de la maqueta (perfil/index.html y account.css), salvo el relleno

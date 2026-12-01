@@ -1,3 +1,4 @@
+import { authorEditForm } from '../components/author-edit-form.js';
 import {
   changeUser,
   deleteComment,
@@ -23,6 +24,7 @@ import {
   type ReviewItemDto,
 } from '../services/admin.js';
 import { errorMessage, type ApiError, type ApiResult } from '../services/api.js';
+import { listAuthors, saveAuthor, type AdminAuthorDto } from '../services/authors.js';
 import { withdrawIllustration } from '../services/illustrations.js';
 import {
   AUDIT_ACTIONS,
@@ -38,9 +40,10 @@ import {
   reasonProblem,
   settingProblem,
 } from '../utils/admin.js';
+import { authorHref, authorInput, authorKindLabel, authorLinks } from '../utils/authors.js';
 import { bindForm, failureOutcome } from '../utils/validate.js';
 
-// /admin (contratos de los bloques 4, 5 y 6): estadísticas (CU-39), cola de aprobación, ilustraciones (RN-22), comentarios, usuarios, parámetros y auditoría. Cada sección pide
+// /admin (contratos de los bloques 4, 5 y 6): estadísticas (CU-39), cola de aprobación, ilustraciones (RN-22), comentarios, usuarios, fichas de autor (1-dic), parámetros y auditoría. Cada sección pide
 // su lista a /api/admin/*; los filtros van a la API. Todo dato se pinta con textContent. Lo que decide es el servidor:
 // aquí solo se ocultan o desactivan botones (p. ej. los de la propia cuenta).
 
@@ -249,7 +252,7 @@ function focusList(view: ListView): void {
   target?.focus();
 }
 
-function showRows(view: ListView, rows: HTMLTableRowElement[], empty: string, total = rows.length): void {
+function showRows(view: ListView, rows: HTMLElement[], empty: string, total = rows.length): void {
   view.rows?.replaceChildren(...rows);
   if (view.table) view.table.hidden = rows.length === 0;
   if (view.message) view.message.textContent = rows.length === 0 ? empty : '';
@@ -615,6 +618,82 @@ async function loadUsers(): Promise<void> {
   updatePager(usersView, usersState, result.data, loadUsers);
 }
 
+// --- Autores (fichas de autor, 1-dic) ---
+
+const authorsView = listView('authors');
+const authorsState: Paged = { page: 1, filters: {} };
+
+function authorItem(author: AdminAuthorDto): HTMLLIElement {
+  const item = el('li', 'admin-authors__item');
+  const info = el('div', 'admin-authors__info');
+  info.append(
+    el('span', 'admin-page__strong', author.name),
+    el('span', 'admin-page__small', `${author.isAccount ? 'Cuenta' : 'Importado'} · /autores/${author.slug}`),
+  );
+  if (author.bio) info.append(el('span', 'admin-page__comment', author.bio));
+  const links = authorLinks(author.links).map(({ href }) => href);
+  if (links.length > 0) info.append(el('span', 'admin-page__small', links.join(' · ')));
+
+  const view = el('a', 'text-link', 'Ver ficha');
+  view.href = authorHref(author.slug);
+  view.setAttribute('aria-label', `Ver ficha de ${author.name}`);
+
+  let form: HTMLFormElement | null = null;
+  const close = () => {
+    form?.remove();
+    form = null;
+    edit.setAttribute('aria-expanded', 'false');
+  };
+  const edit = actionButton('Editar', () => {
+    if (form) {
+      close();
+      return;
+    }
+    form = authorEditForm(author, {
+      onSave: async (values) => {
+        const result = await saveAuthor(author.id, {
+          ...authorInput(values),
+          ...((values['kind'] === 'person' || values['kind'] === 'publisher') && { kind: values['kind'] }),
+        });
+        // 404 o 409: la ficha cambió en otra pestaña; se recarga para verlo.
+        if (!result.ok && result.status !== 404 && result.status !== 409) return failureOutcome(result.status, result.error);
+        announce(result.ok ? `Ficha de «${author.name}» guardada.` : errorMessage(result.error));
+        await Promise.all([loadAuthors(), loadAudit()]);
+        focusList(authorsView);
+        return { ok: true };
+      },
+      onCancel: () => {
+        close();
+        edit.focus();
+      },
+    });
+    edit.setAttribute('aria-expanded', 'true');
+    item.append(form);
+    form.querySelector<HTMLElement>('.form__input')?.focus();
+  });
+  edit.setAttribute('aria-expanded', 'false');
+  edit.setAttribute('aria-label', `Editar la ficha de ${author.name}`);
+
+  const actions = el('div', 'admin-authors__actions');
+  actions.append(badge(authorKindLabel(author.kind)), view, edit);
+  item.append(info, actions);
+  return item;
+}
+
+async function loadAuthors(): Promise<void> {
+  if (authorsView.count) authorsView.count.textContent = '';
+  const request = ++authorsView.request;
+  const result = await listAuthors(authorsState.page);
+  if (request !== authorsView.request) return;
+  if (!result.ok) {
+    showError(authorsView, result.error);
+    return;
+  }
+  if (pageOutOfRange(authorsState, result.data)) return loadAuthors();
+  showRows(authorsView, result.data.authors.map(authorItem), 'Todavía no hay fichas de autor.', result.data.total);
+  updatePager(authorsView, authorsState, result.data, loadAuthors);
+}
+
 // --- Parámetros (CU-36) ---
 
 async function setUpSettings(): Promise<void> {
@@ -814,4 +893,4 @@ bindFilters('comments', commentsView, commentsState, loadComments);
 bindFilters('users', usersView, usersState, loadUsers);
 bindFilters('audit', auditView, auditState, loadAudit);
 fillAuditFilters();
-void Promise.all([loadStats(), loadReview(), loadIllustrations(), loadComments(), loadUsers(), setUpSettings(), loadAudit()]);
+void Promise.all([loadStats(), loadReview(), loadIllustrations(), loadComments(), loadUsers(), loadAuthors(), setUpSettings(), loadAudit()]);

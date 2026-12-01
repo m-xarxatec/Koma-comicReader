@@ -1,5 +1,6 @@
 import { HERO_INTERVAL_MS, nextSlide, shouldRotate } from '../utils/hero.js';
 import { sizeFromRatioToken } from '../utils/ratio.js';
+import { authorLink } from './author-link.js';
 import type { ComicCardDto } from './comic-card.js';
 import { prepareCover } from './home-cover.js';
 
@@ -41,10 +42,12 @@ function comicSlide(comic: ComicCardDto): HTMLElement {
   // El nombre accesible lleva el título: «Ver obra» solo no dice cuál.
   link.append(icon('icon-book'), ' Ver obra', text('span', 'visually-hidden', `: ${comic.title}`), ' ', icon('icon-arrow', true));
   actions.append(link);
+  const author = text('p', 'hero__description', '');
+  author.append(authorLink(comic.authorCredit, comic.authorSlug, true));
   copy.append(
     text('p', 'eyebrow', genre),
     text('h2', 'hero__title', comic.title),
-    text('p', 'hero__description', comic.authorCredit),
+    author,
     actions,
   );
 

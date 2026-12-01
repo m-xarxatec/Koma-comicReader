@@ -1,0 +1,39 @@
+/* Nombre de un autor enlazado a su ficha (components/author-link.ts), en tarjetas, ficha de obra, hero e ilustraciones.
+   No cambia el tamaño de lo que lo contiene: el área táctil llega a 44 px con un pseudoelemento. */
+.author-link {
+  position: relative; /* por encima del enlace o el botón que cubre la tarjeta */
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  transition: color var(--duration-fast);
+}
+
+.author-link::after {
+  position: absolute;
+  inset: min(0px, (100% - var(--touch-target)) / 2);
+  content: '';
+}
+
+/* Dentro de una frase («Por …», «De … · fecha»): no se distingue solo por el color. */
+.author-link--text {
+  text-decoration: underline;
+}
+
+.author-link:focus-visible,
+.author-link:active {
+  color: var(--color-accent-soft);
+  text-decoration: underline;
+}
+
+@media (hover: hover) {
+  .author-link:hover {
+    color: var(--color-accent-soft);
+    text-decoration: underline;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .author-link {
+    transition: none;
+  }
+}

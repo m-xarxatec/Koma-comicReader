@@ -82,6 +82,9 @@ export function boardQueryString(state: BoardState): string {
   return query === '' ? '' : `?${query}`;
 }
 
+// Enlace al tablero de /comunidad con ese filtro y esa página.
+export const boardHref = (state: BoardState) => `/comunidad${boardQueryString(state)}#tablero`;
+
 export const pageCount = (total: number, pageSize: number) => Math.ceil(total / pageSize);
 
 // Qué muestra la paginación del tablero y de «Mis ilustraciones»: nada con una sola página; más allá de la última

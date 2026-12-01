@@ -12,11 +12,12 @@ export interface IllustrationDto {
   width: number; // px, para reservar el hueco en el tablero
   height: number;
   tags: string[]; // slugs; se pintan como «#slug»
-  author: { displayName: string };
+  author: { displayName: string; slug: string | null }; // slug: ficha de autor (/autores/:slug); null sin ficha
   publishedAt: string; // ISO 8601
 }
 
-export interface OwnIllustrationDto extends Omit<IllustrationDto, 'publishedAt'> {
+export interface OwnIllustrationDto extends Omit<IllustrationDto, 'author' | 'publishedAt'> {
+  author: { displayName: string };
   status: 'pending' | 'approved' | 'rejected';
   rejectionReason: string | null;
   publishedAt: string | null;

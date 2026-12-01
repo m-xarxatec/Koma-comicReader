@@ -2345,3 +2345,17 @@ Las entradas van en orden y agrupadas por bloque. Para verlas todas con su líne
 - **Fallos:** el agente de `claude1` se paró a medias (límite de 5 horas). El siguiente corrigió lo heredado: marcas combinantes y espacios Unicode de la migración, distintos de los de JS, y cuatro tests mal escritos o inestables. `featured-comics.test.ts` («si no llegan a 6…») falló una vez en unas 14 pasadas del agente; sin diagnosticar.
 - **Comprobación (IA):** `npm run typecheck` sin errores, `npm test` 377/377 y `npm run test:api` 432/432.
 - **Pendiente (desarrollador):** `npm run migrate` en local y en el portátil.
+
+### 2026-12-01 · Pulido · Fichas de autor: parte visible
+- **Pedido a la IA:** la página de cada autor, sencilla; que cada nombre de autor sea un enlace a su ficha; y editar los datos en `/perfil` y en `/admin`. Con un agente (cuenta 2, Opus).
+- **Resultado:**
+  - `/autores/:slug`: inicial, tipo, biografía, enlaces, obras e ilustraciones con «Ver más».
+  - Autor enlazado en tarjetas, carrusel, ficha de obra y mosaico y detalle de ilustraciones. En «Nuevos capítulos» no, porque esas tarjetas no muestran el autor.
+  - «Mi ficha de autor» en `/perfil` y «Autores» en `/admin`. Enlaces solo `https`, con `noopener noreferrer nofollow ugc`.
+  - El mosaico, el detalle y las etiquetas salen de `community.ts` a componentes compartidos. La API no cambia.
+- **Tests:** nuevos `client-authors` (unitario, 17) y `authors-pages` (API, 4); según el agente, se vieron fallar. Ningún test existente cambia.
+- **Decisiones del desarrollador:** los agentes, de momento, con la cuenta 2.
+- **Fallos:** el servidor de desarrollo aplicó la migración 011 a medias de escribir, al reiniciarse solo. La base local quedó con una versión antigua de `author_credit_key`; el desarrollador la sustituyó por la del archivo y rehízo su índice. `proteger-secretos` bloqueó a la IA una consulta a la base local y la hizo el desarrollador.
+- **Aprendizaje:** con `npm run dev` en marcha, una migración se aplica en cuanto entra en `server/src/db/migrations/`: se escribe fuera y se copia terminada.
+- **Comprobación (IA):** `npm run typecheck` sin errores, `npm test` 394/394 y `npm run test:api` 436/436.
+- **Comprobación (desarrollador):** las fichas, en el navegador; aprobadas.

@@ -1,3 +1,4 @@
+import { authorLink } from '../components/author-link.js';
 import type { ComicCardDto, TagDto } from '../components/comic-card.js';
 import { api } from '../services/api.js';
 import { getMe } from '../services/auth.js';
@@ -213,7 +214,7 @@ function renderComic(comic: ComicDto): void {
   }
   if (synopsis) synopsis.textContent = comic.synopsis;
   if (author) {
-    author.textContent = `Por ${comic.authorCredit}`;
+    author.replaceChildren('Por ', authorLink(comic.authorCredit, comic.authorSlug, true));
     author.hidden = false;
   }
   // RN-07: el nombre del autor que la publicó o, si es importada, la plataforma.

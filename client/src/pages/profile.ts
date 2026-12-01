@@ -1,3 +1,4 @@
+import { setUpOwnAuthor } from '../components/own-author.js';
 import { setUpOwnIllustrations } from '../components/own-illustrations.js';
 import { errorMessage } from '../services/api.js';
 import { changePassword, updateProfile } from '../services/auth.js';
@@ -123,6 +124,9 @@ async function setUpPremium(premiumCard: HTMLElement, until: string): Promise<vo
 
 const premiumCard = document.querySelector<HTMLElement>('.profile-card--premium');
 if (premiumCard?.dataset['plan'] === 'premium' && until) void setUpPremium(premiumCard, until);
+
+// «Mi ficha de autor» (1-dic): el admin no tiene.
+if (premiumCard?.dataset['plan'] !== 'admin') setUpOwnAuthor();
 
 // «Mis ilustraciones» (D7; aquí desde el 1-dic): no para el admin, que no publica (D4). Llega oculta, así que con
 // /perfil#mis-ilustraciones el navegador no pudo bajar hasta ella: al pintarla, el foco va a su título.

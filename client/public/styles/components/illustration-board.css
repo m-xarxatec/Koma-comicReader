@@ -1,4 +1,4 @@
-/* Tablero de ilustraciones de /comunidad: columnas CSS (cada imagen conserva su proporción; width y height en el
+/* Tablero de ilustraciones de /comunidad y /autores/:slug: columnas CSS (cada imagen conserva su proporción; width y height en el
    <img> reservan el hueco) y detalle de una ilustración en un <dialog> (D8). */
 .illustration-board {
   columns: var(--community-board-columns);
@@ -17,25 +17,18 @@
   break-inside: avoid;
 }
 
-/* Cada ilustración es un botón que abre el detalle. */
+/* Cada ilustración es un botón que abre el detalle y que cubre toda la pieza; el enlace al autor, posicionado y después
+   en el DOM, queda encima. Sin recortar: el área táctil del enlace sobresale un poco por abajo. */
 .illustration-tile {
-  display: block;
-  width: 100%;
-  padding: 0;
-  overflow: hidden;
-  min-height: var(--touch-target);
+  position: relative;
   border: var(--border-width) solid var(--color-border-strong);
   border-radius: var(--radius-md);
   background: var(--color-surface);
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
   transition: border-color var(--duration-fast) var(--community-ease), transform var(--duration-fast) var(--community-ease);
 }
 
 .illustration-tile:hover,
-.illustration-tile:focus-visible {
+.illustration-tile:has(.illustration-tile__open:focus-visible) {
   border-color: var(--color-secondary);
   transform: translateY(var(--lift-hover));
 }
@@ -45,26 +38,55 @@
   transform: none;
 }
 
+.illustration-tile__open {
+  display: block;
+  width: 100%;
+  min-height: var(--touch-target);
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.illustration-tile__open::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  content: '';
+}
+
+.illustration-tile__open:focus-visible {
+  outline: none;
+}
+
+.illustration-tile__open:focus-visible::after {
+  outline: var(--focus-ring) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+}
+
 .illustration-tile__image {
   display: block;
   width: 100%;
   height: auto;
+  border-radius: var(--community-tile-image-radius);
   background: var(--color-surface-soft);
 }
 
-.illustration-tile__caption {
-  display: grid;
-  gap: var(--space-1);
+.illustration-tile__title {
+  display: block;
   padding: var(--community-tile-caption-padding);
   border-top: var(--border-width) solid var(--color-border);
-}
-
-.illustration-tile__title {
   font-size: var(--font-size-sm);
   overflow-wrap: anywhere;
 }
 
 .illustration-tile__author {
+  margin-top: var(--community-tile-author-margin);
+  padding: var(--community-tile-author-padding);
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
   overflow-wrap: anywhere;
@@ -186,7 +208,7 @@
   }
 
   .illustration-tile:hover,
-  .illustration-tile:focus-visible {
+  .illustration-tile:has(.illustration-tile__open:focus-visible) {
     transform: none;
   }
 }

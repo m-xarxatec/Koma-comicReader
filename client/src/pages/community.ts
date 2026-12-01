@@ -1,9 +1,11 @@
+import { illustrationTile, tagLink } from '../components/illustration-board.js';
+import { setUpIllustrationDetail } from '../components/illustration-detail.js';
 import { errorMessage } from '../services/api.js';
 import { getMe, type UserDto } from '../services/auth.js';
-import { getBoard, publishIllustration, type IllustrationDto, type TagCountDto } from '../services/illustrations.js';
+import { getBoard, publishIllustration, type TagCountDto } from '../services/illustrations.js';
 import {
   OWN_ILLUSTRATIONS_URL,
-  boardQueryString,
+  boardHref,
   illustrationDescriptionProblem,
   illustrationTagsProblem,
   illustrationTitleProblem,
@@ -13,7 +15,6 @@ import {
   paginationView,
   readBoardState,
   shareAction,
-  type BoardState,
 } from '../utils/illustrations.js';
 import { bindForm, failureOutcome } from '../utils/validate.js';
 
@@ -21,7 +22,7 @@ import { bindForm, failureOutcome } from '../utils/validate.js';
 // - Panel de arriba con un botón principal según la sesión: entrar, «Compartir ilustración» (abre el formulario en un
 //   <dialog>) o, para el admin, su panel (D4). «Mis ilustraciones» está en /perfil (D7, 1-dic).
 // - Tablero público en columnas, con filtro por etiqueta y páginas: su estado vive en la URL (enlaces normales).
-// - Detalle en un <dialog> (D8).
+// - Cada ilustración y su detalle en un <dialog> (D8): components/illustration-board.ts e illustration-detail.ts.
 // Todo dato de usuario se pinta con textContent; las imágenes llevan la URL firmada que da la API.
 
 const store = {
@@ -29,9 +30,6 @@ const store = {
   user: null as UserDto | null,
   canShare: false,
 };
-
-const dateFormat = new Intl.DateTimeFormat('es-ES', { dateStyle: 'medium' });
-const formatDate = (iso: string) => dateFormat.format(new Date(iso));
 
 const find = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector);
 
@@ -77,64 +75,9 @@ function renderPagination(nav: HTMLElement | null, page: number, pages: number, 
   );
 }
 
-// --- Detalle (D8) ---
-
-const detail = find<HTMLDialogElement>('#illustration-detail');
-
-function openDetail(illustration: IllustrationDto): void {
-  if (!detail) return;
-  const title = detail.querySelector<HTMLElement>('#illustration-detail-title');
-  const image = detail.querySelector<HTMLImageElement>('[data-detail-image]');
-  const meta = detail.querySelector<HTMLElement>('[data-detail-meta]');
-  const description = detail.querySelector<HTMLElement>('[data-detail-description]');
-  const tags = detail.querySelector<HTMLElement>('[data-detail-tags]');
-  if (title) title.textContent = illustration.title;
-  if (image) {
-    image.width = illustration.width;
-    image.height = illustration.height;
-    image.alt = illustration.title;
-    image.src = illustration.url;
-  }
-  if (meta) meta.textContent = `De ${illustration.author.displayName} · ${formatDate(illustration.publishedAt)}`;
-  if (description) {
-    description.textContent = illustration.description ?? '';
-    description.hidden = illustration.description === null;
-  }
-  if (tags) {
-    tags.replaceChildren(
-      ...illustration.tags.map((tag) => {
-        const item = document.createElement('li');
-        item.append(tagLink(tag, `#${tag}`, false));
-        return item;
-      }),
-    );
-    tags.hidden = illustration.tags.length === 0;
-  }
-  detail.showModal();
-}
-
-// Al cerrar se suelta la imagen: no sigue descargándose ni queda la anterior al abrir otra.
-detail?.addEventListener('close', () => detail.querySelector<HTMLImageElement>('[data-detail-image]')?.removeAttribute('src'));
-// Un clic en el fondo (fuera de la caja) cierra el detalle. El fondo y el relleno de la caja tienen el mismo target
-// (el propio <dialog>), así que se mira si el punto cae fuera del rectángulo. Con teclado (Enter o Espacio en un
-// botón) el clic llega sin coordenadas: no cuenta.
-detail?.addEventListener('click', (event) => {
-  if (event.target !== detail || (event.clientX === 0 && event.clientY === 0)) return;
-  const box = detail.getBoundingClientRect();
-  const outside = event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom;
-  if (outside) detail.close();
-});
-
 // --- Tablero ---
 
-const boardLink = (state: BoardState) => `/comunidad${boardQueryString(state)}#tablero`;
-
-function tagLink(tag: string, text: string, current: boolean): HTMLAnchorElement {
-  const link = element('a', current ? 'tag-filter__link tag-filter__link--active' : 'tag-filter__link', text);
-  link.href = boardLink({ tag, page: 1 });
-  if (current) link.setAttribute('aria-current', 'true');
-  return link;
-}
+const openDetail = setUpIllustrationDetail();
 
 function renderTags(tags: readonly TagCountDto[]): void {
   const nav = find('[data-board-tags]');
@@ -145,35 +88,12 @@ function renderTags(tags: readonly TagCountDto[]): void {
   nav.hidden = shown.length === 0;
   if (nav.hidden) return;
   const all = element('a', store.board.tag ? 'tag-filter__link' : 'tag-filter__link tag-filter__link--active', 'Todas');
-  all.href = boardLink({ tag: null, page: 1 });
+  all.href = boardHref({ tag: null, page: 1 });
   if (!store.board.tag) all.setAttribute('aria-current', 'true');
   nav.append(all);
   for (const { tag, count } of shown) {
     nav.append(tagLink(tag, count > 0 ? `#${tag} (${count})` : `#${tag}`, tag === store.board.tag));
   }
-}
-
-function boardTile(illustration: IllustrationDto): HTMLLIElement {
-  const item = element('li', 'illustration-board__item');
-  const button = element('button', 'illustration-tile');
-  button.type = 'button';
-  button.setAttribute('aria-haspopup', 'dialog');
-  const caption = element('span', 'illustration-tile__caption');
-  caption.append(
-    element('strong', 'illustration-tile__title', illustration.title),
-    element('span', 'illustration-tile__author', `De ${illustration.author.displayName}`),
-  );
-  // width y height reservan el hueco antes de que llegue la imagen. alt vacío: el título ya está en el pie.
-  const image = element('img', 'illustration-tile__image');
-  image.width = illustration.width;
-  image.height = illustration.height;
-  image.alt = '';
-  image.loading = 'lazy';
-  image.src = illustration.url;
-  button.append(image, caption);
-  button.addEventListener('click', () => openDetail(illustration));
-  item.append(button);
-  return item;
 }
 
 async function loadBoard(): Promise<void> {
@@ -191,7 +111,7 @@ async function loadBoard(): Promise<void> {
   }
   const { illustrations, tags, total, pageSize } = result.data;
   renderTags(tags);
-  list.replaceChildren(...illustrations.map(boardTile));
+  list.replaceChildren(...illustrations.map((illustration) => illustrationTile(illustration, () => openDetail(illustration))));
   const filter = store.board.tag ? ` con la etiqueta #${store.board.tag}` : '';
   if (illustrations.length === 0) {
     message.textContent =
@@ -201,7 +121,7 @@ async function loadBoard(): Promise<void> {
   }
   message.hidden = message.textContent === '';
   if (status) status.textContent = total === 1 ? `1 ilustración${filter}.` : `${total} ilustraciones${filter}.`;
-  renderPagination(find('[data-board-pagination]'), store.board.page, pageCount(total, pageSize), (page) => boardLink({ ...store.board, page }));
+  renderPagination(find('[data-board-pagination]'), store.board.page, pageCount(total, pageSize), (page) => boardHref({ ...store.board, page }));
 }
 
 // --- Compartir (D2–D6): botón principal y formulario en su <dialog> ---

@@ -1,4 +1,4 @@
-import { comicCard, type ComicCardDto } from './comic-card.js';
+import { comicCard, type ComicCardDto, type ComicCardOptions } from './comic-card.js';
 
 // Portada con la inicial de reserva (home-cover.css): la letra queda detrás de la imagen y se ve si la obra no
 // tiene portada o su URL firmada ya no responde. Solo presentación: el contenedor es decorativo.
@@ -14,8 +14,8 @@ export function prepareCover(cover: HTMLElement, title: string): void {
 }
 
 // Tarjeta de la portada y del catálogo, con la inicial de reserva.
-export function homeCard(comic: ComicCardDto, index: number): HTMLElement {
-  const card = comicCard(comic, index);
+export function homeCard(comic: ComicCardDto, index: number, options?: ComicCardOptions): HTMLElement {
+  const card = comicCard(comic, index, options);
   const cover = card.querySelector<HTMLElement>('.comic-card__cover');
   if (cover) prepareCover(cover, comic.title);
   return card;

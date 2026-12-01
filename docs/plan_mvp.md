@@ -352,6 +352,7 @@ Cada página HTML funciona y se entiende sin JavaScript a nivel de estructura; T
 | Nuevos capítulos (`new-chapters`) | — | Migas; `<article>` por obra con `<h3>` y `<time datetime>`; estado con `role="status"` y «Ver más» |
 | Géneros (`genres`) | — | Migas; un enlace por género (`genre-tile`) al catálogo filtrado; estado con `role="status"` |
 | Ficha (`comic`) | 02 | `<article>` con `<h1>`, `<dl>` para autor, publicado por, licencia y etiquetas; capítulos en `<ol>` |
+| Ficha de autor (`author-profile`) | — | Migas; `<h1>` con el nombre (servidor); secciones «Obras» (`<article>`) e «Ilustraciones» (`<ul>`, detalle en `<dialog>`), ocultas si están vacías; estado con `role="status"` y «Ver más» |
 | Lector (`reader`) | 03, 05, 06, 12 | `<main>` con una `<figure id="v-n">` por viñeta e `<img alt>`; icono de comentarios con contador = `<button aria-label>`; panel = `<dialog>` |
 | Registro / login (`auth`) | 07, 08 | `<form>` con `<label for>`, `autocomplete`, `required`, `minlength` |
 | Premium | 21 | `<section>` con precio y `<form method="post">` hacia la API |
@@ -1559,6 +1560,7 @@ Aprobadas por el desarrollador el 1-dic, con su tabla (`011_authors`, `docs/mode
 - `links = { website, instagram, x, youtube }`, cada uno `string | null`. URL absoluta `https:` de 200 caracteres como mucho, sin usuario, contraseña ni puerto; las redes, solo con su dominio exacto (también `www.` y `m.`): instagram.com; x.com o twitter.com; youtube.com o youtu.be. Se guarda normalizada.
 - Cuenta suspendida (RN-15): la ficha se ve con sus obras, con `bio` y `links` en null.
 - Sin cambios, ni se escribe ni se audita.
+- **Cliente:** el nombre del autor enlaza a `/autores/<slug>` en las tarjetas de obra, la ficha, el hero y las ilustraciones (mosaico y detalle); sin ficha, texto. Nunca va dentro de otro enlace o botón: el enlace de la obra (o el botón de la ilustración) cubre la pieza por CSS y el del autor queda encima. En la propia ficha, obras e ilustraciones no repiten el autor. Los enlaces de la ficha, solo `https:`, en otra pestaña y con `rel="noopener noreferrer nofollow ugc"`. `/perfil` (no admin) lleva «Mi ficha de autor»; `/admin`, «Autores», como lista para editar en línea.
 
 ### Reemplazo de capítulos importados (D12, D13)
 
