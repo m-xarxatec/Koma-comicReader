@@ -2388,3 +2388,17 @@ Las entradas van en orden y agrupadas por bloque. Para verlas todas con su líne
 - **Comprobación (IA):** `npm run typecheck` sin errores, `npm test` 416/416 y `npm run test:api` 459/459.
 - **Comprobación (desarrollador):** corazones y favoritos, en el navegador; aprobados.
 - **Pendiente:** revisión de las fichas y los corazones con los agentes `auditor` y `frontend`.
+
+### 2026-12-02 · Pulido · Correcciones de la revisión de fichas, corazones y Comunidad
+- **Pedido a la IA:** revisar la tanda del 1-dic y corregir lo que saliera. Con agentes (cuenta 2, Opus).
+- **Revisión (agentes `auditor` y `frontend`):** aptos con observaciones, 0 bloqueantes, 2 medios y 13 menores. Los cambios de tests anotados coinciden con el código.
+- **Resultado:**
+  - Cliente: autor sin enlace en la vista previa; «Ver más» de Favoritos no pierde elementos al quitar a la vez; «Mis ilustraciones» sin páginas cruzadas y con aviso flotante; «Mi ficha» desactivada hasta cargar; compartir se reabre si falla con el diálogo cerrado; la etiqueta del detalle lo cierra; tablero con `role="status"` y «Reintentar»; hora de reintento en el 429 del corazón.
+  - Servidor y cliente: los sustitutos UTF-16 sueltos se rechazan con 400 (antes, 500 en la biografía).
+  - `docs/plan_mvp.md`: `entityType` y riesgos aceptados.
+- **Tests:** nuevos `client-review-fixes` (14) y `review-fixes` (API, 3). Se vieron fallar 12 y 2; dos de «Mis ilustraciones» se comprobaron quitando el arreglo. No fallaron antes «ningún GET crea fichas» ni el del DELETE que falla. Tres puntos se prueban leyendo el código. Ningún test existente cambia.
+- **Decisiones del desarrollador:** se acepta que una cuenta reserve el slug de un nombre ajeno (las obras nunca se mezclan) y que «Ver ficha» de `/admin` pueda dar 404.
+- **Fallos:** el agente ejecutó una vez `reset-test-db.js` directamente con `--env-file`, fuera de `npm run test:api`; solo reinició `koma_test`.
+- **Sin corregir:** `favorites.ts` gana tests de comportamiento, pero el foco y el detalle abierto siguen siendo comprobación manual.
+- **Comprobación (IA):** `npm run typecheck` sin errores, `npm test` 430/430 y `npm run test:api` 462/462.
+- **Pendiente (desarrollador):** vaciar `.claude/permiso-tests.txt` al terminar.

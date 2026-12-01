@@ -173,6 +173,10 @@
   display: none;
 }
 
+.community__retry {
+  justify-self: start;
+}
+
 /* Tarjeta «Únete a nuestro Discord» (layout.ts, solo con DISCORD_INVITE_URL). */
 .discord-card {
   display: flex;

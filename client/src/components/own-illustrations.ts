@@ -1,7 +1,7 @@
 import { errorMessage } from '../services/api.js';
 import { getOwnIllustrations, withdrawIllustration, type OwnIllustrationDto } from '../services/illustrations.js';
 import { ownIllustrationState, pageCount, paginationView } from '../utils/illustrations.js';
-import { confirmAction, confirmDialogParts, type ConfirmDialogParts } from './confirm-dialog.js';
+import { announce, confirmAction, confirmDialogParts, noticeRegion, type ConfirmDialogParts } from './confirm-dialog.js';
 
 // «Mis ilustraciones» (D7; RN-22): las del usuario con su estado, sin las retiradas, con paginación y «Retirar» con el
 // diálogo común (D2). Desde el 1-dic va en /perfil (pages/profile.ts la arranca, salvo para el admin, que no publica).
@@ -15,6 +15,7 @@ interface OwnView {
   message: HTMLElement;
   dialog: ConfirmDialogParts | null;
   page: number;
+  request: number; // el último pedido: una respuesta anterior que llega tarde se descarta
 }
 
 const dateFormat = new Intl.DateTimeFormat('es-ES', { dateStyle: 'medium' });
@@ -25,11 +26,6 @@ function element<K extends keyof HTMLElementTagNameMap>(tag: K, className: strin
   node.className = className;
   if (text !== undefined) node.textContent = text;
   return node;
-}
-
-function setStatus(view: OwnView, text: string, isError = false): void {
-  view.status.textContent = text;
-  view.status.classList.toggle('form__status--error', isError);
 }
 
 // Aviso de la lista (vacía, cargando o error), con una acción opcional debajo.
@@ -43,6 +39,8 @@ function showMessage(view: OwnView, text: string, action?: HTMLElement): void {
 const focusTitle = (view: OwnView) => view.title.focus();
 
 async function withdraw(view: OwnView, illustration: OwnIllustrationDto, button: HTMLButtonElement): Promise<void> {
+  const notice = noticeRegion(button); // antes del diálogo: ya existe cuando haya algo que decir
+  if (notice) notice.textContent = '';
   // El diálogo común (components/confirm-dialog.ts, D2); sin sus piezas no se retira nada.
   const confirmed = await confirmAction(view.dialog, {
     title: '¿Retirar la ilustración?',
@@ -52,15 +50,17 @@ async function withdraw(view: OwnView, illustration: OwnIllustrationDto, button:
   });
   if (!confirmed) return;
   button.disabled = true;
-  setStatus(view, '');
+  view.status.textContent = '';
   const result = await withdrawIllustration(illustration.id);
   // 409: ya estaba retirada (otra pestaña): la lista se recarga igual.
   if (!result.ok && result.status !== 409) {
-    setStatus(view, errorMessage(result.error), true);
+    announce(notice, errorMessage(result.error), true);
     button.disabled = false;
+    // Desactivado perdió el foco: vuelve a él, salvo que ya esté en otro sitio.
+    if (document.activeElement === null || document.activeElement === document.body) button.focus();
     return;
   }
-  setStatus(view, `«${illustration.title}» se ha retirado.`);
+  view.status.textContent = `«${illustration.title}» se ha retirado.`;
   // Siempre: la fila se pintó con el estado de entonces (el admin pudo aprobarla o rechazarla después).
   await loadOwn(view);
   focusTitle(view);
@@ -128,7 +128,9 @@ function renderPagination(view: OwnView, pages: number): void {
 }
 
 async function loadOwn(view: OwnView): Promise<void> {
+  const request = ++view.request;
   const result = await getOwnIllustrations(view.page);
+  if (request !== view.request) return;
   if (!result.ok) {
     view.list.replaceChildren();
     view.pagination.hidden = true;
@@ -171,7 +173,7 @@ export async function setUpOwnIllustrations(root: ParentNode = document): Promis
   const status = root.querySelector<HTMLElement>('[data-mine-status]');
   const message = root.querySelector<HTMLElement>('[data-mine-message]');
   if (!section || !title || !list || !pagination || !status || !message) return null;
-  const view: OwnView = { title, list, pagination, status, message, dialog: confirmDialogParts(root), page: 1 };
+  const view: OwnView = { title, list, pagination, status, message, dialog: confirmDialogParts(root), page: 1, request: 0 };
   section.hidden = false;
   showMessage(view, 'Cargando tus ilustraciones…');
   await loadOwn(view);

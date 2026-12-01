@@ -208,7 +208,8 @@ function renderComic(comic: ComicDto): void {
   }
   if (synopsis) synopsis.textContent = comic.synopsis;
   if (author) {
-    author.replaceChildren('Por ', authorLink(comic.authorCredit, comic.authorSlug, true));
+    // Sin enlace en la vista previa: la ficha puede no ser pública todavía.
+    author.replaceChildren('Por ', authorLink(comic.authorCredit, comic.status === 'approved' ? comic.authorSlug : null, true));
     author.hidden = false;
   }
   // RN-07: el nombre del autor que la publicó o, si es importada, la plataforma.

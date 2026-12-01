@@ -33,7 +33,8 @@ interface PanelOptions<T> {
   loadingText: string;
   key: (item: T) => string;
   title: (item: T) => string;
-  card: (item: T, index: number) => HTMLElement;
+  favorite: (item: T) => Favorite;
+  card: (item: T, favorite: Favorite, index: number) => HTMLElement;
   fetchPage: (page: number) => Promise<ApiResult<Page<T>>>;
 }
 
@@ -42,7 +43,7 @@ interface Panel<T> {
   remove: (item: T) => void;
 }
 
-function setUpPanel<T>({ name, loadingText, key, title, card, fetchPage }: PanelOptions<T>): Panel<T> | null {
+function setUpPanel<T>({ name, loadingText, key, title, favorite, card, fetchPage }: PanelOptions<T>): Panel<T> | null {
   const section = document.querySelector<HTMLElement>(`#favorites-panel-${name}`);
   const grid = section?.querySelector<HTMLElement>('[data-favorites-grid]');
   const status = section?.querySelector<HTMLElement>('[data-favorites-status]');
@@ -50,22 +51,44 @@ function setUpPanel<T>({ name, loadingText, key, title, card, fetchPage }: Panel
   const more = section?.querySelector<HTMLButtonElement>('[data-favorites-more]');
   if (!section || !grid || !status || !empty || !more) return null;
 
-  const removed = new Set<string>(); // una página pedida antes de quitarlos no los devuelve a la lista
+  // Con un corazón a medio quitar (guardándose, o quitado con su detalle abierto) no se sabe si el servidor lo cuenta ya:
+  // la carga espera a que vuelva o a que salga de la lista.
+  const listed = new Map<T, Favorite>();
+  const waiting: (() => void)[] = [];
+  const pending = () => [...listed.values()].some(({ saving, state }) => saving || state?.favorited === false);
+  const wake = () => {
+    if (!pending()) for (const resolve of waiting.splice(0)) resolve();
+  };
   let left = { shown: 0, total: 0 };
   const gallery = setUpGallery<T>({ section, grid, status, more }, {
     loadingText,
-    card,
-    merge: (shown, items) => mergeBy(shown, items.filter((item) => !removed.has(key(item))), key),
-    hasMore: (page, total) => hasMorePages(page, total, FAVORITES_PAGE_SIZE),
-    fetchNext: async (_page, shown) => {
+    card: (item, index) => {
+      const heart = favorite(item);
+      heart.onSettled = wake;
+      listed.set(item, heart);
+      return card(item, heart, index);
+    },
+    merge: (shown, items) => mergeBy(shown, items, key),
+    hasMore: (_page, total, shown) => shown < total,
+    settled: () => (pending() ? new Promise((resolve) => waiting.push(resolve)) : Promise.resolve()),
+    fetchNext: async (_page, shown, known) => {
       const items: T[] = [];
       let last = { total: 0, page: 0 };
-      for (const page of pagesAfter(shown)) {
+      const pages = pagesAfter(shown);
+      for (const page of pages) {
         const result = await fetchPage(page);
         if (!result.ok) return result;
         items.push(...result.data.items);
         last = { total: result.data.total, page };
         if (!hasMorePages(page, last.total, FAVORITES_PAGE_SIZE)) break;
+      }
+      // Ya no hay más páginas y aún falta alguno (la lista cambió en otra pestaña): está en las anteriores.
+      if (!hasMorePages(last.page, last.total, FAVORITES_PAGE_SIZE) && mergeBy(known, items, key).all.length < last.total) {
+        for (let page = 1; page < (pages[0] ?? 1); page++) {
+          const result = await fetchPage(page);
+          if (!result.ok) return result;
+          items.push(...result.data.items);
+        }
       }
       return { ok: true, data: { items, ...last } };
     },
@@ -79,8 +102,9 @@ function setUpPanel<T>({ name, loadingText, key, title, card, fetchPage }: Panel
     gallery,
     remove: (item) => {
       const index = [...grid.children].findIndex((node) => node.contains(document.activeElement));
-      removed.add(key(item));
+      listed.delete(item);
       gallery.remove(item);
+      wake();
       status.textContent = `«${title(item)}» ya no está en tus favoritos.`;
       // Solo si el foco estaba en lo que se quita: al vecino, al enlace de la lista vacía o a la frase de estado.
       if (index !== -1 && !grid.contains(document.activeElement)) {
@@ -136,10 +160,8 @@ function setUpAuthors(): Panel<FavoriteAuthorDto> | null {
     loadingText: 'Cargando tus autores...',
     key: (author) => author.slug,
     title: (author) => author.name,
-    card: (author) => {
-      const favorite = createFavorite({ title: author.name, path: authorFavoritePath(author.slug), state: LIKED });
-      return authorCard(author, removableHeart(favorite, () => panel?.remove(author)));
-    },
+    favorite: (author) => createFavorite({ title: author.name, path: authorFavoritePath(author.slug), state: LIKED }),
+    card: (author, favorite) => authorCard(author, removableHeart(favorite, () => panel?.remove(author))),
     fetchPage: async (page) => {
       const result = await getFavoriteAuthors(page);
       return result.ok ? { ok: true, data: { items: result.data.authors, total: result.data.total } } : result;
@@ -166,8 +188,8 @@ function setUpIllustrations(): Panel<IllustrationDto> | null {
     loadingText: 'Cargando tus ilustraciones favoritas...',
     key: (illustration) => String(illustration.id),
     title: (illustration) => illustration.title,
-    card: (illustration) => {
-      const favorite = illustrationFavorite(illustration);
+    favorite: illustrationFavorite,
+    card: (illustration, favorite) => {
       favorite.onSaved = () => removeIfUnliked(illustration);
       const open = () => {
         viewing = illustration;
@@ -189,8 +211,8 @@ function setUpComics(): Panel<ComicCardDto> | null {
     loadingText: 'Cargando tus obras...',
     key: (comic) => comic.slug,
     title: (comic) => comic.title,
-    card: (comic, index) => {
-      const favorite = createFavorite({ title: comic.title, path: comicFavoritePath(comic.slug), state: LIKED });
+    favorite: (comic) => createFavorite({ title: comic.title, path: comicFavoritePath(comic.slug), state: LIKED }),
+    card: (comic, favorite, index) => {
       const card = homeCard(comic, index);
       card.append(removableHeart(favorite, () => panel?.remove(comic), 'overlay')); // hermano del enlace, sobre la portada
       return card;

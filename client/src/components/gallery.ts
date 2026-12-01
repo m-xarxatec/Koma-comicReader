@@ -27,8 +27,9 @@ export interface GalleryOptions<T> {
   loadingText?: string; // el de la primera página, si la pide la galería
   card: (item: T, index: number) => HTMLElement;
   merge: (shown: readonly T[], items: readonly T[]) => { all: T[]; added: T[] };
-  hasMore: (page: number, total: number) => boolean;
-  fetchNext: (page: number, shown: number) => Promise<ApiResult<Batch<T>>>;
+  hasMore: (page: number, total: number, shown: number) => boolean;
+  settled?: () => Promise<void>; // espera a lo que aún puede cambiar la lista (un corazón guardándose)
+  fetchNext: (page: number, shown: number, items: readonly T[]) => Promise<ApiResult<Batch<T>>>;
   onChange: (shown: number, total: number) => void;
 }
 
@@ -40,7 +41,8 @@ export interface Gallery<T> {
 }
 
 export function setUpGallery<T>({ section, grid, status, more }: GalleryParts, options: GalleryOptions<T>): Gallery<T> {
-  const state = { loading: false, page: 0, total: 0, shown: [] as readonly T[] };
+  // stale: se quitó algo con una carga en curso; su respuesta no vale (lo siguiente se ha corrido) y se repite.
+  const state = { loading: false, stale: false, page: 0, total: 0, shown: [] as readonly T[] };
 
   const say = (text: string) => {
     status.textContent = text;
@@ -60,7 +62,7 @@ export function setUpGallery<T>({ section, grid, status, more }: GalleryParts, o
     state.page = page;
     state.total = Math.max(all.length, total);
     grid.append(...cards);
-    update(items.length > 0 && options.hasMore(page, total));
+    update(items.length > 0 && options.hasMore(page, total, all.length));
     return cards;
   }
 
@@ -71,7 +73,13 @@ export function setUpGallery<T>({ section, grid, status, more }: GalleryParts, o
     section.setAttribute('aria-busy', 'true');
     more.textContent = 'Cargando...';
     say(state.page === 0 ? (options.loadingText ?? '') : 'Cargando más...');
-    const result = await options.fetchNext(state.page + 1, state.shown.length);
+    let result: ApiResult<Batch<T>>;
+    do {
+      await options.settled?.();
+      state.stale = false;
+      result = await options.fetchNext(state.page + 1, state.shown.length, state.shown);
+      await options.settled?.();
+    } while (state.stale);
     setBusy(more, false);
     if (result.ok) {
       const focused = document.activeElement === more;
@@ -93,7 +101,12 @@ export function setUpGallery<T>({ section, grid, status, more }: GalleryParts, o
     state.shown = state.shown.filter((other) => other !== item);
     state.total -= 1;
     grid.children[index]?.remove();
-    update(state.shown.length < state.total);
+    if (state.loading) {
+      state.stale = true;
+      options.onChange(state.shown.length, state.total);
+    } else {
+      update(state.shown.length < state.total);
+    }
   }
 
   more.addEventListener('click', () => void load());

@@ -82,8 +82,8 @@ export function normalizeText(value: string, multiline = false): string {
   return (multiline ? value.replace(/\r\n?/g, '\n') : value).trim();
 }
 
-const CONTROL = /\p{Cc}/u;
-const CONTROL_EXCEPT_NEWLINE = /[^\P{Cc}\n]/u;
+const CONTROL = /[\p{Cc}\p{Cs}]/u; // también sustitutos UTF-16 sueltos
+const CONTROL_EXCEPT_NEWLINE = /[^\P{Cc}\n]|\p{Cs}/u;
 
 // Mismo mensaje que controlProblem del servidor. Recibe el valor ya normalizado.
 export function controlProblem(value: string, multiline = false): string | null {

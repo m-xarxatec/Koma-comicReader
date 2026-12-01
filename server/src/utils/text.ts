@@ -16,11 +16,12 @@ export function normalizeText(value: string, multiline = false): string {
   return (multiline ? value.replace(/\r\n?/g, '\n') : value).trim();
 }
 
-// Cc = caracteres de control (incluye \u0000, que PostgreSQL no admite en un texto).
-const CONTROL = /\p{Cc}/u;
-const CONTROL_EXCEPT_NEWLINE = /[^\P{Cc}\n]/u;
+// Cc = caracteres de control (incluye \u0000, que PostgreSQL no admite en un texto). Cs = sustitutos UTF-16 sueltos, que
+// no admite en jsonb (la auditoría); con /u, los emparejados de un emoji cuentan como un solo carácter y no son Cs.
+const CONTROL = /[\p{Cc}\p{Cs}]/u;
+const CONTROL_EXCEPT_NEWLINE = /[^\P{Cc}\n]|\p{Cs}/u;
 
-// Solo la parte de los caracteres de control: la usa también el nombre visible (RN-12), que conserva su propio
+// Solo la parte de los caracteres no válidos: la usa también el nombre visible (RN-12), que conserva su propio
 // mensaje de longitud. null = válido.
 export function controlProblem(value: string, multiline = false): string | null {
   return (multiline ? CONTROL_EXCEPT_NEWLINE : CONTROL).test(value) ? 'Contiene caracteres no válidos' : null;

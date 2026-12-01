@@ -109,7 +109,9 @@ function bindDetail(detail: HTMLDialogElement, { showAuthor = true, onClose }: D
       tags.replaceChildren(
         ...illustration.tags.map((tag) => {
           const item = document.createElement('li');
-          item.append(tagLink(tag, `#${tag}`, false));
+          const link = tagLink(tag, `#${tag}`, false);
+          link.addEventListener('click', () => detail.close()); // con la misma URL la página no cambia
+          item.append(link);
           return item;
         }),
       );

@@ -1,4 +1,5 @@
 import { favoriteButton, illustrationFavorite } from '../components/favorite-button.js';
+import { setBusy } from '../components/gallery.js';
 import { illustrationTile, tagLink } from '../components/illustration-board.js';
 import { setUpIllustrationDetail } from '../components/illustration-detail.js';
 import { errorMessage } from '../services/api.js';
@@ -30,6 +31,7 @@ const store = {
   board: readBoardState(new URLSearchParams(location.search)),
   user: null as UserDto | null,
   canShare: false,
+  loadingBoard: false,
 };
 
 const find = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector);
@@ -97,14 +99,23 @@ function renderTags(tags: readonly TagCountDto[]): void {
   }
 }
 
+const boardRetry = find<HTMLButtonElement>('[data-board-retry]');
+boardRetry?.addEventListener('click', () => void loadBoard());
+
 async function loadBoard(): Promise<void> {
   const list = find('[data-board-list]');
   const message = find('[data-board-message]');
   const status = find('[data-board-status]');
-  if (!list || !message) return;
+  if (!list || !message || store.loadingBoard) return;
+  store.loadingBoard = true;
+  setBusy(boardRetry, true);
   message.hidden = false;
   message.textContent = 'Cargando las ilustraciones…';
   const result = await getBoard(store.board);
+  store.loadingBoard = false;
+  setBusy(boardRetry, false);
+  const focused = boardRetry !== null && document.activeElement === boardRetry;
+  if (boardRetry) boardRetry.hidden = result.ok;
   if (!result.ok) {
     list.replaceChildren();
     message.textContent = errorMessage(result.error);
@@ -127,6 +138,11 @@ async function loadBoard(): Promise<void> {
   message.hidden = message.textContent === '';
   if (status) status.textContent = total === 1 ? `1 ilustración${filter}.` : `${total} ilustraciones${filter}.`;
   renderPagination(find('[data-board-pagination]'), store.board.page, pageCount(total, pageSize), (page) => boardHref({ ...store.board, page }));
+  // El botón que tenía el foco se ha ocultado: pasa a lo primero del tablero o, si está vacío, a su aviso.
+  if (focused) {
+    message.tabIndex = -1;
+    (list.querySelector<HTMLElement>('a, button') ?? message).focus({ preventScroll: true });
+  }
 }
 
 // --- Compartir (D2–D6): botón principal y formulario en su <dialog> ---
@@ -136,7 +152,8 @@ const shareForm = find<HTMLFormElement>('[data-share-form]');
 const shareOpen = find<HTMLButtonElement>('[data-share-open]');
 const shareStatus = find('[data-share-status]');
 
-// bindForm marca el formulario con aria-busy mientras envía: entonces no se cierra (ni con Escape ni con Cancelar).
+// bindForm marca el formulario con aria-busy mientras envía: entonces Cancelar no lo cierra y un Escape tampoco; un segundo
+// Escape seguido, en Chromium, sí (no deja cancelarlo): si el envío falla, se vuelve a abrir.
 const sending = () => shareForm?.getAttribute('aria-busy') === 'true';
 
 function openShare(): void {
@@ -197,7 +214,10 @@ function setUpShare(user: UserDto | null): void {
         tags: values['tags'] ?? '',
       });
       // Error: dentro del diálogo, sin perder lo escrito (bindForm lo pinta junto a cada campo o en el aviso).
-      if (!result.ok) return failureOutcome(result.status, result.error);
+      if (!result.ok) {
+        if (!shareDialog.open) shareDialog.showModal();
+        return failureOutcome(result.status, result.error);
+      }
       shareForm.reset();
       shareDialog.close();
       announceShared(result.data.illustration.title);

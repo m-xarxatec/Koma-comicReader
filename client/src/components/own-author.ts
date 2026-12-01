@@ -4,7 +4,8 @@ import { AUTHOR_LINK_FIELDS, AUTHOR_RULES, authorHref, authorInput } from '../ut
 import { bindForm, failureOutcome } from '../utils/validate.js';
 
 // «Mi ficha de autor» de /perfil (1-dic): biografía y enlaces de la propia ficha. profile.ts la arranca salvo para el
-// admin. La sección llega oculta del HTML (sin JS no se ve); no se guarda hasta tener los valores actuales.
+// admin. La sección llega oculta del HTML (sin JS no se ve); no se escribe ni se guarda hasta la primera
+// carga correcta, y después no se vuelve a pedir: reintentar nunca pisa lo escrito.
 
 export function setUpOwnAuthor(): void {
   const section = document.querySelector<HTMLElement>('#mi-ficha');
@@ -18,6 +19,15 @@ export function setUpOwnAuthor(): void {
 
   const field = (name: string) => form.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[name="${name}"]`);
 
+  const lock = (locked: boolean) => {
+    for (const name of ['bio', ...AUTHOR_LINK_FIELDS]) {
+      const input = field(name);
+      if (input) input.disabled = locked;
+    }
+    submit.disabled = locked;
+  };
+
+  let loaded = false;
   const render = (author: OwnAuthorDto) => {
     const visible = author.published && author.slug !== null;
     view.hidden = !visible;
@@ -43,7 +53,8 @@ export function setUpOwnAuthor(): void {
       return;
     }
     render(result.data.author);
-    submit.disabled = false;
+    loaded = true;
+    lock(false);
     if (focused) section.querySelector<HTMLElement>('summary')?.focus();
   };
 
@@ -64,8 +75,9 @@ export function setUpOwnAuthor(): void {
   });
 
   retry.addEventListener('click', () => {
-    if (retry.getAttribute('aria-disabled') !== 'true') void load();
+    if (!loaded && retry.getAttribute('aria-disabled') !== 'true') void load();
   });
+  lock(true);
   section.hidden = false;
   void load();
 }

@@ -1,8 +1,9 @@
-import { errorMessage } from '../services/api.js';
+import { errorMessage, type ApiError } from '../services/api.js';
 import { getFavorite, illustrationFavoritePath, setFavorite, type FavoriteDto } from '../services/favorites.js';
 import type { IllustrationDto } from '../services/illustrations.js';
 import { favoriteCount, favoriteName, loginHref, toggledFavorite } from '../utils/favorites.js';
-import { announce } from './confirm-dialog.js';
+import { failureOutcome } from '../utils/validate.js';
+import { announce, noticeRegion } from './confirm-dialog.js';
 import { icon } from './icon.js';
 
 // Corazón de una obra, una ilustración o un autor (1-dic; favorite-button.css). Un `Favorite` por objetivo, con todos sus
@@ -16,10 +17,11 @@ export interface Favorite {
   saving: boolean;
   readonly buttons: Set<HTMLButtonElement>;
   onSaved: ((state: FavoriteDto) => void) | null; // solo cuando el servidor lo confirma
+  onSettled: (() => void) | null; // al terminar la petición, también si falla
 }
 
 export function createFavorite({ title, path, state }: Pick<Favorite, 'title' | 'path' | 'state'>): Favorite {
-  return { title, path, state, saving: false, buttons: new Set(), onSaved: null };
+  return { title, path, state, saving: false, buttons: new Set(), onSaved: null, onSettled: null };
 }
 
 const ofIllustration = new WeakMap<IllustrationDto, Favorite>();
@@ -50,19 +52,10 @@ function setState(favorite: Favorite, state: FavoriteDto): void {
   for (const button of favorite.buttons) paintButton(favorite, button);
 }
 
-// El aviso de error (role="status"; floating-notice.css), al final de main o, con el detalle abierto, dentro de él: lo de
-// fuera de un diálogo modal ni se ve ni se anuncia. Se crea al pulsar, antes de que haya nada que decir.
-function noticeRegion(button: HTMLButtonElement): HTMLElement | null {
-  const container = button.closest<HTMLElement>('dialog[open]') ?? document.querySelector<HTMLElement>('main');
-  if (!container) return null;
-  let region = container.querySelector<HTMLElement>(':scope > .floating-notice');
-  if (!region) {
-    region = document.createElement('p');
-    region.className = 'floating-notice';
-    region.setAttribute('role', 'status');
-    container.append(region);
-  }
-  return region;
+// Con un 429, la hora a la que se puede volver a intentar, como en los formularios.
+function failureText(status: number, error: ApiError): string {
+  const outcome = error.retryAt ? failureOutcome(status, error) : null;
+  return outcome && !outcome.ok ? outcome.message : errorMessage(error);
 }
 
 async function toggle(favorite: Favorite, button: HTMLButtonElement): Promise<void> {
@@ -79,12 +72,14 @@ async function toggle(favorite: Favorite, button: HTMLButtonElement): Promise<vo
   if (result.ok) {
     setState(favorite, result.data);
     favorite.onSaved?.(result.data);
+    favorite.onSettled?.();
     return;
   }
   setState(favorite, before);
+  favorite.onSettled?.();
   // Sin sesión (o caducada): lo sabe el servidor.
   if (result.status === 401) location.assign(loginHref(location));
-  else announce(noticeRegion(button), errorMessage(result.error), true);
+  else announce(noticeRegion(button), failureText(result.status, result.error), true);
 }
 
 let counted = 0;
