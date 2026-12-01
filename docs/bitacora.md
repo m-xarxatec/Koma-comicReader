@@ -2290,3 +2290,27 @@ Las entradas van en orden y agrupadas por bloque. Para verlas todas con su líne
 - **Comprobación (IA):** `npm run typecheck` sin errores, `npm test` 329/329 y `npm run test:api` 374/374. Ensayo de la preparación del portátil en una BD aparte (`koma_laptop`): `migrate`, `seed`, importación, ilustraciones y lecturas, sin errores.
 - **Comprobación (desarrollador):** la portada, en el navegador y en el móvil por la red local; funciona y le gusta. La hizo antes de las tres últimas correcciones.
 - **Pendiente (desarrollador):** mirar el hover de los géneros y «Explorar» tras esas correcciones.
+
+### 2026-12-01 · Pulido · `/catalogo`, «Nuevos capítulos», `/novedades`, `/generos` y «Los más leídos»
+- **Pedido a la IA:** el catálogo en su página, con buscador y géneros; al final de la portada, 6 cómics y «Ver catálogo completo». Después, para que la portada no se repita: «Nuevos capítulos» en lugar de «Más para leer», con su página, y una página con todos los géneros. Todo con agentes.
+- **Resultado:**
+  - `/catalogo`: filtro en la URL (`q`, `tags`), contador y «Ver más» de 24 en 24. Los enlaces antiguos (`/?q=`, `/?tags=`, `/?page=`) redirigen con 302.
+  - Portada: carrusel, «Nuevos capítulos» (6, una tarjeta por obra con su último capítulo), «Géneros populares» y «Los más leídos» (6). Cuatro peticiones independientes.
+  - `/novedades` (24 y «Ver más») y `/generos` (baldosas grandes, solo géneros con obras).
+  - API de solo lectura, sin tablas: `GET /api/featured-comics`, `GET /api/new-chapters` y `GET /api/tags/with-comics` (contrato del bloque 2 en `docs/plan_mvp.md`; RN-06, RN-19). `madridDay` pasa de `admin.repository.ts` a `comics.repository.ts`, sin cambiar lo que hace.
+- **Tests:**
+  - Nuevos de API: `featured-comics`, `catalog-page`, `new-chapters`, `genres-with-comics` y `new-pages`. Unitarios: `client-catalog-page`, `client-new-chapters`, `client-new-chapters-parity` y `client-genres-page`.
+  - Según los informes de los agentes, se vieron fallar los de `new-chapters` y `genres-with-comics` (15), `client-new-chapters`, `client-genres-page` y el 200 de `new-pages`. No fallaron antes la redirección 301, la portada sin parámetros (contrato fijado) ni `client-new-chapters-parity`; `client-catalog-page`, sin verificar.
+  - Excepción autorizada por el desarrollador (`.claude/permiso-tests.txt`): `nav-layout.test.ts` («Explorar» pasa de `/#catalogo` a `/catalogo`); `client-popular-genres.test.ts` (fuera las aserciones del filtro y del desplazamiento en la portada); `client-home-hero.test.ts` (solo el primer caso y su interfaz: fuera la fila de 4 de «Más para leer»).
+- **Revisión (agentes `auditor` y `frontend`):** aptos con observaciones, 0 bloqueantes. Corregidos comentarios y frase del contrato, nombres de dos tests, el destino de la 301, la paridad del tamaño de página y el texto de `/generos` a 640 px. Sin corregir: el plan pide `<search>` y `<ul>` en el catálogo y la página usa `<form>` y `<div>`; el carrusel pide 24 obras para enseñar 2; el filtro de `/catalogo` muestra también géneros sin obras.
+- **Decisiones del desarrollador:**
+  - Estas funciones, aprobadas con las funciones congeladas. Una tarjeta por obra. La publicidad, cuando esté el diseño final.
+  - Un capítulo reemplazado sale como recién publicado.
+  - Los agentes se lanzan con el alias `claude1` (Opus, `medium` o `low`).
+- **Fallos:**
+  - El permiso de `client-home-hero.test.ts` se guardó primero en `.claude/permiso-tests.tx`; el desarrollador lo corrigió.
+  - A los agentes se les denegaron varias órdenes. El del catálogo renombró una variable que paraba `proteger-secretos` en lugar de detenerse; el de las páginas cambió unos `curl` por otros que solo leen cabeceras. No se leyeron secretos, que se sepa.
+  - La cuadrícula de «Nuevos capítulos» conserva el id `trending-grid`, que exige `client-catalog-page.test.ts`.
+- **Comprobación (IA):** `npm run typecheck` sin errores, `npm test` 356/356, `npm run test:api` 400/400 y `/`, `/catalogo`, `/novedades` y `/generos` en 200.
+- **Comprobación (desarrollador):** la portada, las páginas nuevas y los botones de `/generos`, en el navegador; le gustan. Lo hizo antes del último ajuste del texto a 640 px.
+- **Pendiente (desarrollador):** `/generos` en tablet, «Ver más» con 25 obras o más y decidir si el filtro de `/catalogo` enseña solo géneros con obras.

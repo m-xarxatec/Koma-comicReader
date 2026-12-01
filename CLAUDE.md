@@ -53,7 +53,7 @@
 ├── client/
 │   ├── public/                 # pages/<página>.html, errors/<código>.html, styles/ (variables.css, layers.css, base.css, components/), icons/ (favicon.svg, sprite.svg, logo, ilustraciones de error, mascota de premium, banner del hero (`koma-hero.webp`), imagen Open Graph (`koma-og.png`) y `tutorials/<id>.webp`, la portada de cada vídeo de Tutoriales, 640 × 360, que genera `/anadir-video`)
 │   └── src/                    # TS → client/dist, servido en /js
-│       ├── pages/              # home, comic, reader, auth, profile, premium, fake-checkout, author, admin, tutorials, community
+│       ├── pages/              # home, catalog, new-chapters, genres, comic, reader, auth, profile, premium, fake-checkout, author, admin, tutorials, community
 │       ├── components/         # header, comic-card, comment-panel, ad, timer, confirm-dialog (diálogo y aviso flotante del estudio, D2), hero-carousel y home-cover (carrusel del hero y portada de reserva, D22)
 │       ├── services/           # api.ts (todas las peticiones), auth.ts, admin.ts, payments.ts, illustrations.ts
 │       └── utils/              # validate.ts, redirect.ts, catalog.ts, fullscreen.ts, ratio.ts, admin.ts, tutorials.ts, illustrations.ts, author.ts, hero.ts

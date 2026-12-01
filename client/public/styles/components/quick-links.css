@@ -55,7 +55,7 @@
   .quick-links {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    margin-top: var(--home-section-gap); /* E4: al final de la portada, tras el catálogo */
+    margin-top: var(--home-section-gap); /* E4: al final de la portada, tras «Los más leídos» */
     padding: var(--space-3);
     border: var(--border-width) solid var(--color-border);
     border-radius: var(--radius-lg);

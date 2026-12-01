@@ -202,6 +202,22 @@ export async function listTags(db: Queryable): Promise<TagInput[]> {
   return rows;
 }
 
+// Géneros con al menos una obra pública (la misma condición que el catálogo: ninguna baldosa de /generos lleva a
+// una página vacía), por nombre y después slug. Sin cifras.
+export async function listGenresWithComics(db: Queryable): Promise<TagInput[]> {
+  const { rows } = await db.query<TagInput>(
+    `SELECT t.slug, t.name, t.type
+     FROM tags t
+     WHERE t.type = 'genre'
+       AND EXISTS (
+         SELECT 1 FROM comic_tags ct JOIN comics c ON c.id = ct.comic_id
+         WHERE ct.tag_id = t.id AND c.status = 'approved' AND c.deleted_at IS NULL
+       )
+     ORDER BY t.name, t.slug`,
+  );
+  return rows;
+}
+
 // Géneros con alguna lectura en obras y capítulos públicos: por lecturas de la ventana, después total, nombre y slug.
 // Una obra suma sus lecturas a cada uno de sus géneros.
 export async function listPopularGenres(db: Queryable, windowDays: number, limit: number): Promise<TagInput[]> {
@@ -221,6 +237,27 @@ export async function listPopularGenres(db: Queryable, windowDays: number, limit
     [windowDays, limit],
   );
   return rows;
+}
+
+// Obras públicas por lecturas de la ventana, después total y después la más nueva: las que no tienen lecturas quedan al
+// final y completan la lista. Solo suman los capítulos aprobados y no retirados.
+export async function listFeaturedComics(db: Queryable, windowDays: number, limit: number): Promise<ComicCardRow[]> {
+  const { rows } = await db.query<{ slug: string; title: string; author_credit: string; cover_key: string | null; tags: TagInput[] }>(
+    `SELECT c.slug, c.title, c.author_credit, c.cover_key, ${COMIC_TAGS_JSON} AS tags
+     FROM comics c
+     LEFT JOIN (
+       SELECT ch.comic_id, sum(r.guest_reads + r.user_reads) AS total,
+              COALESCE(sum(r.guest_reads + r.user_reads) FILTER (WHERE r.day > ${MADRID_TODAY} - $1::int), 0) AS recent
+       FROM chapters ch JOIN chapter_read_counts r ON r.chapter_id = ch.id
+       WHERE ch.status = 'approved' AND ch.deleted_at IS NULL
+       GROUP BY ch.comic_id
+     ) reads ON reads.comic_id = c.id
+     WHERE c.status = 'approved' AND c.deleted_at IS NULL
+     ORDER BY COALESCE(reads.recent, 0) DESC, COALESCE(reads.total, 0) DESC, c.created_at DESC, c.id DESC
+     LIMIT $2`,
+    [windowDays, limit],
+  );
+  return rows.map((row) => ({ slug: row.slug, title: row.title, authorCredit: row.author_credit, coverKey: row.cover_key, tags: row.tags }));
 }
 
 // De la más reciente a la más antigua (el id desempata: la paginación es estable).
@@ -422,6 +459,10 @@ export async function replaceComicTags(db: Queryable, comicId: number, tagSlugs:
 
 // Hoy en Europe/Madrid (RN-19). Las estadísticas globales (RN-20, admin.repository.ts) usan el mismo día.
 export const MADRID_TODAY = "(now() AT TIME ZONE 'Europe/Madrid')::date";
+
+// Día de Madrid de una columna timestamptz (nombre fijo del código, nunca un dato), para compararlo con MADRID_TODAY
+// o con el de otra columna (estadísticas del admin, novedades).
+export const madridDay = (column: string) => `(${column} AT TIME ZONE 'Europe/Madrid')::date`;
 
 export interface AuthorStatusCounts {
   today: string; // 'YYYY-MM-DD' en Europe/Madrid

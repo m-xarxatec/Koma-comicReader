@@ -26,7 +26,9 @@ export const GUEST_READS_COOKIE_DAYS = 30;
 export const CATALOG_PAGE_SIZE = 24;
 export const CATALOG_QUERY_MAX_LENGTH = 100;
 export const CATALOG_MAX_TAGS = 10;
+export const FEATURED_COMICS = 6; // final de la portada, por lecturas de READS_WINDOW_LONG_DAYS días
 export const POPULAR_GENRES = 4; // portada, por lecturas de READS_WINDOW_LONG_DAYS días
+export const NEW_CHAPTERS_PAGE_SIZE = 24; // novedades (GET /api/new-chapters): una tarjeta por obra
 
 // Textos del bloque 3 (contrato, D5), en puntos de código y sin espacios en los extremos (utils/text.ts).
 export const COMIC_TITLE_MAX = 100;

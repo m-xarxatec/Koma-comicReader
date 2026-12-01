@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- @head -->
+  <meta name="request-id" content="{{requestId}}">
+  <title>Géneros · Koma</title>
+  <meta name="description" content="Todos los géneros de Koma con obras publicadas.">
+  <link rel="icon" href="/icons/favicon.svg">
+  <link rel="stylesheet" href="/styles/variables.css">
+  <link rel="stylesheet" href="/styles/layers.css">
+  <link rel="stylesheet" href="/styles/base.css">
+  <link rel="stylesheet" href="/styles/components/button.css">
+  <link rel="stylesheet" href="/styles/components/site-header.css">
+  <link rel="stylesheet" href="/styles/components/mobile-nav.css">
+  <link rel="stylesheet" href="/styles/components/site-footer.css">
+  <link rel="stylesheet" href="/styles/components/breadcrumb.css">
+  <link rel="stylesheet" href="/styles/components/genres.css">
+  <link rel="stylesheet" href="/styles/components/catalog-more.css">
+  <link rel="stylesheet" href="/styles/components/catalog-page.css">
+  <script type="module" src="/js/pages/genres.js"></script>
+</head>
+<body>
+  <!-- @header -->
+  <!-- /generos (1-dic): pública. pages/genres.ts pinta una baldosa por género de GET /api/tags/with-comics, cada una al
+       catálogo filtrado por ese género. -->
+  <main id="contenido" class="catalog-page container">
+    <nav class="breadcrumb breadcrumb--compact" aria-label="Ruta de navegación">
+      <a class="breadcrumb__link" href="/">Inicio</a>
+      <span class="breadcrumb__separator" aria-hidden="true">/</span>
+      <span class="breadcrumb__current" aria-current="page">Géneros</span>
+    </nav>
+
+    <header class="catalog-page__intro">
+      <h1 class="catalog-page__title">Géneros</h1>
+    </header>
+
+    <section id="genres-results" aria-label="Lista de géneros">
+      <div class="genre-grid genre-grid--all" id="genres-grid"></div>
+      <p class="catalog-more__status" id="genres-status" role="status" tabindex="-1"></p>
+      <noscript><p class="catalog-more__status">Activa JavaScript para ver los géneros. También puedes <a href="/catalogo">explorar el catálogo</a>.</p></noscript>
+      <div class="catalog-more">
+        <button class="button button--outline" id="genres-retry" type="button" hidden>Reintentar</button>
+      </div>
+    </section>
+  </main>
+  <!-- @footer -->
+</body>
+</html>

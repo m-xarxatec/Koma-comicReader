@@ -1,3 +1,5 @@
+import { comicCard, type ComicCardDto } from './comic-card.js';
+
 // Portada con la inicial de reserva (home-cover.css): la letra queda detrás de la imagen y se ve si la obra no
 // tiene portada o su URL firmada ya no responde. Solo presentación: el contenedor es decorativo.
 export function prepareCover(cover: HTMLElement, title: string): void {
@@ -10,3 +12,14 @@ export function prepareCover(cover: HTMLElement, title: string): void {
     if (image.complete && image.naturalWidth === 0) image.remove();
   }
 }
+
+// Tarjeta de la portada y del catálogo, con la inicial de reserva.
+export function homeCard(comic: ComicCardDto, index: number): HTMLElement {
+  const card = comicCard(comic, index);
+  const cover = card.querySelector<HTMLElement>('.comic-card__cover');
+  if (cover) prepareCover(cover, comic.title);
+  return card;
+}
+
+// Safari en iOS solo aplica :active (la tarjeta iluminada bajo el dedo) si la página escucha touchstart.
+document.addEventListener('touchstart', () => undefined, { passive: true });

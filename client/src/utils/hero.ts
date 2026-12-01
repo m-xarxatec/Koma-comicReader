@@ -2,8 +2,6 @@
 // catálogo y después el banner, rotando. Funciones puras; el DOM está en components/hero-carousel.ts.
 
 export const HERO_COMICS = 2;
-// «Más para leer»: las 4 obras que siguen a las del hero.
-export const SHELF_SIZE = 4;
 // Cada diapositiva se ve 7 s. Sin botón de pausa (decisión del desarrollador, 1-dic; afecta a WCAG 2.2.2).
 export const HERO_INTERVAL_MS = 7000;
 
@@ -15,8 +13,9 @@ export interface RotationState {
   pageHidden: boolean;
 }
 
-export function splitHome<T>(comics: readonly T[]): { hero: T[]; shelf: T[] } {
-  return { hero: comics.slice(0, HERO_COMICS), shelf: comics.slice(HERO_COMICS, HERO_COMICS + SHELF_SIZE) };
+// Las obras del carrusel: las 2 primeras del catálogo (las más nuevas).
+export function heroComics<T>(comics: readonly T[]): T[] {
+  return comics.slice(0, HERO_COMICS);
 }
 
 export function nextSlide(current: number, count: number): number {

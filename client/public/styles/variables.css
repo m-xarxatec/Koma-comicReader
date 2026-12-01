@@ -244,9 +244,7 @@
   --home-hero-dot-size: 0.6rem;
   --home-hero-dot-size-active: 1.5rem;
   --font-size-home-cover-letter: clamp(5rem, 21vw, 9rem);
-  --font-size-home-cover-letter-compact: clamp(2.3rem, 4.6vw, 4rem);
   --home-feature-columns: minmax(0, 3fr) minmax(0, 2fr);
-  --home-shelf-cover-width: clamp(4.5rem, 10vw, 6rem);
   --home-cover-lines: repeating-radial-gradient(ellipse at 120% 110%, transparent 0 13%, var(--color-home-cover-sheen) 13.2% 14%, transparent 14.3% 17%);
   --home-hero-min-height-medium: 280px;
   --home-hero-min-height-wide: 320px;
@@ -260,9 +258,16 @@
   --line-height-home-heading: 1.25;
   --letter-spacing-home-heading: -0.03em;
   --home-text-link-gap: 0.3rem;
-  --home-card-slide-width-wide: 190px;
   --home-card-gap: 0.8rem;
-  --home-trending-width-wide: 1200px;
+  /* Selección iluminada: tarjeta señalada y género elegido. */
+  --color-glow: color-mix(in srgb, var(--color-accent) 55%, transparent);
+  --color-glow-wide: color-mix(in srgb, var(--color-secondary) 35%, transparent);
+  --color-glow-selected-surface: color-mix(in srgb, var(--color-accent) 24%, var(--color-surface));
+  --shadow-glow-card: 0 0 0 1px var(--color-accent), 0 0 18px var(--color-glow), 0 0 34px var(--color-glow-wide);
+  --shadow-glow-selected: 0 0 0 1px var(--color-accent), 0 0 14px var(--color-glow);
+  --catalog-mark-size: 1.2rem;
+  --catalog-mark-icon-size: 0.8rem;
+  --catalog-mark-stroke: 3.5;
   --home-catalog-columns-wide: 6;
   --font-size-home-card-title: 0.94rem;
   --line-height-home-card-title: 1.35;
@@ -278,6 +283,12 @@
   --color-home-genre-3: var(--color-highlight);
   --color-home-genre-4: var(--color-warning);
   --font-weight-home-genre: 750;
+  --genre-grid-columns-medium: 3; /* /generos (genre-grid--all): 2 columnas en móvil y 3 desde 40rem y 64rem */
+  --genre-grid-gap: clamp(1rem, 2.5vw, 1.5rem);
+  --genre-grid-tile-min-height: clamp(7rem, 11vw, 10.5rem);
+  --genre-grid-tile-padding: 1rem 0.5rem; /* poco relleno lateral en móvil: «Supervivencia» cabe a 360 px */
+  --genre-grid-tile-padding-medium: 1.25rem 0.5rem; /* «Supervivencia» cabe a 640 px con 3 columnas */
+  --genre-grid-font-size: clamp(1.05rem, 0.35rem + 2.6vw, 1.75rem); /* 1.05rem a 360 px, ~1.39rem a 640 px, 1.75rem desde ~54rem */
   --home-quick-link-height: 70px;
   --home-quick-link-gap: 0.55rem;
   --home-quick-copy-gap: 0.05rem;
@@ -285,10 +296,6 @@
   --font-size-home-quick-small: 0.83rem;
   --icon-size-home-quick: 2.15rem;
   --home-heading-bar-width: 4px;
-  --home-filters-summary-padding: 0.7rem 1rem;
-  --font-size-home-filters-summary: 0.85rem;
-  --home-filters-form-gap: 0.8rem;
-  --home-filters-form-padding: 0.8rem 1rem 1rem;
 }
 
 /* Ficha de obra (/obra/:slug): valores de la maqueta (obra/obra-demo-01, work-detail.css y chapter-list.css). */

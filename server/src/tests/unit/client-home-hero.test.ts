@@ -19,8 +19,7 @@ interface RotationState {
 interface ClientHero {
   HERO_COMICS: number;
   HERO_INTERVAL_MS: number;
-  SHELF_SIZE: number;
-  splitHome: <T>(comics: readonly T[]) => { hero: T[]; shelf: T[] };
+  heroComics: <T>(comics: readonly T[]) => T[];
   nextSlide: (current: number, count: number) => number;
   shouldRotate: (state: RotationState) => boolean;
 }
@@ -33,13 +32,13 @@ const css = (file: string) => read('styles', 'components', file).replace(/\/\*[\
 const count = (text: string, part: string) => text.split(part).length - 1;
 const moving: RotationState = { count: 3, hovered: false, focused: false, reducedMotion: false, pageHidden: false };
 
-test('Seguridad: (hero) las 2 primeras obras del catálogo van al carrusel y «Más para leer» sigue con las 4 siguientes', () => {
+test('Seguridad: (hero) las 2 primeras obras del catálogo van al carrusel; las demás ya no se reparten («Nuevos capítulos» sustituye a la fila de 4, 1-dic)', () => {
   assert.equal(hero.HERO_COMICS, 2);
-  assert.equal(hero.SHELF_SIZE, 4);
-  assert.deepEqual(hero.splitHome([1, 2, 3, 4, 5, 6, 7, 8]), { hero: [1, 2], shelf: [3, 4, 5, 6] });
-  assert.deepEqual(hero.splitHome([1, 2, 3]), { hero: [1, 2], shelf: [3] });
-  assert.deepEqual(hero.splitHome([1]), { hero: [1], shelf: [] });
-  assert.deepEqual(hero.splitHome([]), { hero: [], shelf: [] });
+  assert.deepEqual(hero.heroComics([1, 2, 3, 4, 5, 6, 7, 8]), [1, 2]);
+  assert.deepEqual(hero.heroComics([1, 2, 3]), [1, 2]);
+  assert.deepEqual(hero.heroComics([1]), [1]);
+  assert.deepEqual(hero.heroComics([]), []);
+  assert.ok(!('SHELF_SIZE' in hero) && !('splitHome' in hero), 'sin la constante ni el reparto de la fila retirada');
 });
 
 test('Seguridad: (hero) tras la última diapositiva vuelve a la primera', () => {

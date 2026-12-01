@@ -1,7 +1,7 @@
 import type { ComicCardDto, TagDto } from '../components/comic-card.js';
 import { api } from '../services/api.js';
 import { getMe } from '../services/auth.js';
-import { catalogQueryString } from '../utils/catalog.js';
+import { catalogHref } from '../utils/catalog.js';
 import { sizeFromRatioToken } from '../utils/ratio.js';
 
 // Ficha de la obra (CU-02, RN-07). La ruta HTML ya comprobó que la obra existe y es pública (404, 410) e
@@ -134,7 +134,7 @@ function renderTags(list: TagDto[]): void {
     const item = document.createElement('dd');
     const link = document.createElement('a');
     link.className = `work-detail__tag work-detail__tag--${tag.type}`;
-    link.href = `/${catalogQueryString({ q: '', tags: [tag.slug], page: 1 })}#catalogo`;
+    link.href = catalogHref([tag.slug]);
     link.textContent = tag.type === 'theme' ? `Temática: ${tag.name}` : tag.name;
     item.append(link);
     return item;

@@ -38,6 +38,9 @@ const AUTH_BODY_LIMIT = '4kb';
 // Respaldo local de Tutoriales (D13): relativa a la raíz del repositorio, como STORAGE_LOCAL_DIR; null = sin respaldo.
 const tutorialVideosDir = env.TUTORIAL_VIDEOS_DIR ? path.resolve(paths.root, env.TUTORIAL_VIDEOS_DIR) : null;
 
+// Parámetros del catálogo en la URL (contrato de GET /api/comics).
+const CATALOG_PARAMS = ['q', 'tags', 'page'] as const;
+
 // Sin `listen` ni migraciones: los tests de API importan `app` y lo levantan con listen(0).
 export const app = express();
 
@@ -122,7 +125,17 @@ app.use('/api/admin', adminRouter);
 
 // Mapa de rutas HTML (docs/plan_mvp.md). Los HTML no se sirven nunca por express.static.
 app.use(trailingSlash);
-app.get('/', (_req, res) => sendPage(res, 'home', homeOpenGraph(env.APP_URL))); // Open Graph de la portada (bloque 5)
+app.get('/', async (req, res) => {
+  // Enlaces antiguos al catálogo de la portada (1-dic): a su página, con la misma query.
+  if (CATALOG_PARAMS.some((name) => Object.hasOwn(req.query, name))) {
+    res.redirect(302, `/catalogo${req.originalUrl.slice(req.originalUrl.indexOf('?'))}`);
+    return;
+  }
+  await sendPage(res, 'home', homeOpenGraph(env.APP_URL)); // Open Graph de la portada (bloque 5)
+});
+app.get('/catalogo', (_req, res) => sendPage(res, 'catalog')); // CU-01: pública; filtra y pinta el cliente
+app.get('/novedades', (_req, res) => sendPage(res, 'new-chapters')); // pública (1-dic); pinta el cliente (GET /api/new-chapters)
+app.get('/generos', (_req, res) => sendPage(res, 'genres')); // pública (1-dic); pinta el cliente (GET /api/tags/with-comics)
 // CU-18: pública; el formulario y «Mis ilustraciones» los resuelve el cliente según la sesión (bloque 6, D7).
 app.get('/comunidad', (_req, res) => sendPage(res, 'community'));
 app.get('/tutoriales', (_req, res) => sendPage(res, 'tutorials')); // CU-42: pública, sin comprobación (bloque 6)

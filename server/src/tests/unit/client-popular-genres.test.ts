@@ -4,7 +4,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { paths } from '../../config/paths.js';
 
-// «Géneros populares» de la portada (1-dic): los pinta home.ts desde GET /api/tags/popular; el filtro sigue con /api/tags.
+// «Géneros populares» de la portada (1-dic): los pinta home.ts desde GET /api/tags/popular; el filtro está en /catalogo.
 
 const html = readFileSync(path.join(paths.publicDir, 'pages', 'home.html'), 'utf8');
 const source = readFileSync(path.join(paths.publicDir, '..', 'src', 'pages', 'home.ts'), 'utf8');
@@ -15,11 +15,9 @@ test('RN-19: la portada titula «Géneros populares» y la sección empieza ocul
   assert.ok(!html.includes('Explorar por género'));
 });
 
-test('RN-19: home.ts pide los géneros populares una sola vez, aparte del catálogo, y el filtro sigue con todos', () => {
+test('RN-19: home.ts pide los géneros populares una sola vez, aparte de las demás secciones', () => {
   assert.equal(source.split("'/api/tags/popular'").length - 1, 1);
-  assert.equal(source.split('loadPopularGenres()').length - 1, 2, 'la función y una sola llamada, también al reintentar');
-  assert.match(source, /^const popularGenres = loadPopularGenres\(\)\.catch\(/m);
-  assert.match(source, /setAttribute\('aria-busy', 'false'\);\s*store\.loading = false;\s*await settleCatalogScroll\(\);/, 'se espera con el catálogo ya pintado');
-  assert.match(source, /'\/api\/tags'/);
+  assert.equal(source.split('loadPopularGenres()').length - 1, 2, 'la función y una sola llamada');
+  assert.match(source, /^void loadPopularGenres\(\);$/m);
   assert.ok(!source.includes('innerHTML'));
 });

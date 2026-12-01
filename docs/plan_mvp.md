@@ -347,7 +347,9 @@ Cada página HTML funciona y se entiende sin JavaScript a nivel de estructura; T
 
 | Página | CU | Estructura clave |
 | --- | --- | --- |
-| Catálogo (`home`) | 01 | `<search>` con `<form role="search">`; resultados en `<ul>` de `<article>` |
+| Catálogo (`catalog`) | 01 | `<search>` con `<form role="search">`; resultados en `<ul>` de `<article>` |
+| Nuevos capítulos (`new-chapters`) | — | Migas; `<article>` por obra con `<h3>` y `<time datetime>`; estado con `role="status"` y «Ver más» |
+| Géneros (`genres`) | — | Migas; un enlace por género (`genre-tile`) al catálogo filtrado; estado con `role="status"` |
 | Ficha (`comic`) | 02 | `<article>` con `<h1>`, `<dl>` para autor, publicado por, licencia y etiquetas; capítulos en `<ol>` |
 | Lector (`reader`) | 03, 05, 06, 12 | `<main>` con una `<figure id="v-n">` por viñeta e `<img alt>`; icono de comentarios con contador = `<button aria-label>`; panel = `<dialog>` |
 | Registro / login (`auth`) | 07, 08 | `<form>` con `<label for>`, `autocomplete`, `required`, `minlength` |
@@ -602,7 +604,10 @@ Cada ruta sirve un HTML estático de `client/public/`; Express comprueba antes l
 
 | Ruta | Página | Comprobación en servidor | Códigos |
 | --- | --- | --- | --- |
-| `/` | `home` | — | 200 |
+| `/` | `home` | Con `q`, `tags` o `page` en la query, 302 a `/catalogo` con la misma query (enlaces antiguos, 1-dic) | 200, 302 |
+| `/catalogo` | `catalog` | — (1-dic) | 200 |
+| `/novedades` | `new-chapters` | — (1-dic) | 200 |
+| `/generos` | `genres` | — (1-dic) | 200 |
 | `/obra/:slug` | `comic` | Obra existe, aprobada y no retirada (autor dueño y admin ven `pending`) | 200, 404, 410 |
 | `/leer/:slug` | — | Obra existe | 301 a `/leer/:slug/1` |
 | `/leer/:slug/:numero` | `reader` | Obra aprobada y no retirada; capítulo `approved` y no retirado (autor dueño y admin ven `draft`/`pending`) | 200, 404, 410 |
@@ -662,6 +667,9 @@ Catálogo, ficha y lector (CU-01 a CU-04, CU-12 y CU-24; RN-01 a RN-03 y RN-06 a
 | --- | --- | --- | --- |
 | `GET /api/tags` | — | 200 `{ tags: TagDto[] }` | — |
 | `GET /api/tags/popular` (1-dic) | — | 200 `{ tags: TagDto[] }`: como mucho 4 géneros con lecturas, por las de 30 días (RN-19: invitados y registrados, hoy incluido), después total y después nombre. Solo obras y capítulos `approved` sin retirar; una obra suma a cada uno de sus géneros. Sin cifras | — |
+| `GET /api/featured-comics` (1-dic) | — | 200 `{ comics: ComicCardDto[] }`: 6 obras públicas por lecturas de 30 días (RN-19), después total y después la más nueva; las que no tienen lecturas completan la lista. Sin cifras | — |
+| `GET /api/tags/with-comics` (1-dic) | — | 200 `{ tags: TagDto[] }`: géneros con al menos una obra pública (la condición del catálogo: ninguna baldosa de /generos lleva a una página vacía), por nombre y después slug. Sin cifras | — |
+| `GET /api/new-chapters?page=n` (1-dic) | `page` ≥ 1 (por defecto 1) | 200 `{ chapters: NewChapterDto[], page, pageSize: 24, total }`. `NewChapterDto = { comic: { slug, title, authorCredit, coverUrl }, number, title, publishedAt, moreSameDay }`: una tarjeta por obra con su último capítulo público (`published_at`, después número e id); `moreSameDay`, otros capítulos públicos de la obra del mismo día de Madrid. Solo obras y capítulos `approved` sin retirar (RN-06); `total`, obras con algún capítulo público; orden por ese `published_at` DESC y el id del capítulo. Sin cifras ni permisos de lectura | 400 |
 | `GET /api/comics` | Query: `q` (0–100 caracteres), `tags` (slugs separados por comas, hasta 10), `page` (≥ 1) | 200 `{ comics: ComicCardDto[], page, pageSize, total }`, de la más reciente a la más antigua | 400 |
 | `GET /api/comics/:slug` | — | 200 `{ comic: ComicDto }` | 404 `NOT_FOUND`, 410 `GONE` |
 | `GET /api/comics/:slug/ad` | — | 200 `{ ad: AdDto \| null, adToken, minSeconds }` | 404, 410 |
@@ -1508,8 +1516,8 @@ El diseño lo escribe Codex en un worktree aparte, un encargo cada vez (`.claude
 - **Antes de E3**, la IA de este repositorio pasa el estudio del autor al aviso flotante y al `<dialog>` de confirmación de `/admin`, en lugar de los mensajes por sección y de `confirm()` (D2), con el agente `frontend`.
 - **Mascota (D9):** la versión con fondo transparente pasa a WebP (`client/public/icons/koma-mascota-premium.webp`) para premium, y con ella se rehace `koma-og.png` con las mismas medidas, 1200 × 630 (el test de medidas sigue igual).
 - **Banner del hero (D6, cambiado por D22 el 18-nov):** imagen temporal en `client/public/icons/koma-hero.webp` (la mascota con fondo transparente, 640 px de alto), pintada como fondo decorativo de `.hero__art--banner` desde el token `--image-home-hero` de `variables.css`, con `contain` (es vertical: `cover` la recortaría). La definitiva sustituye el archivo con el mismo nombre, sin tocar código.
-- **Carrusel del hero (D22):** el hero rota entre las 2 obras más nuevas del catálogo (las 2 primeras de `GET /api/comics`, solo en la primera página sin filtros) y el banner de D6, en ese orden, cada 7 s. Sin cambios en el servidor ni en la API (las «más leídas» serían una función nueva). Sin JS, o sin obras, solo se ve el banner. Patrón de carrusel de la APG, sin botón de pausa (1-dic): un botón por diapositiva, `aria-live="off"` mientras rota; se para con el ratón o el foco dentro, con la pestaña oculta y con `prefers-reduced-motion`. El h1 de la portada queda oculto visualmente fuera de las diapositivas. «Más para leer» (antes «Tendencias») sigue con las 4 obras siguientes. Lo construye la IA de este repositorio (cambia el flujo del TS).
-- **Cambios de la portada (1-dic, decisión del desarrollador):** carrusel sin botón de pausa (afecta a WCAG 2.2.2); «Géneros populares» (`GET /api/tags/popular`) en lugar de «Explorar por género»; accesos rápidos solo desde 64rem; portadas del hero sin caja.
+- **Carrusel del hero (D22):** el hero rota entre las 2 obras más nuevas del catálogo (las 2 primeras de `GET /api/comics`, solo en la primera página sin filtros) y el banner de D6, en ese orden, cada 7 s. Sin cambios en el servidor ni en la API (las «más leídas» serían una función nueva). Sin JS, o sin obras, solo se ve el banner. Patrón de carrusel de la APG, sin botón de pausa (1-dic): un botón por diapositiva, `aria-live="off"` mientras rota; se para con el ratón o el foco dentro, con la pestaña oculta y con `prefers-reduced-motion`. El h1 de la portada queda oculto visualmente fuera de las diapositivas. Las obras siguientes ya no se usan («Más para leer» se quitó el 1-dic). Lo construye la IA de este repositorio (cambia el flujo del TS).
+- **Cambios de la portada (1-dic, decisión del desarrollador):** carrusel sin botón de pausa (afecta a WCAG 2.2.2); «Géneros populares» (`GET /api/tags/popular`) en lugar de «Explorar por género»; accesos rápidos solo desde 64rem; portadas del hero sin caja. El catálogo pasa a `/catalogo`: buscador y géneros siempre visibles (estado en la URL, `q` y `tags`), contador, y «Ver más» de 24 en 24 en lugar de la paginación (`page` de la URL se ignora; sin repetir obras, por slug). La portada queda con el hero (`GET /api/comics`, siempre), «Nuevos capítulos» (las 6 primeras tarjetas de `GET /api/new-chapters`, una por obra, al lector; «Ver todos» a `/novedades`, de 24 en 24 con «Ver más»), los géneros («Ver todos» a `/generos`: una baldosa por género de `GET /api/tags/with-comics`) y «Los más leídos» (`GET /api/featured-comics`, 6), con «Ver catálogo completo»; si una petición falla, las otras secciones se ven igual. «Explorar», el buscador de la cabecera, las etiquetas de la ficha y los demás enlaces al catálogo llevan a `/catalogo`. El género elegido (borde, brillo y marca) y la tarjeta señalada con ratón, teclado o dedo (borde y halo) se iluminan. Una temática que llega en la URL sale como casilla marcada, para poder quitarla.
 
 **Desvíos de la maqueta anotados (D4, D5):**
 

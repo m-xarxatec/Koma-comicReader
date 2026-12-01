@@ -322,7 +322,7 @@ function showLimit(retryAt: string | undefined): void {
 function showError(result: Extract<ApiResult<unknown>, { ok: false }>, retry: () => void): void {
   // 404 o 410: la obra o el capítulo dejaron de ser públicos desde que se cargó la página.
   if (result.status === 404 || result.status === 410) {
-    showScreen({ title: result.error.message, actions: [backToComic(), linkButton('Ir al catálogo', '/#catalogo')] });
+    showScreen({ title: result.error.message, actions: [backToComic(), linkButton('Ir al catálogo', '/catalogo')] });
     return;
   }
   showScreen({

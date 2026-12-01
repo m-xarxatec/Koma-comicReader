@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- @head -->
+  <meta name="request-id" content="{{requestId}}">
+  <title>Nuevos capítulos · Koma</title>
+  <meta name="description" content="Los últimos capítulos publicados en Koma, una obra por tarjeta.">
+  <link rel="icon" href="/icons/favicon.svg">
+  <link rel="stylesheet" href="/styles/variables.css">
+  <link rel="stylesheet" href="/styles/layers.css">
+  <link rel="stylesheet" href="/styles/base.css">
+  <link rel="stylesheet" href="/styles/components/button.css">
+  <link rel="stylesheet" href="/styles/components/site-header.css">
+  <link rel="stylesheet" href="/styles/components/mobile-nav.css">
+  <link rel="stylesheet" href="/styles/components/site-footer.css">
+  <link rel="stylesheet" href="/styles/components/breadcrumb.css">
+  <link rel="stylesheet" href="/styles/components/comic-card.css">
+  <link rel="stylesheet" href="/styles/components/home-cover.css">
+  <link rel="stylesheet" href="/styles/components/catalog-more.css">
+  <link rel="stylesheet" href="/styles/components/catalog-page.css">
+  <script type="module" src="/js/pages/new-chapters.js"></script>
+</head>
+<body>
+  <!-- @header -->
+  <!-- /novedades (1-dic): pública. pages/new-chapters.ts pinta GET /api/new-chapters (una tarjeta por obra, con su último
+       capítulo), de 24 en 24 con «Ver más», como /catalogo. -->
+  <main id="contenido" class="catalog-page container">
+    <nav class="breadcrumb breadcrumb--compact" aria-label="Ruta de navegación">
+      <a class="breadcrumb__link" href="/">Inicio</a>
+      <span class="breadcrumb__separator" aria-hidden="true">/</span>
+      <span class="breadcrumb__current" aria-current="page">Nuevos capítulos</span>
+    </nav>
+
+    <header class="catalog-page__intro">
+      <h1 class="catalog-page__title">Nuevos capítulos</h1>
+    </header>
+
+    <section id="new-chapters-results" aria-labelledby="new-chapters-results-title">
+      <h2 class="visually-hidden" id="new-chapters-results-title">Capítulos</h2>
+      <div class="comic-grid comic-grid--catalog" id="new-chapters-grid"></div>
+      <!-- Lo único que anuncian los lectores de pantalla: una frase, no las tarjetas. -->
+      <p class="catalog-more__status" id="new-chapters-status" role="status" tabindex="-1"></p>
+      <noscript><p class="catalog-more__status">Activa JavaScript para ver los nuevos capítulos.</p></noscript>
+      <div class="catalog-more">
+        <button class="button button--outline" id="new-chapters-retry" type="button" hidden>Reintentar</button>
+        <button class="button button--outline button--large" id="new-chapters-more" type="button" hidden>Ver más</button>
+      </div>
+    </section>
+  </main>
+  <!-- @footer -->
+</body>
+</html>

@@ -1,4 +1,4 @@
-/* Portada con una inicial impresa de reserva (components/home-cover.ts), en las tarjetas de la portada y en el hero.
+/* Portada con una inicial impresa de reserva (components/home-cover.ts), en las tarjetas de la portada y del catálogo, y en el hero.
    La portada real ocupa el mismo espacio y tapa la letra; si falta o su URL ya no responde, se ve la letra. En el hero
    va sin caja y con su propio tamaño (hero.css). */
 .home-cover {
@@ -19,10 +19,6 @@
   font-style: italic;
   line-height: var(--line-height-none);
   content: attr(data-letter);
-}
-
-.home-cover--compact::before {
-  font-size: var(--font-size-home-cover-letter-compact);
 }
 
 .home-cover .comic-card__image {

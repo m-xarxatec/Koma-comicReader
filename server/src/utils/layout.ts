@@ -29,12 +29,12 @@ interface NavItem {
   isCurrent: (path: string) => boolean;
 }
 
-// Solo rutas del plan que ya existen. Explorar lleva al catálogo de la portada (no hay /explorar). "Crear" sale para
+// Solo rutas del plan que ya existen. Explorar lleva a /catalogo (1-dic). "Crear" sale para
 // todos y lo resuelve el servidor en /crear: el autor va a /autor, quien no lo es ve "¿Aún no eres creador?" y el
 // invitado pasa antes por el login. Funciona sin JS.
 const NAV: readonly NavItem[] = [
   { href: '/', label: 'Inicio', icon: 'home', isCurrent: (path) => path === '/' },
-  { href: '/#catalogo', label: 'Explorar', icon: 'compass', isCurrent: () => false },
+  { href: '/catalogo', label: 'Explorar', icon: 'compass', isCurrent: (path) => path === '/catalogo' },
   // Bloque 6 (D10): las dos tienen página.
   { href: '/comunidad', label: 'Comunidad', icon: 'users', isCurrent: (path) => path === '/comunidad' },
   { href: '/tutoriales', label: 'Tutoriales', icon: 'cap', isCurrent: (path) => path === '/tutoriales' },
@@ -63,7 +63,7 @@ function siteHeader(path: string): string {
       <nav class="site-nav" aria-label="Navegación principal">
         ${navLinks(path, 'site-nav__link', 'site-nav__link--active')}
       </nav>
-      <form class="site-search" role="search" action="/" method="get">
+      <form class="site-search" role="search" action="/catalogo" method="get">
         <label class="visually-hidden" for="buscar-comics">Buscar cómics, autores o géneros</label>
         ${icon('search', 'icon site-search__icon')}
         <input class="site-search__input" id="buscar-comics" name="q" type="search" placeholder="Buscar cómics, autores, géneros..." autocomplete="off">

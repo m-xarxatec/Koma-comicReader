@@ -1,13 +1,10 @@
 import type { Queryable } from '../../db/pool.js';
-import { MADRID_TODAY } from '../comics/comics.repository.js';
+import { MADRID_TODAY, madridDay } from '../comics/comics.repository.js';
 
 // Estadísticas globales del admin (CU-39; RN-20; contrato del bloque 5). Único lugar con su SQL; solo lectura y solo
 // agregados (ningún correo ni nombre de usuario). Ventanas de días: días naturales de Europe/Madrid con hoy
 // incluido, como RN-19 (`day > hoy - n`, y una fecha se pasa antes a su día de Madrid). La única ventana móvil es la
 // de horas de los eventos de la auditoría.
-
-// Día de Madrid de una columna timestamptz, para compararlo con MADRID_TODAY.
-const madridDay = (column: string) => `(${column} AT TIME ZONE 'Europe/Madrid')::date`;
 
 export interface StatsWindows {
   shortDays: number; // 7
