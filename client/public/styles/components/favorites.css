@@ -1,0 +1,143 @@
+/* «Favoritos» de /perfil (components/favorites.ts, 1-dic): tres pestañas y, en cada una, su lista. La caja es una tarjeta
+   del perfil a lo ancho (profile-page.css); las ilustraciones y las obras, con su mosaico y su cuadrícula. */
+.favorites__tabs {
+  display: flex;
+  gap: var(--space-1);
+  margin-bottom: var(--space-4);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.favorites__tab {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: var(--touch-target);
+  padding: var(--space-2);
+  border: 0;
+  border-bottom: var(--border-width-strong) solid transparent;
+  background: none;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+  transition: border-color var(--duration-fast), color var(--duration-fast);
+}
+
+.favorites__tab:active {
+  color: var(--color-accent-soft);
+}
+
+.favorites__tab[aria-selected="true"] {
+  border-bottom-color: var(--color-accent);
+  color: var(--color-text);
+}
+
+.favorites__authors {
+  display: grid;
+  gap: var(--favorites-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.favorites__author {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+  transition: border-color var(--duration-fast);
+}
+
+.favorites__avatar {
+  display: grid;
+  place-items: center;
+  width: var(--favorites-avatar-size);
+  height: var(--favorites-avatar-size);
+  border-radius: var(--radius-circle);
+  background: var(--gradient-profile-avatar);
+  color: var(--color-profile-avatar-text);
+  font-size: var(--font-size-favorites-avatar);
+  font-weight: var(--font-weight-profile-avatar);
+}
+
+.favorites__author-body {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.favorites__author-name {
+  font-size: var(--font-size-base);
+}
+
+/* El enlace a la ficha cubre toda la tarjeta; el corazón, posicionado y después en el DOM, queda encima. */
+.favorites__author-link::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  content: '';
+}
+
+.favorites__author:has(.favorites__author-link:focus-visible),
+.favorites__author:has(.favorites__author-link:active) {
+  border-color: var(--color-accent);
+}
+
+.favorites__author-meta {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* Lista vacía: el texto y, debajo, a dónde ir. */
+.favorites__empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-4);
+  text-align: center;
+}
+
+.favorites__empty-text {
+  color: var(--color-text-muted);
+}
+
+@media (hover: hover) {
+  .favorites__tab:hover {
+    color: var(--color-accent-soft);
+  }
+
+  .favorites__author:hover {
+    border-color: var(--color-accent);
+  }
+}
+
+@media (min-width: 40rem) {
+  .favorites__tabs {
+    gap: var(--space-2);
+  }
+
+  .favorites__tab {
+    flex: none;
+    padding-inline: var(--space-4);
+  }
+
+  .favorites__authors {
+    grid-template-columns: repeat(var(--favorites-columns-medium), minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .favorites__authors {
+    grid-template-columns: repeat(var(--favorites-columns-wide), minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .favorites__tab,
+  .favorites__author {
+    transition: none;
+  }
+}

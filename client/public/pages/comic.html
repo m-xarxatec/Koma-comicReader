@@ -33,6 +33,8 @@
   <link rel="stylesheet" href="/styles/components/content-warning.css">
   <link rel="stylesheet" href="/styles/components/chapter-list.css">
   <link rel="stylesheet" href="/styles/components/reading-info.css">
+  <link rel="stylesheet" href="/styles/components/favorite-button.css">
+  <link rel="stylesheet" href="/styles/components/floating-notice.css">
   <script type="module" src="/js/pages/comic.js"></script>
 </head>
 <body>
@@ -70,7 +72,8 @@
           </div>
         </aside>
 
-        <div class="work-detail__actions">
+        <!-- comic.ts añade el corazón (no en la vista previa de una obra pendiente). -->
+        <div class="work-detail__actions" id="work-actions">
           <a class="button button--primary button--large" id="work-read" href="#capitulos" hidden><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#icon-book"/></svg> <span id="work-read-label">Leer capítulo 1</span></a>
           <a class="button button--outline button--large" href="#capitulos">Ver capítulos</a>
         </div>

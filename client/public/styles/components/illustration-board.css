@@ -1,4 +1,4 @@
-/* Tablero de ilustraciones de /comunidad y /autores/:slug: columnas CSS (cada imagen conserva su proporción; width y height en el
+/* Tablero de ilustraciones de /comunidad, /autores/:slug y «Favoritos» de /perfil: columnas CSS (cada imagen conserva su proporción; width y height en el
    <img> reservan el hueco) y detalle de una ilustración en un <dialog> (D8). */
 .illustration-board {
   columns: var(--community-board-columns);
@@ -18,7 +18,7 @@
 }
 
 /* Cada ilustración es un botón que abre el detalle y que cubre toda la pieza; el enlace al autor, posicionado y después
-   en el DOM, queda encima. Sin recortar: el área táctil del enlace sobresale un poco por abajo. */
+   en el DOM, queda encima, y el corazón también. Sin recortar: el área táctil del enlace sobresale un poco por abajo. */
 .illustration-tile {
   position: relative;
   border: var(--border-width) solid var(--color-border-strong);
@@ -84,9 +84,23 @@
   overflow-wrap: anywhere;
 }
 
+/* Autor y corazón, en una fila bajo el título. */
+.illustration-tile__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+  margin-top: var(--community-tile-foot-margin);
+  padding: var(--community-tile-foot-padding);
+}
+
+.illustration-tile__foot .favorite-button {
+  flex: none;
+  margin-inline-start: auto;
+}
+
 .illustration-tile__author {
-  margin-top: var(--community-tile-author-margin);
-  padding: var(--community-tile-author-padding);
+  min-width: 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
   overflow-wrap: anywhere;

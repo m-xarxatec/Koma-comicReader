@@ -3,21 +3,12 @@ import { sizeFromRatioToken } from '../utils/ratio.js';
 import { authorLink } from './author-link.js';
 import type { ComicCardDto } from './comic-card.js';
 import { prepareCover } from './home-cover.js';
+import { icon } from './icon.js';
 
 // Carrusel del hero (decisión del desarrollador, 18-nov): las obras que recibe y, al final, el banner que ya está en
 // el HTML (sin JS solo se ve el banner). Las diapositivas se apilan en la misma celda (hero.css) para que el hero no
 // cambie de alto; la inactiva va con `inert`, fuera del foco y de los lectores de pantalla. Patrón de carrusel de la
 // APG sin botón de pausa (decisión del desarrollador, 1-dic): un botón por diapositiva y aria-live="off" mientras rota solo.
-
-function icon(name: string, small = false): SVGSVGElement {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('class', small ? 'icon icon--small' : 'icon');
-  svg.setAttribute('aria-hidden', 'true');
-  const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-  use.setAttribute('href', `/icons/sprite.svg#${name}`);
-  svg.append(use);
-  return svg;
-}
 
 function text(tag: 'p' | 'h2' | 'span', className: string, value: string): HTMLElement {
   const element = document.createElement(tag);
@@ -40,7 +31,7 @@ function comicSlide(comic: ComicCardDto): HTMLElement {
   link.className = 'button button--primary button--large';
   link.href = `/obra/${encodeURIComponent(comic.slug)}`;
   // El nombre accesible lleva el título: «Ver obra» solo no dice cuál.
-  link.append(icon('icon-book'), ' Ver obra', text('span', 'visually-hidden', `: ${comic.title}`), ' ', icon('icon-arrow', true));
+  link.append(icon('icon-book'), ' Ver obra', text('span', 'visually-hidden', `: ${comic.title}`), ' ', icon('icon-arrow', 'icon icon--small'));
   actions.append(link);
   const author = text('p', 'hero__description', '');
   author.append(authorLink(comic.authorCredit, comic.authorSlug, true));

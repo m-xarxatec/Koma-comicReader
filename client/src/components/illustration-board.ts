@@ -7,10 +7,12 @@ import { authorLink } from './author-link.js';
 
 export interface TileOptions {
   showAuthor?: boolean; // false en la ficha del propio autor
+  heart?: HTMLElement; // su corazón (favorite-button.ts)
 }
 
-// Un elemento del mosaico: el botón abre el detalle (toda la pieza es pulsable, por CSS) y el autor es un enlace aparte.
-export function illustrationTile(illustration: IllustrationDto, onOpen: () => void, { showAuthor = true }: TileOptions = {}): HTMLLIElement {
+// Un elemento del mosaico: el botón abre el detalle (toda la pieza es pulsable, por CSS); el autor es un enlace aparte y el
+// corazón, otro botón.
+export function illustrationTile(illustration: IllustrationDto, onOpen: () => void, { showAuthor = true, heart }: TileOptions = {}): HTMLLIElement {
   const item = document.createElement('li');
   item.className = 'illustration-board__item';
   const tile = document.createElement('div');
@@ -33,12 +35,16 @@ export function illustrationTile(illustration: IllustrationDto, onOpen: () => vo
   button.append(image, title);
   button.addEventListener('click', onOpen);
   tile.append(button);
+  const foot = document.createElement('div');
+  foot.className = 'illustration-tile__foot';
   if (showAuthor) {
     const author = document.createElement('p');
     author.className = 'illustration-tile__author';
     author.append('De ', authorLink(illustration.author.displayName, illustration.author.slug));
-    tile.append(author);
+    foot.append(author);
   }
+  if (heart) foot.append(heart);
+  if (showAuthor || heart) tile.append(foot);
   item.append(tile);
   return item;
 }

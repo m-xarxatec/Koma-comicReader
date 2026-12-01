@@ -15,3 +15,8 @@
   gap: var(--space-3);
   margin-top: var(--space-5);
 }
+
+/* Sin botones a la vista, la fila no deja hueco. */
+.catalog-more:not(:has(> :not([hidden]))) {
+  display: none;
+}

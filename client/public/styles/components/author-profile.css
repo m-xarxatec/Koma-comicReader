@@ -85,11 +85,6 @@
   margin-top: var(--author-profile-gap);
 }
 
-/* Sin botones a la vista, su fila no deja hueco. */
-.author-profile .catalog-more:not(:has(> :not([hidden]))) {
-  display: none;
-}
-
 .author-profile__count {
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);

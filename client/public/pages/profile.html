@@ -23,6 +23,15 @@
   <link rel="stylesheet" href="/styles/components/catalog-pagination.css">
   <link rel="stylesheet" href="/styles/components/own-illustrations.css">
   <link rel="stylesheet" href="/styles/components/confirm-dialog.css">
+  <link rel="stylesheet" href="/styles/components/author-link.css">
+  <link rel="stylesheet" href="/styles/components/comic-card.css">
+  <link rel="stylesheet" href="/styles/components/home-cover.css">
+  <link rel="stylesheet" href="/styles/components/tag-filter.css">
+  <link rel="stylesheet" href="/styles/components/illustration-board.css">
+  <link rel="stylesheet" href="/styles/components/catalog-more.css">
+  <link rel="stylesheet" href="/styles/components/favorite-button.css">
+  <link rel="stylesheet" href="/styles/components/favorites.css">
+  <link rel="stylesheet" href="/styles/components/floating-notice.css">
   <script type="module" src="/js/pages/profile.js"></script>
 </head>
 <body>
@@ -209,6 +218,53 @@
         <div class="own-illustrations__message" data-mine-message hidden></div>
         <ul class="own-illustrations__list" data-mine-list></ul>
         <nav class="catalog-pagination" aria-label="Páginas de mis ilustraciones" data-mine-pagination hidden></nav>
+      </section>
+
+      <!-- «Favoritos» (1-dic): todas las cuentas, también la del admin. Los pinta components/favorites.ts (patrón tabs de
+           la APG; cada pestaña carga al abrirse); sin JS, sigue oculta. -->
+      <section class="profile-card profile-card--wide favorites" id="favoritos" aria-labelledby="favorites-title" hidden>
+        <div class="profile-card__header">
+          <h2 class="profile-card__title" id="favorites-title" tabindex="-1">Favoritos</h2>
+          <p class="profile-card__text">Los autores, las ilustraciones y las obras a los que has dado un corazón. Solo los ves tú.</p>
+        </div>
+        <div class="favorites__tabs" role="tablist" aria-labelledby="favorites-title">
+          <button class="favorites__tab" type="button" role="tab" id="favorites-tab-authors" aria-controls="favorites-panel-authors" aria-selected="true">Autores</button>
+          <button class="favorites__tab" type="button" role="tab" id="favorites-tab-illustrations" aria-controls="favorites-panel-illustrations" aria-selected="false" tabindex="-1">Ilustraciones</button>
+          <button class="favorites__tab" type="button" role="tab" id="favorites-tab-comics" aria-controls="favorites-panel-comics" aria-selected="false" tabindex="-1">Obras</button>
+        </div>
+        <div class="favorites__panel" role="tabpanel" id="favorites-panel-authors" aria-labelledby="favorites-tab-authors">
+          <ul class="favorites__authors" data-favorites-grid></ul>
+          <p class="catalog-more__status" role="status" tabindex="-1" data-favorites-status></p>
+          <div class="favorites__empty" data-favorites-empty hidden>
+            <p class="favorites__empty-text">Todavía no tienes autores favoritos. Entra en la ficha de un autor y dale un corazón.</p>
+            <a class="button button--outline" href="/catalogo">Explorar el catálogo</a>
+          </div>
+          <div class="catalog-more">
+            <button class="button button--outline button--large" type="button" data-favorites-more hidden>Ver más</button>
+          </div>
+        </div>
+        <div class="favorites__panel" role="tabpanel" id="favorites-panel-illustrations" aria-labelledby="favorites-tab-illustrations" hidden>
+          <ul class="illustration-board" data-favorites-grid></ul>
+          <p class="catalog-more__status" role="status" tabindex="-1" data-favorites-status></p>
+          <div class="favorites__empty" data-favorites-empty hidden>
+            <p class="favorites__empty-text">Todavía no tienes ilustraciones favoritas.</p>
+            <a class="button button--outline" href="/comunidad#tablero">Ver la comunidad</a>
+          </div>
+          <div class="catalog-more">
+            <button class="button button--outline button--large" type="button" data-favorites-more hidden>Ver más</button>
+          </div>
+        </div>
+        <div class="favorites__panel" role="tabpanel" id="favorites-panel-comics" aria-labelledby="favorites-tab-comics" hidden>
+          <div class="comic-grid comic-grid--catalog" data-favorites-grid></div>
+          <p class="catalog-more__status" role="status" tabindex="-1" data-favorites-status></p>
+          <div class="favorites__empty" data-favorites-empty hidden>
+            <p class="favorites__empty-text">Todavía no tienes obras favoritas. El corazón está en la ficha de cada obra.</p>
+            <a class="button button--outline" href="/catalogo">Explorar el catálogo</a>
+          </div>
+          <div class="catalog-more">
+            <button class="button button--outline button--large" type="button" data-favorites-more hidden>Ver más</button>
+          </div>
+        </div>
       </section>
     </div>
 

@@ -2377,3 +2377,14 @@ Las entradas van en orden y agrupadas por bloque. Para verlas todas con su líne
 - **Tests:** nuevos `unit/panels-limit`, `api/panels-limit` y `tools/test_max_panels.py`; vistos fallar (2, 1 y 1, más los 3 existentes actualizados). Excepción autorizada por el desarrollador: solo los números de 60 y 61 a 150 y 151 en `author-chapters.test.ts`, `import-content.test.ts` y `tools/test_import_comics.py`.
 - **Comprobación (IA):** `npm run typecheck` sin errores, `npm test` 396/396, `npm run test:api` 455/455 y Python 156/156.
 - **Pendiente (desarrollador):** importar un capítulo de más de 60 imágenes y leerlo.
+
+### 2026-12-01 · Pulido · Corazones y favoritos: parte visible
+- **Pedido a la IA:** el corazón con su número en ilustraciones, obras y autores, y «Favoritos» en el perfil con Autores, Ilustraciones y Obras. Con un agente (cuenta 2, Opus).
+- **Resultado:**
+  - `components/favorite-button.ts` en el mosaico, el detalle, la ficha de obra y `/autores/:slug`. Responde al instante y vuelve atrás si falla; sin sesión, lleva a entrar y vuelve.
+  - `/perfil#favoritos`: tres pestañas (patrón de la APG), «Ver más» de 24 en 24 y quitar desde la lista. En Autores y Obras, sin número.
+  - Extraídos `gallery.ts` e `icon.ts`. Sin cambios en API ni migraciones.
+- **Tests:** nuevos `client-favorites` (unitario, 20) y `favorites-pages` (API, 4). Se vieron fallar 19 y 3; no, el de `gallery` (escrito después) ni `/perfil` sin sesión (ya se cumplía). Ningún test existente cambia.
+- **Comprobación (IA):** `npm run typecheck` sin errores, `npm test` 416/416 y `npm run test:api` 459/459.
+- **Comprobación (desarrollador):** corazones y favoritos, en el navegador; aprobados.
+- **Pendiente:** revisión de las fichas y los corazones con los agentes `auditor` y `frontend`.

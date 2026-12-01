@@ -1,12 +1,15 @@
 import type { ComicCardDto } from '../components/comic-card.js';
+import { createFavorite, favoriteButton, illustrationFavorite, loadFavorite } from '../components/favorite-button.js';
+import { setBusy, setUpGallery, type Batch } from '../components/gallery.js';
 import { homeCard } from '../components/home-cover.js';
 import { illustrationTile } from '../components/illustration-board.js';
 import { setUpIllustrationDetail } from '../components/illustration-detail.js';
 import type { ApiResult } from '../services/api.js';
 import { getAuthor, getAuthorComics, getAuthorIllustrations, type PublicAuthorDto } from '../services/authors.js';
+import { authorFavoritePath } from '../services/favorites.js';
 import type { IllustrationDto } from '../services/illustrations.js';
 import { AUTHOR_PAGE_SIZE, authorInitial, authorKindLabel, authorLinks } from '../utils/authors.js';
-import { hasMorePages, mergeBy, progressLabel } from '../utils/catalog.js';
+import { hasMorePages, mergeBy } from '../utils/catalog.js';
 
 // Ficha de autor (/autores/:slug, 1-dic). El servidor ya comprobó que existe y puso el nombre en el <h1>; el resto se
 // pinta desde GET /api/authors/:slug con textContent. Obras e ilustraciones, de 24 en 24 con «Ver más», sin repetir.
@@ -21,86 +24,42 @@ const results = byId<HTMLElement>('author-results');
 
 const openDetail = setUpIllustrationDetail({ showAuthor: false });
 
-// aria-disabled y no disabled: el botón que se acaba de pulsar no pierde el foco durante la carga.
-function setBusy(button: HTMLButtonElement | null, busy: boolean): void {
-  if (busy) button?.setAttribute('aria-disabled', 'true');
-  else button?.removeAttribute('aria-disabled');
-}
-
 // --- Obras e ilustraciones: una sección con su cuadrícula, su número y «Ver más» ---
 
-interface Batch<T> {
-  items: readonly T[];
-  total: number;
-}
-
-interface GalleryOptions<T> {
+interface SectionOptions<T> {
   section: string; // id de la <section>
   prefix: string; // de los ids de su cuadrícula, estado y botón
   units: readonly [one: string, many: string];
   key: (item: T) => string;
   card: (item: T, index: number) => HTMLElement;
-  fetchPage: (page: number) => Promise<ApiResult<Batch<T>>>;
+  fetchPage: (page: number) => Promise<ApiResult<Omit<Batch<T>, 'page'>>>;
 }
 
 // Devuelve la función que pinta la primera página (viene con la ficha). Vacía, la sección sigue oculta.
-function setUpGallery<T>(options: GalleryOptions<T>): (first: Batch<T>) => void {
-  const section = byId<HTMLElement>(options.section);
-  const grid = byId<HTMLElement>(`${options.prefix}-grid`);
-  const count = byId<HTMLElement>(`${options.prefix}-count`);
-  const progress = byId<HTMLElement>(`${options.prefix}-status`);
-  const more = byId<HTMLButtonElement>(`${options.prefix}-more`);
-  const gallery = { loading: false, page: 0, shown: [] as readonly T[] };
-
-  const say = (text: string) => {
-    if (progress) progress.textContent = text;
-  };
-
-  // Devuelve las tarjetas nuevas.
-  function render({ items, total }: Batch<T>): HTMLElement[] {
-    const { all, added } = mergeBy(gallery.shown, items, options.key);
-    const cards = added.map((item, index) => options.card(item, gallery.shown.length + index));
-    gallery.shown = all;
-    gallery.page += 1;
-    grid?.append(...cards);
-    const shownTotal = Math.max(all.length, total);
-    if (count) count.textContent = `${shownTotal} ${shownTotal === 1 ? options.units[0] : options.units[1]}`;
-    if (section) section.hidden = all.length === 0;
-    const remaining = items.length > 0 && hasMorePages(gallery.page, total, AUTHOR_PAGE_SIZE);
-    if (more) {
-      more.textContent = 'Ver más';
-      more.hidden = !remaining;
-    }
-    say(remaining || gallery.page > 1 ? progressLabel(all.length, total) : '');
-    return cards;
-  }
-
-  more?.addEventListener('click', async () => {
-    if (gallery.loading) return;
-    gallery.loading = true;
-    setBusy(more, true);
-    section?.setAttribute('aria-busy', 'true');
-    more.textContent = 'Cargando...';
-    say('Cargando más...');
-    const result = await options.fetchPage(gallery.page + 1);
-    setBusy(more, false);
-    if (result.ok) {
-      const focused = document.activeElement === more;
-      const cards = render(result.data);
-      // Solo si el foco sigue en el botón: pasa a lo primero nuevo o, si ya no queda nada, a la frase de estado.
-      if (focused && (cards.length > 0 || more.hidden)) (cards[0]?.querySelector<HTMLElement>('a, button') ?? progress)?.focus({ preventScroll: true });
-    } else {
-      say(result.error.message);
-      more.textContent = 'Reintentar';
-    }
-    section?.setAttribute('aria-busy', 'false');
-    gallery.loading = false;
+function setUpSection<T>({ section: id, prefix, units, key, card, fetchPage }: SectionOptions<T>): (first: Batch<T>) => void {
+  const section = byId<HTMLElement>(id);
+  const grid = byId<HTMLElement>(`${prefix}-grid`);
+  const count = byId<HTMLElement>(`${prefix}-count`);
+  const progress = byId<HTMLElement>(`${prefix}-status`);
+  const more = byId<HTMLButtonElement>(`${prefix}-more`);
+  if (!section || !grid || !progress || !more) return () => undefined;
+  const gallery = setUpGallery<T>({ section, grid, status: progress, more }, {
+    card,
+    merge: (shown, items) => mergeBy(shown, items, key),
+    hasMore: (page, total) => hasMorePages(page, total, AUTHOR_PAGE_SIZE),
+    fetchNext: async (page) => {
+      const result = await fetchPage(page);
+      return result.ok ? { ok: true, data: { ...result.data, page } } : result;
+    },
+    onChange: (shown, total) => {
+      if (count) count.textContent = `${total} ${total === 1 ? units[0] : units[1]}`;
+      section.hidden = shown === 0;
+    },
   });
-
-  return render;
+  return gallery.show;
 }
 
-const showComics = setUpGallery<ComicCardDto>({
+const showComics = setUpSection<ComicCardDto>({
   section: 'obras',
   prefix: 'author-comics',
   units: ['obra', 'obras'],
@@ -112,12 +71,16 @@ const showComics = setUpGallery<ComicCardDto>({
   },
 });
 
-const showIllustrations = setUpGallery<IllustrationDto>({
+const showIllustrations = setUpSection<IllustrationDto>({
   section: 'ilustraciones',
   prefix: 'author-illustrations',
   units: ['ilustración', 'ilustraciones'],
   key: (illustration) => String(illustration.id),
-  card: (illustration) => illustrationTile(illustration, () => openDetail(illustration), { showAuthor: false }),
+  card: (illustration) =>
+    illustrationTile(illustration, () => openDetail(illustration), {
+      showAuthor: false,
+      heart: favoriteButton(illustrationFavorite(illustration)),
+    }),
   fetchPage: async (page) => {
     const result = await getAuthorIllustrations(slug, page);
     return result.ok ? { ok: true, data: { items: result.data.illustrations, total: result.data.total } } : result;
@@ -170,16 +133,20 @@ async function loadAuthor(): Promise<void> {
   if (status) status.textContent = result.ok ? '' : result.error.message;
   if (result.ok) {
     renderAuthor(result.data.author);
-    showComics({ items: result.data.comics, total: result.data.comicsTotal });
-    showIllustrations({ items: result.data.illustrations, total: result.data.illustrationsTotal });
+    showComics({ items: result.data.comics, total: result.data.comicsTotal, page: 1 });
+    showIllustrations({ items: result.data.illustrations, total: result.data.illustrationsTotal, page: 1 });
   }
   if (focused && retry?.hidden) (results?.querySelector<HTMLElement>('section:not([hidden]) :is(a, button)') ?? status)?.focus({ preventScroll: true });
   results?.setAttribute('aria-busy', 'false');
   store.loading = false;
 }
 
-// Con el nombre del servidor: la inicial no espera a la API.
+// Con el nombre del servidor: ni la inicial ni el hueco del corazón esperan a la API.
+const name = document.querySelector('h1')?.textContent ?? '';
 const avatar = byId<HTMLElement>('author-avatar');
-if (avatar) avatar.textContent = authorInitial(document.querySelector('h1')?.textContent ?? '');
+if (avatar) avatar.textContent = authorInitial(name);
+const favorite = createFavorite({ title: name, path: authorFavoritePath(slug), state: null });
+byId<HTMLElement>('author-identity')?.append(favoriteButton(favorite, 'outline'));
+void loadFavorite(favorite);
 retry?.addEventListener('click', () => { void loadAuthor(); });
 void loadAuthor();

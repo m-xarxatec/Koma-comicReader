@@ -23,6 +23,8 @@
   <link rel="stylesheet" href="/styles/components/tag-filter.css">
   <link rel="stylesheet" href="/styles/components/illustration-board.css">
   <link rel="stylesheet" href="/styles/components/catalog-more.css">
+  <link rel="stylesheet" href="/styles/components/favorite-button.css">
+  <link rel="stylesheet" href="/styles/components/floating-notice.css">
   <link rel="stylesheet" href="/styles/components/author-profile.css">
   <script type="module" src="/js/pages/author-profile.js"></script>
 </head>
@@ -40,7 +42,7 @@
     <div id="author-results">
       <header class="author-profile__head">
         <div class="author-profile__avatar" id="author-avatar" aria-hidden="true"></div>
-        <div class="author-profile__identity">
+        <div class="author-profile__identity" id="author-identity">
           <h1 class="author-profile__name">{{title}}</h1>
           <p class="status-badge" id="author-kind" hidden></p>
           <p class="author-profile__bio" id="author-bio" hidden></p>
@@ -89,6 +91,7 @@
         <img class="illustration-detail__image" alt="" data-detail-image>
         <div class="illustration-detail__info">
           <p class="illustration-detail__meta" data-detail-meta></p>
+          <div data-detail-favorite></div>
           <p class="illustration-detail__description" data-detail-description></p>
           <ul class="illustration-detail__tags" aria-label="Etiquetas" data-detail-tags></ul>
         </div>

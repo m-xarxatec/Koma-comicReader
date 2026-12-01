@@ -1,0 +1,93 @@
+/* Corazón con su número (components/favorite-button.ts, 1-dic): en el mosaico, sin caja; `--outline`, en las cabeceras y el
+   detalle; `--overlay`, sobre la portada de una obra en «Favoritos». El relleno acompaña a aria-pressed. */
+.favorite-button {
+  position: relative; /* por encima del enlace o el botón que cubre la tarjeta */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--favorite-gap);
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+  padding: var(--favorite-padding);
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-none);
+  cursor: pointer;
+  transition: border-color var(--duration-fast), color var(--duration-fast), transform var(--duration-fast);
+}
+
+.favorite-button--outline {
+  padding: var(--favorite-outline-padding);
+  border-color: var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.favorite-button--overlay {
+  position: absolute;
+  top: var(--favorite-overlay-inset);
+  right: var(--favorite-overlay-inset);
+  padding: 0;
+  border-color: var(--color-border-strong);
+  background: var(--favorite-overlay-bg);
+}
+
+/* Sin el número todavía: ocupa su sitio, pero ni se ve ni se puede pulsar. */
+.favorite-button--pending {
+  visibility: hidden;
+}
+
+/* El número puede crecer sin mover lo que tiene al lado hasta las dos cifras. */
+.favorite-button__count {
+  min-width: var(--favorite-count-width);
+  font-variant-numeric: tabular-nums;
+  text-align: start;
+}
+
+.favorite-button[aria-pressed="true"] .favorite-button__icon {
+  color: var(--color-accent);
+  fill: currentColor;
+}
+
+.favorite-button--pop .favorite-button__icon {
+  animation: favorite-pop var(--duration-favorite) var(--community-ease);
+}
+
+.favorite-button:focus-visible {
+  color: var(--color-accent-soft);
+}
+
+.favorite-button:active {
+  border-color: var(--color-accent);
+  color: var(--color-accent-soft);
+  transform: scale(var(--favorite-press-scale));
+}
+
+@keyframes favorite-pop {
+  50% { transform: scale(var(--favorite-pop-scale)); }
+}
+
+@media (hover: hover) {
+  .favorite-button:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent-soft);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .favorite-button {
+    transition: none;
+  }
+
+  .favorite-button:active {
+    transform: none;
+  }
+
+  .favorite-button--pop .favorite-button__icon {
+    animation: none;
+  }
+}

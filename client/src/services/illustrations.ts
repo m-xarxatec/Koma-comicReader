@@ -14,9 +14,11 @@ export interface IllustrationDto {
   tags: string[]; // slugs; se pintan como «#slug»
   author: { displayName: string; slug: string | null }; // slug: ficha de autor (/autores/:slug); null sin ficha
   publishedAt: string; // ISO 8601
+  favorites: number; // corazones de todas las cuentas
+  favorited: boolean; // de quien consulta
 }
 
-export interface OwnIllustrationDto extends Omit<IllustrationDto, 'author' | 'publishedAt'> {
+export interface OwnIllustrationDto extends Omit<IllustrationDto, 'author' | 'publishedAt' | 'favorites' | 'favorited'> {
   author: { displayName: string };
   status: 'pending' | 'approved' | 'rejected';
   rejectionReason: string | null;

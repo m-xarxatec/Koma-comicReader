@@ -1,3 +1,4 @@
+import { favoriteButton, illustrationFavorite } from '../components/favorite-button.js';
 import { illustrationTile, tagLink } from '../components/illustration-board.js';
 import { setUpIllustrationDetail } from '../components/illustration-detail.js';
 import { errorMessage } from '../services/api.js';
@@ -111,7 +112,11 @@ async function loadBoard(): Promise<void> {
   }
   const { illustrations, tags, total, pageSize } = result.data;
   renderTags(tags);
-  list.replaceChildren(...illustrations.map((illustration) => illustrationTile(illustration, () => openDetail(illustration))));
+  list.replaceChildren(
+    ...illustrations.map((illustration) =>
+      illustrationTile(illustration, () => openDetail(illustration), { heart: favoriteButton(illustrationFavorite(illustration)) }),
+    ),
+  );
   const filter = store.board.tag ? ` con la etiqueta #${store.board.tag}` : '';
   if (illustrations.length === 0) {
     message.textContent =

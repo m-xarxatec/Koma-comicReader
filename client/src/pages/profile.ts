@@ -1,3 +1,4 @@
+import { setUpFavorites } from '../components/favorites.js';
 import { setUpOwnAuthor } from '../components/own-author.js';
 import { setUpOwnIllustrations } from '../components/own-illustrations.js';
 import { errorMessage } from '../services/api.js';
@@ -128,10 +129,12 @@ if (premiumCard?.dataset['plan'] === 'premium' && until) void setUpPremium(premi
 // «Mi ficha de autor» (1-dic): el admin no tiene.
 if (premiumCard?.dataset['plan'] !== 'admin') setUpOwnAuthor();
 
-// «Mis ilustraciones» (D7; aquí desde el 1-dic): no para el admin, que no publica (D4). Llega oculta, así que con
-// /perfil#mis-ilustraciones el navegador no pudo bajar hasta ella: al pintarla, el foco va a su título.
-if (premiumCard?.dataset['plan'] !== 'admin') {
-  void setUpOwnIllustrations().then((title) => {
-    if (title && location.hash === '#mis-ilustraciones') title.focus();
-  });
-}
+// «Mis ilustraciones» (D7; aquí desde el 1-dic): no para el admin, que no publica (D4). «Favoritos» (1-dic): todos.
+// Llegan ocultas, así que con #mis-ilustraciones o #favoritos el navegador no pudo bajar hasta ellas: con las dos ya
+// pintadas (para que nada se mueva después), el foco va a su título.
+const ownIllustrations = premiumCard?.dataset['plan'] === 'admin' ? null : setUpOwnIllustrations();
+const favorites = setUpFavorites();
+void Promise.all([ownIllustrations, favorites]).then(([mineTitle, favoritesTitle]) => {
+  if (location.hash === '#mis-ilustraciones') mineTitle?.focus();
+  if (location.hash === '#favoritos') favoritesTitle?.focus();
+});
