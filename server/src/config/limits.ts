@@ -7,7 +7,7 @@ export const PG_MAX_INT = 2_147_483_647;
 
 // RN-10: subidas e importación.
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
-export const MAX_PANELS_PER_CHAPTER = 60;
+export const MAX_PANELS_PER_CHAPTER = 150;
 
 // RN-01: lectura por número de capítulo y token del anuncio del invitado (contrato del bloque 2).
 export const FREE_CHAPTERS = 2; // caps. 1 y 2: libres para todos y sin consumo (RN-01, RN-02)

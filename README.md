@@ -94,7 +94,7 @@ content/
 - **Portada:** se llama `cover` y puede ser `.webp`, `.jpg` o `.png`. Portada recomendada en 2:3 (por ejemplo, 1024 × 1536): las tarjetas y la ficha la muestran en esa proporción y recortan lo que sobre.
 - **Capítulos:** una carpeta por capítulo, con su número (`001`, `002`…). Solo números.
 - **Viñetas:** cada imagen es una viñeta y se muestran en el orden de sus números (`001`, `002`…). Solo números en el nombre. Los comentarios y los enlaces para compartir van por viñeta: si una imagen es una página entera, se comenta la página entera.
-- **Límites de cada imagen:** formato JPG, PNG o WebP (se comprueba el contenido, no basta con la extensión), 5 MB como máximo y 60 imágenes por capítulo como máximo.
+- **Límites de cada imagen:** formato JPG, PNG o WebP (se comprueba el contenido, no basta con la extensión), 5 MB como máximo y 150 imágenes por capítulo como máximo.
 
 ### 2. Escribe los datos de la obra (`comic.json`)
 
@@ -237,7 +237,7 @@ Si una obra tiene un error, se omite con un mensaje y las demás se cargan igual
 | Etiqueta que no existe | Una etiqueta de `comic.json` no está en `tags.json` | Añádela a `tags.json` o corrígela |
 | Obra para adultos rechazada | `isAdult` está en `true` | Ponlo en `false`; de momento no se cargan obras +18 |
 | Imagen rechazada | Pasa de 5 MB, no es JPG, PNG ni WebP, o su nombre no es solo un número | Redúcela, conviértela o renómbrala (`001.webp`) |
-| Capítulo rechazado | La carpeta no es un número o tiene más de 60 imágenes | Renómbrala (`001`) o divide el capítulo |
+| Capítulo rechazado | La carpeta no es un número o tiene más de 150 imágenes | Renómbrala (`001`) o divide el capítulo |
 | Error al leer `comic.json` | Falta una coma o unas comillas, o sobra una coma al final | Revisa el formato con el ejemplo de arriba |
 | `comic.json` no válido | Falta un campo, sobra uno (p. ej. mal escrito) o `licenseUrl` no empieza por `http://` o `https://` | Corrige el campo que nombra el mensaje |
 | Archivo no esperado | En la carpeta de la obra hay algo que no es `comic.json`, `cover.*` ni una carpeta de capítulo | Quítalo de la carpeta |

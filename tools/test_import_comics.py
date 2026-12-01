@@ -566,14 +566,14 @@ class ScanComicTest(TempCase):
         self.assertEqual([c.number for c in scan.chapters], [2])
         self.assertTrue(scan.errors)
 
-    def test_mas_de_60_paginas_omite_el_capitulo(self) -> None:
+    def test_mas_de_150_paginas_omite_el_capitulo(self) -> None:
         comic = self.root / 'Obra'
-        for i in range(1, 62):
+        for i in range(1, 152):
             write(comic / 'cap1' / f'{i:03}.png', make_png(1, 1))
         write(comic / 'cap2' / '1.png', make_png())
         scan = self.scan(comic)
         self.assertEqual([c.number for c in scan.chapters], [2])
-        self.assertTrue(any('60' in e for e in scan.errors))
+        self.assertTrue(any('150' in e for e in scan.errors))
 
     def test_imagen_de_mas_de_5_mb_omite_el_capitulo(self) -> None:
         comic = self.root / 'Obra'

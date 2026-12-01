@@ -223,7 +223,7 @@ Cada regla lleva un código RN para citarla en CLAUDE.md, en commits y en tests.
 - **RN-07 Autoría y licencia:** crear obra exige declaración de autoría y licencia. La ficha muestra el autor (`author_credit`, el creador original; desde E4, «Por …» bajo el título), "Publicado por" (usuario autor o "la plataforma" si es importada) y la licencia con su enlace (`license_url`); desde E4 (18-nov, D23), estos dos últimos van en el desplegable «Publicación y licencia», cerrado al cargar.
 - **RN-08 Advertencias:** una obra con advertencia muestra un aviso antes del primer capítulo; la aceptación se recuerda por obra en `localStorage` (una vez por dispositivo, sin tabla).
 - **RN-09 URLs y viñetas:** slug de obra generado al crearla (minúsculas, sin acentos, sufijo `-2` si existe) e inmutable. Capítulo identificado por número; el que reemplaza a uno retirado o rechazado hereda número y URL. Viñeta = cada imagen, en orden. Enlace profundo: `/leer/:slug/:numero#v-:n`.
-- **RN-10 Subidas:** JPEG, PNG o WebP comprobados por firma del archivo. Máximo 5 MB por imagen y 60 por capítulo, subidas de una en una (multer en disco temporal, nunca en memoria). Claves de almacenamiento generadas por el servidor: `UUID.ext`.
+- **RN-10 Subidas:** JPEG, PNG o WebP comprobados por firma del archivo. Máximo 5 MB por imagen y 150 por capítulo (desde el 1-dic; el limitador de 100 imágenes / h de RN-13 no cambia), subidas de una en una (multer en disco temporal, nunca en memoria). Claves de almacenamiento generadas por el servidor: `UUID.ext`.
 - **RN-17 Contenido adulto:** toda obra declara `is_adult`. En el MVP una obra con `is_adult = true` no se puede aprobar ni importar; el admin rechaza con motivo una obra +18 no marcada (CU-32). La zona +18 llega en fase 3.
 - **RN-18 Importación de contenido:** el script `npm run content:import` lee `content/` (formato en "Contenido desde directorios"), valida con zod y con las reglas de RN-10, sube las imágenes con el driver de almacenamiento activo y registra obras, etiquetas, capítulos y viñetas en una transacción por obra. Es idempotente: una obra se identifica por el nombre de su carpeta (= slug) y se omite un capítulo cuyo número ya tiene un capítulo vivo (ni retirado ni rechazado, la condición del índice único); si solo hay retirados o rechazados con ese número, el importado es su reemplazo y hereda número y URL (RN-09). Con `--replace <slug>:<n>,<n>…`, en la misma transacción de la obra, se retiran esos capítulos vivos (`chapter.withdraw`, actor `NULL`) y se importan los de `content/` con el mismo número; si alguno de esos números no es un capítulo vivo de la obra o no tiene carpeta en `content/`, la obra se omite sin retirar nada. Las obras importadas tienen `author_id = NULL` y nacen `approved`. Cada obra importada genera una entrada `content.import` en la auditoría (actor `NULL` = sistema). Si `tags.json` crea o cambia etiquetas, otra entrada `content.import` con `entity_type` `tags` y sin `entity_id`: en `after`, las creadas y los campos cambiados de las actualizadas; en `before`, esos campos antes del cambio.
 
@@ -336,7 +336,7 @@ content/
 - Slug válido: `^[a-z0-9]+(-[a-z0-9]+)*$`.
 - `comic.json` validado con zod; `tags` deben existir en `tags.json`; `isAdult: true` se rechaza (RN-17).
 - Carpetas de capítulo y archivos de viñeta solo con dígitos; se ordenan por valor numérico.
-- Cada imagen cumple RN-10 (firma, 5 MB, 60 por capítulo). El título de capítulo es opcional; por defecto "Capítulo N".
+- Cada imagen cumple RN-10 (firma, 5 MB, 150 por capítulo). El título de capítulo es opcional; por defecto "Capítulo N".
 - Con `--replace <slug>:<n>,…` (se puede repetir, una vez por obra): cada número tiene que ser un capítulo vivo de esa obra importada y tener su carpeta en `content/`. Online: `npm run content:import:online -- --replace …`.
 - Al final se imprime un resumen: obras creadas, capítulos añadidos, reemplazados, omitidos y errores.
 
@@ -353,6 +353,7 @@ Cada página HTML funciona y se entiende sin JavaScript a nivel de estructura; T
 | Géneros (`genres`) | — | Migas; un enlace por género (`genre-tile`) al catálogo filtrado; estado con `role="status"` |
 | Ficha (`comic`) | 02 | `<article>` con `<h1>`, `<dl>` para autor, publicado por, licencia y etiquetas; capítulos en `<ol>` |
 | Ficha de autor (`author-profile`) | — | Migas; `<h1>` con el nombre (servidor); secciones «Obras» (`<article>`) e «Ilustraciones» (`<ul>`, detalle en `<dialog>`), ocultas si están vacías; estado con `role="status"` y «Ver más» |
+| Perfil, «Favoritos» (`profile`) | — | `tablist` con tres `<button role="tab">` y sus `tabpanel`; listas con estado `role="status"`, vacío con enlace y «Ver más» |
 | Lector (`reader`) | 03, 05, 06, 12 | `<main>` con una `<figure id="v-n">` por viñeta e `<img alt>`; icono de comentarios con contador = `<button aria-label>`; panel = `<dialog>` |
 | Registro / login (`auth`) | 07, 08 | `<form>` con `<label for>`, `autocomplete`, `required`, `minlength` |
 | Premium | 21 | `<section>` con precio y `<form method="post">` hacia la API |
@@ -871,7 +872,7 @@ interface AuthorChapterSummaryDto {
 | --- | --- | --- | --- | --- | --- |
 | `POST /api/author/comics/:slug/chapters` | `requireAuthor` + dueño | `number`, `title?` | 201 `{ chapter: AuthorChapterDto }` | 400, 401, 403, 404, 409 `CONFLICT` (número en uso u obra rechazada), 410 | `chapter.create` |
 | `GET /api/author/comics/:slug/chapters/:number` | `requireAuthor` + dueño | — | 200 `{ chapter: AuthorChapterDto }` | 401, 403, 404, 410 | — |
-| `POST /api/author/comics/:slug/chapters/:number/panels` | `requireAuthor` + dueño; limitador de subidas | `multipart/form-data`, campo `image` | 201 `{ panel: AuthorPanelDto }` | 400 (sin archivo; la imagen 61), 401, 403, 404, 409 (no es borrador), 410, 413 `FILE_TOO_LARGE`, 415 `UNSUPPORTED_FILE`, 429 | — |
+| `POST /api/author/comics/:slug/chapters/:number/panels` | `requireAuthor` + dueño; limitador de subidas | `multipart/form-data`, campo `image` | 201 `{ panel: AuthorPanelDto }` | 400 (sin archivo; la imagen 151), 401, 403, 404, 409 (no es borrador), 410, 413 `FILE_TOO_LARGE`, 415 `UNSUPPORTED_FILE`, 429 | — |
 | `DELETE /api/author/comics/:slug/chapters/:number/panels/:position` | `requireAuthor` + dueño | — | 204 | 401, 403, 404, 409 (no es borrador), 410 | — |
 | `PATCH /api/author/comics/:slug/chapters/:number/panels/:position` | `requireAuthor` + dueño | `position` (nueva) | 200 `{ chapter: AuthorChapterDto }` | 400 (posición fuera de 1…n), 401, 403, 404, 409 (no es borrador), 410 | — |
 | `POST /api/author/comics/:slug/chapters/:number/submit` | `requireAuthor` + dueño | — | 200 `{ chapter: AuthorChapterDto }` | 400 `VALIDATION_ERROR` sin `fields` (sin viñetas), 401, 403, 404, 409 (no es borrador), 410 | `chapter.submit` |
@@ -895,7 +896,7 @@ interface AuthorPanelDto {
   - Middlewares en orden: `validate` (params) → `requireAuthor` → limitador de subidas (100 / h por usuario; cuenta cada intento validado, portada incluida, D19) → `upload` → servicio. Excepción a RN-13 (aprobada el 17-nov): el archivo solo se comprueba después de multer, así que un 400 sin archivo cuenta como intento; igual en las ilustraciones («Contrato de la API del bloque 6», «Publicar»).
   - `upload`: multer en disco (`os.tmpdir()`), un solo archivo en el campo `image`, sin campos de texto y 5 MB como mucho (si no, 413 `FILE_TOO_LARGE`).
   - Servicio: la firma de la cabecera debe ser JPEG, PNG o WebP (`utils/image.ts`; si no, 415 `UNSUPPORTED_FILE`), y de ella salen el ancho y el alto. Clave `UUID.ext` del servidor y `storage.put` desde el temporal, que se borra siempre (`finally`).
-  - Con el capítulo bloqueado (`FOR UPDATE`): con 60 viñetas ya, 400; la posición nueva es `max + 1`. Si la transacción falla después de `put`, la imagen queda huérfana (riesgo aceptado de los borradores).
+  - Con el capítulo bloqueado (`FOR UPDATE`): con 150 viñetas ya, 400; la posición nueva es `max + 1`. Si la transacción falla después de `put`, la imagen queda huérfana (riesgo aceptado de los borradores).
 - **Eliminar una viñeta (RN-05):** solo en `draft`. Borrado físico y recompactación con la restricción diferida (`modelo_datos.md`). La imagen se borra del almacenamiento después del `COMMIT`, con un método nuevo del driver, `remove(key)` (local: `unlink`; R2: `DeleteObject`). No hay acción de auditoría para las viñetas: el borrador nunca fue público.
 - **Enviar a revisión (RN-05):** de `draft`, con al menos una viñeta, a `pending`. Sin viñetas, 400 `VALIDATION_ERROR` sin `fields`: el error es del capítulo, no de un campo del cuerpo (no lleva cuerpo). Desde `pending` ya no se edita: se retira y se sube otro.
 - **Retirar (CU-30):** desde `draft`, `pending` o `approved`, `deleted_at = now()`. Si estaba aprobado, el lector responde 410 y deja de salir en la ficha. El número queda libre.
@@ -1580,6 +1581,7 @@ Aprobados por el desarrollador el 1-dic, con sus tablas (`012_favorites`, `docs/
 - Las ilustraciones llevan `favorites` y `favorited` en `IllustrationDto` (tablero y ficha de autor), sin consultas por elemento; «Mis ilustraciones» y el admin no cambian. `ComicCardDto`, `ComicDto` y el objeto de la ficha de autor tampoco: usan su `GET …/favorite`.
 - `Cache-Control: no-store` en todo lo anterior, en `/api/illustrations`, en `/api/authors/:slug` y en su `/illustrations`.
 - Límite: 60 / min por usuario entre las seis rutas (`FAVORITES_PER_MINUTE`), después de validar; cuenta también un 404 o un 410 del servicio.
+- **Cliente:** corazón (`favorite-button`) en el mosaico y el detalle de ilustraciones (`/comunidad`, `/autores/:slug` y `/perfil`, sincronizados), en la ficha de obra (no en la vista previa de una pendiente) y en la cabecera de `/autores/:slug`; en las tarjetas de obra, no. Nombre fijo («Me gusta: …») con `aria-pressed` y el número como descripción; responde al instante y, si falla, vuelve atrás y lo dice con `role="status"`; una petición a la vez; con 401, a `/entrar?next=` la página actual. `/perfil` lleva «Favoritos» (`#favoritos`, todas las cuentas; sin JS, oculto) con tres pestañas, «Autores», «Ilustraciones» y «Obras», que cargan al abrirse, de 24 en 24 con «Ver más»; al quitar un corazón, su elemento sale de la lista (con el detalle abierto, al cerrarlo). Los corazones de las listas de autores y obras van sin número: no lo traen.
 
 ### Reemplazo de capítulos importados (D12, D13)
 
@@ -1694,7 +1696,7 @@ Todo error tiene un código HTTP correcto, un `code` estable para el cliente y u
 | 200 / 201 / 204 | — | Lectura correcta / recurso creado / borrado o acción sin cuerpo |
 | 301 | — | Ruta con `/` final; `/leer/:slug` sin número → capítulo 1 |
 | 302 / 303 | — | Página privada sin sesión → login; tras enviar un formulario o volver de Stripe |
-| 400 | `VALIDATION_ERROR` | zod rechaza los datos (incluye contraseña actual incorrecta y más de 60 imágenes); incluye `fields`. También cuerpo JSON mal formado o incompleto y firma del webhook de Stripe ausente o no válida (sin `fields`) |
+| 400 | `VALIDATION_ERROR` | zod rechaza los datos (incluye contraseña actual incorrecta y más de 150 imágenes); incluye `fields`. También cuerpo JSON mal formado o incompleto y firma del webhook de Stripe ausente o no válida (sin `fields`) |
 | 401 | `UNAUTHENTICATED` | Sin sesión en la API. Páginas privadas: redirige a `/entrar?next=…`. Lector: muestra la invitación de RN-01 |
 | 401 | `INVALID_CREDENTIALS` | Correo o contraseña incorrectos |
 | 403 | `FORBIDDEN` | Sin permiso para la acción |

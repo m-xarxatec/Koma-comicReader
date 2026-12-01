@@ -249,7 +249,7 @@ test('RN-18: una obra con errores se omite entera con su motivo, sin subir imág
   assert.equal((await storedFiles(storageDir)).length, 1, 'solo la viñeta de la obra buena');
 });
 
-test('RN-10: se rechazan por su contenido las imágenes que no son JPG, PNG ni WebP, las de más de 5 MB y los capítulos de más de 60', async () => {
+test('RN-10: se rechazan por su contenido las imágenes que no son JPG, PNG ni WebP, las de más de 5 MB y los capítulos de más de 150', async () => {
   const MB5 = 5 * 1024 * 1024;
   const many = (n: number) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`001/${String(i + 1).padStart(3, '0')}.png`, png(10, 10)]));
   const json = { 'comic.json': comicJson() };
@@ -257,18 +257,18 @@ test('RN-10: se rechazan por su contenido las imágenes que no son JPG, PNG ni W
     [slugOf('gif')]: { ...json, '001/001.png': gif },
     [slugOf('grande')]: { ...json, '001/001.webp': padded(webp(800, 600), MB5 + 1) },
     [slugOf('exacta')]: { ...json, '001/001.webp': padded(webp(800, 600), MB5) },
-    [slugOf('61')]: { ...json, ...many(61) },
-    [slugOf('60')]: { ...json, ...many(60) },
+    [slugOf('151')]: { ...json, ...many(151) },
+    [slugOf('150')]: { ...json, ...many(150) },
     [slugOf('portada-falsa')]: { ...json, 'cover.webp': gif, '001/001.webp': webp(1, 1) },
   });
   const summary = await run();
   const reasons = Object.fromEntries(summary.errors.map((error) => [error.slug, error.message]));
   assert.match(reasons[slugOf('gif')] ?? '', /no es un JPG, PNG ni WebP válido/);
   assert.match(reasons[slugOf('grande')] ?? '', /pasa de 5 MB/);
-  assert.match(reasons[slugOf('61')] ?? '', /tiene 61 imágenes y el máximo es 60/);
+  assert.match(reasons[slugOf('151')] ?? '', /tiene 151 imágenes y el máximo es 150/);
   assert.match(reasons[slugOf('portada-falsa')] ?? '', /^Imagen rechazada \(cover\.webp\)/);
   assert.equal(summary.errors.length, 4);
-  assert.equal(summary.comicsCreated, 2, 'entran la de 5 MB justos y la de 60 imágenes');
+  assert.equal(summary.comicsCreated, 2, 'entran la de 5 MB justos y la de 150 imágenes');
 });
 
 test('RN-17: una obra marcada como +18 no se importa', async () => {

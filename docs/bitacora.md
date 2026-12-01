@@ -2370,3 +2370,10 @@ Las entradas van en orden y agrupadas por bloque. Para verlas todas con su líne
 - **Decisiones del desarrollador:** número a la vista; «me gusta» y fichas públicas, que el bloque 6 dejó fuera, se aprueban.
 - **Fallos:** `proteger-secretos` paró un `grep` del agente sobre `docs/*.md`; siguió con archivos concretos.
 - **Comprobación (IA):** `npm run typecheck` sin errores, `npm test` 394/394 y `npm run test:api` 454/454. La migración es igual que la copia escrita fuera y `GET /api/authors/koma-original/favorite` responde en local.
+
+### 2026-12-01 · Pulido · Hasta 150 imágenes por capítulo
+- **Pedido a la IA:** el script que mete los cómics omite los capítulos de más de 60 imágenes; subir el límite a 150. Con un agente (cuenta 2, Opus).
+- **Resultado:** RN-10 pasa de 60 a 150 en `tools/import_comics.py`, `limits.ts` (importador, estudio y avance de lectura, RN-21), el cliente, `LEEME.txt`, `README.md` y `docs/plan_mvp.md`. Sin migración: la base no limita las viñetas. El limitador de subidas sigue en 100 imágenes / h (RN-13), así que un autor no completa 150 en una hora; la importación no pasa por él.
+- **Tests:** nuevos `unit/panels-limit`, `api/panels-limit` y `tools/test_max_panels.py`; vistos fallar (2, 1 y 1, más los 3 existentes actualizados). Excepción autorizada por el desarrollador: solo los números de 60 y 61 a 150 y 151 en `author-chapters.test.ts`, `import-content.test.ts` y `tools/test_import_comics.py`.
+- **Comprobación (IA):** `npm run typecheck` sin errores, `npm test` 396/396, `npm run test:api` 455/455 y Python 156/156.
+- **Pendiente (desarrollador):** importar un capítulo de más de 60 imágenes y leerlo.

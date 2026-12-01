@@ -82,7 +82,7 @@ Esta carpeta la ignora git (salvo este archivo y LEEME_ILUSTRACIONES.txt): tus o
         Aviso: violencia leve
     Etiquetas existentes: fantasia, aventura, comedia, drama, horror (Terror), misterio, romance,
     ciencia-ficcion, magia, psicologico, sobrenatural, slice-of-life. Si pones otra, pregunta si crearla.
-  - Imágenes: JPG, PNG o WebP; 5 MB como mucho y 60 por capítulo (RN-10). Un capítulo con un GIF, una
+  - Imágenes: JPG, PNG o WebP; 5 MB como mucho y 150 por capítulo (RN-10). Un capítulo con un GIF, una
     imagen rota o demasiado grande se omite con su motivo, y el resto sigue.
   - Otros archivos (.txt, .psd, Thumbs.db…) se ignoran.
 

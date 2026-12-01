@@ -22,7 +22,7 @@ import { logger } from '../utils/logger.js';
 // - `--replace <slug>:<n>,<n>…` (una vez por obra): en la transacción de la obra se retiran esos capítulos vivos
 //   (chapter.withdraw, actor NULL) y se importan los de content/ con el mismo número. Si alguno no es un capítulo
 //   vivo de la obra o no tiene carpeta, la obra se omite sin retirar ni subir nada.
-// - Imágenes: firma, 5 MB y 60 por capítulo (RN-10); ancho y alto de la cabecera; claves UUID.ext.
+// - Imágenes: firma, 5 MB y 150 por capítulo (RN-10); ancho y alto de la cabecera; claves UUID.ext.
 // - Una transacción por obra, con su entrada content.import (actor NULL = sistema), solo si añade algo.
 // - Ningún enlace simbólico, en ningún nivel: todo lo que se lee está dentro de content/. Los tipos de
 //   readdir({ withFileTypes }) no siguen los enlaces (son los de lstat); los archivos sueltos, con lstat.
