@@ -10,6 +10,10 @@ export async function listTags(_req: Request, res: Response): Promise<void> {
   res.json({ tags: await comicsService.listTags() });
 }
 
+export async function listPopularGenres(_req: Request, res: Response): Promise<void> {
+  res.json({ tags: await comicsService.listPopularGenres() });
+}
+
 export async function listComics(_req: Request, res: Response): Promise<void> {
   res.json(await comicsService.searchCatalog(res.locals.validated.query as CatalogQuery));
 }

@@ -202,6 +202,27 @@ export async function listTags(db: Queryable): Promise<TagInput[]> {
   return rows;
 }
 
+// Géneros con alguna lectura en obras y capítulos públicos: por lecturas de la ventana, después total, nombre y slug.
+// Una obra suma sus lecturas a cada uno de sus géneros.
+export async function listPopularGenres(db: Queryable, windowDays: number, limit: number): Promise<TagInput[]> {
+  const { rows } = await db.query<TagInput>(
+    `SELECT t.slug, t.name, t.type
+     FROM tags t
+     JOIN comic_tags ct ON ct.tag_id = t.id
+     JOIN comics co ON co.id = ct.comic_id AND co.status = 'approved' AND co.deleted_at IS NULL
+     JOIN chapters ch ON ch.comic_id = co.id AND ch.status = 'approved' AND ch.deleted_at IS NULL
+     JOIN chapter_read_counts r ON r.chapter_id = ch.id
+     WHERE t.type = 'genre'
+     GROUP BY t.id
+     HAVING sum(r.guest_reads + r.user_reads) > 0
+     ORDER BY COALESCE(sum(r.guest_reads + r.user_reads) FILTER (WHERE r.day > ${MADRID_TODAY} - $1::int), 0) DESC,
+              sum(r.guest_reads + r.user_reads) DESC, t.name, t.slug
+     LIMIT $2`,
+    [windowDays, limit],
+  );
+  return rows;
+}
+
 // De la más reciente a la más antigua (el id desempata: la paginación es estable).
 export async function searchApprovedComics(db: Queryable, search: CatalogSearch): Promise<{ total: number; comics: ComicCardRow[] }> {
   // Una tras otra: con un PoolClient (transacción) no se lanzan dos consultas a la vez.

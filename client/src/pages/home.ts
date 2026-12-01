@@ -46,6 +46,19 @@ function scrollToCatalog(): void {
   if (location.hash === '#catalogo') requestAnimationFrame(() => catalog?.scrollIntoView());
 }
 
+// «Géneros populares» sale encima del catálogo: se espera para no empujarlo después de colocarlo. Si mientras tanto la
+// persona se desplaza, no se mueve.
+async function settleCatalogScroll(): Promise<void> {
+  const listeners = new AbortController();
+  let moved = false;
+  for (const type of ['wheel', 'touchmove', 'keydown']) {
+    addEventListener(type, () => { moved = true; }, { passive: true, signal: listeners.signal });
+  }
+  await popularGenres;
+  listeners.abort();
+  if (!moved) scrollToCatalog();
+}
+
 function announce(value: string): void {
   if (status) status.textContent = value;
 }
@@ -85,25 +98,30 @@ function makeChoice(tag: TagDto): HTMLLabelElement {
   return label;
 }
 
-// "Explorar por género" y el filtro empiezan ocultos en el HTML: sin JS, sin géneros o si /api/tags falla,
-// no se ven vacíos.
-function renderTags(tags: TagDto[]): void {
-  if (!genres || !genreGrid || !filters || !genreFilters) return;
-  genreGrid.replaceChildren();
+// El filtro empieza oculto en el HTML: sin JS, sin géneros o si /api/tags falla, no se ve vacío.
+function renderFilters(tags: TagDto[]): void {
+  if (!filters || !genreFilters) return;
   genreFilters.replaceChildren();
   // Solo géneros: para quien lee, género y temática se confunden (decisión del 3-nov). Las temáticas siguen
   // en las tarjetas y en la API.
   const genreTags = tags.filter((tag) => tag.type === 'genre');
-  genres.hidden = genreTags.length === 0;
   filters.hidden = genreTags.length === 0;
-  for (const tag of genreTags) {
+  genreFilters.append(...genreTags.map(makeChoice));
+}
+
+// «Géneros populares» (1-dic): en el orden de la API, una sola petición aparte del catálogo, que no la espera. Con fallo
+// o sin géneros, la sección sigue oculta y no se avisa.
+async function loadPopularGenres(): Promise<void> {
+  const result = await api.get<{ tags: TagDto[] }>('/api/tags/popular');
+  if (!result.ok || result.data.tags.length === 0 || !genres || !genreGrid) return;
+  genreGrid.replaceChildren(...result.data.tags.map((tag) => {
     const link = document.createElement('a');
     link.className = 'genre-tile';
     link.href = `/${catalogQueryString({ q: '', tags: [tag.slug], page: 1 })}#catalogo`;
     link.textContent = tag.name;
-    genreGrid.append(link);
-    genreFilters.append(makeChoice(tag));
-  }
+    return link;
+  }));
+  genres.hidden = false;
 }
 
 function pageControl(label: string, page: number, available: boolean): HTMLElement {
@@ -194,7 +212,7 @@ async function loadCatalog(): Promise<void> {
   const comicsRequest = problem ? null : api.get<CatalogPageDto>(`/api/comics${catalogQueryString(store.state)}`);
   const tagsResult = await tagsRequest;
   const comicsResult = comicsRequest ? await comicsRequest : null;
-  if (tagsResult.ok) renderTags(tagsResult.data.tags);
+  if (tagsResult.ok) renderFilters(tagsResult.data.tags);
 
   if (problem) {
     showMessage(problem, 'all');
@@ -207,7 +225,9 @@ async function loadCatalog(): Promise<void> {
   }
   catalog.setAttribute('aria-busy', 'false');
   store.loading = false;
-  scrollToCatalog();
+  await settleCatalogScroll();
 }
 
+// Una sola petición, también al reintentar; nunca rechaza.
+const popularGenres = loadPopularGenres().catch(() => undefined);
 void loadCatalog();

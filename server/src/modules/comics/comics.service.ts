@@ -1,7 +1,7 @@
 import { readFile, rm } from 'node:fs/promises';
 import pg from 'pg';
 import { env } from '../../config/env.js';
-import { AUTHOR_RECENT_COMMENTS, CATALOG_PAGE_SIZE, READS_WINDOW_LONG_DAYS, READS_WINDOW_SHORT_DAYS } from '../../config/limits.js';
+import { AUTHOR_RECENT_COMMENTS, CATALOG_PAGE_SIZE, POPULAR_GENRES, READS_WINDOW_LONG_DAYS, READS_WINDOW_SHORT_DAYS } from '../../config/limits.js';
 import { pool, withTransaction, type Queryable } from '../../db/pool.js';
 import { storage } from '../../integrations/storage/index.js';
 import { AppError, INTERNAL_ERROR_MESSAGE } from '../../utils/app-error.js';
@@ -70,6 +70,11 @@ async function toComicCardDto(row: comicsRepository.ComicCardRow): Promise<Comic
 
 export async function listTags(): Promise<TagDto[]> {
   return (await comicsRepository.listTags(pool)).map(toTagDto);
+}
+
+// «Géneros populares» de la portada: solo lectura y sin cifras. `db` permite a los tests leerlos en su transacción.
+export async function listPopularGenres(db: Queryable = pool): Promise<TagDto[]> {
+  return (await comicsRepository.listPopularGenres(db, READS_WINDOW_LONG_DAYS, POPULAR_GENRES)).map(toTagDto);
 }
 
 export async function searchCatalog(query: CatalogQuery): Promise<CatalogPageDto> {

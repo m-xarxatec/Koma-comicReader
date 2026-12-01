@@ -6,7 +6,7 @@ import { prepareCover } from './home-cover.js';
 // Carrusel del hero (decisión del desarrollador, 18-nov): las obras que recibe y, al final, el banner que ya está en
 // el HTML (sin JS solo se ve el banner). Las diapositivas se apilan en la misma celda (hero.css) para que el hero no
 // cambie de alto; la inactiva va con `inert`, fuera del foco y de los lectores de pantalla. Patrón de carrusel de la
-// APG: botón de pausa, un botón por diapositiva y aria-live="off" mientras rota solo.
+// APG sin botón de pausa (decisión del desarrollador, 1-dic): un botón por diapositiva y aria-live="off" mientras rota solo.
 
 function icon(name: string, small = false): SVGSVGElement {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -73,9 +73,8 @@ export function startHeroCarousel(comics: readonly ComicCardDto[]): void {
   const slidesBox = document.querySelector<HTMLElement>('#hero-slides');
   const banner = slidesBox?.querySelector<HTMLElement>('[data-hero-slide]');
   const controls = document.querySelector<HTMLElement>('#hero-controls');
-  const pause = document.querySelector<HTMLButtonElement>('#hero-pause');
   const dots = document.querySelector<HTMLElement>('#hero-dots');
-  if (!hero || !slidesBox || !banner || !controls || !pause || !dots || comics.length === 0) return;
+  if (!hero || !slidesBox || !banner || !controls || !dots || comics.length === 0) return;
   if (hero.dataset['carousel'] === 'on') return; // solo la primera carga del catálogo
   hero.dataset['carousel'] = 'on';
   hero.setAttribute('aria-roledescription', 'carrusel');
@@ -84,7 +83,7 @@ export function startHeroCarousel(comics: readonly ComicCardDto[]): void {
   slidesBox.prepend(...slides.slice(0, -1));
   const titles = [...comics.map((comic) => comic.title), 'Koma'];
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const state = { current: 0, paused: false, hovered: false, focused: false };
+  const state = { current: 0, hovered: false, focused: false };
   let timer: ReturnType<typeof setTimeout> | undefined;
 
   const buttons = slides.map((slide, index) => {
@@ -106,7 +105,6 @@ export function startHeroCarousel(comics: readonly ComicCardDto[]): void {
   function rotating(): boolean {
     return shouldRotate({
       count: slides.length,
-      paused: state.paused,
       hovered: state.hovered,
       focused: state.focused,
       reducedMotion: motion.matches,
@@ -132,18 +130,12 @@ export function startHeroCarousel(comics: readonly ComicCardDto[]): void {
     const auto = rotating();
     // Mientras rota solo no se anuncia cada cambio; parado, sí (APG).
     slidesBox?.setAttribute('aria-live', auto ? 'off' : 'polite');
-    pause?.toggleAttribute('hidden', motion.matches);
     if (auto) timer = setTimeout(() => {
       show(nextSlide(state.current, slides.length));
       schedule();
     }, HERO_INTERVAL_MS);
   }
 
-  pause.addEventListener('click', () => {
-    state.paused = !state.paused;
-    pause.textContent = state.paused ? 'Reanudar el carrusel' : 'Pausar el carrusel';
-    schedule();
-  });
   // Solo el ratón: en táctil el toque dispararía «entrar» sin «salir» y el carrusel se quedaría parado.
   hero.addEventListener('pointerenter', (event) => {
     if (event.pointerType !== 'mouse') return;

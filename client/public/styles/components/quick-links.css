@@ -1,27 +1,27 @@
+/* «Accesos rápidos» de la portada, solo desde 64rem: por debajo los da la navegación móvil (mobile-nav.css). */
 .quick-links {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--home-quick-links-gap);
-  margin-top: var(--home-section-gap); /* E4: al final de la portada, tras el catálogo */
-  padding: var(--home-quick-links-padding);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
+  display: none;
 }
 
 .quick-link {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: var(--home-quick-link-gap);
   min-width: 0;
   min-height: var(--home-quick-link-height);
-  padding: var(--home-quick-link-padding);
+  padding: var(--space-3);
   border-radius: var(--radius-sm);
   transition: background var(--duration-fast);
 }
 
 .quick-link:hover {
   background: var(--color-surface-raised);
+}
+
+.quick-link + .quick-link {
+  border-left: var(--border-width) solid var(--color-border);
+  border-radius: 0;
 }
 
 .quick-link__icon {
@@ -39,7 +39,7 @@
 }
 
 .quick-link__copy strong {
-  font-size: var(--font-size-home-quick-title);
+  font-size: var(--font-size-base);
 }
 
 .quick-link__copy small {
@@ -51,42 +51,14 @@
   display: none;
 }
 
-@media (min-width: 40rem) {
-  .quick-links {
-    gap: var(--home-quick-links-gap-medium);
-    padding: var(--space-3);
-  }
-
-  .quick-link {
-    padding: var(--home-quick-link-padding-medium);
-  }
-
-  .quick-link__icon {
-    width: var(--icon-size-home-quick-medium);
-    height: var(--icon-size-home-quick-medium);
-  }
-
-  .quick-link__copy strong {
-    font-size: var(--font-size-base);
-  }
-
-  .quick-link__copy small {
-    font-size: var(--font-size-home-quick-small-medium);
-  }
-}
-
 @media (min-width: 64rem) {
   .quick-links {
+    display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0;
-  }
-
-  .quick-link + .quick-link {
-    border-left: var(--border-width) solid var(--color-border);
-    border-radius: 0;
-  }
-
-  .quick-link {
-    justify-content: center;
+    margin-top: var(--home-section-gap); /* E4: al final de la portada, tras el catálogo */
+    padding: var(--space-3);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
   }
 }

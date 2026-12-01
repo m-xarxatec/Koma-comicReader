@@ -11,7 +11,6 @@ import { paths } from '../../config/paths.js';
 
 interface RotationState {
   count: number;
-  paused: boolean;
   hovered: boolean;
   focused: boolean;
   reducedMotion: boolean;
@@ -32,7 +31,7 @@ const hero = await load<ClientHero>('utils/hero.js');
 const read = (...parts: string[]) => readFileSync(path.join(paths.publicDir, ...parts), 'utf8');
 const css = (file: string) => read('styles', 'components', file).replace(/\/\*[\s\S]*?\*\//g, '');
 const count = (text: string, part: string) => text.split(part).length - 1;
-const moving: RotationState = { count: 3, paused: false, hovered: false, focused: false, reducedMotion: false, pageHidden: false };
+const moving: RotationState = { count: 3, hovered: false, focused: false, reducedMotion: false, pageHidden: false };
 
 test('Seguridad: (hero) las 2 primeras obras del catálogo van al carrusel y «Más para leer» sigue con las 4 siguientes', () => {
   assert.equal(hero.HERO_COMICS, 2);
@@ -51,10 +50,10 @@ test('Seguridad: (hero) tras la última diapositiva vuelve a la primera', () => 
   assert.equal(hero.nextSlide(0, 0), 0);
 });
 
-test('Seguridad: (hero) solo rota con más de una diapositiva, sin pausa, sin ratón ni foco encima, con la pestaña visible y sin movimiento reducido (WCAG 2.2.2)', () => {
+test('Seguridad: (hero) solo rota con más de una diapositiva, sin ratón ni foco encima, con la pestaña visible y sin movimiento reducido', () => {
   assert.equal(hero.shouldRotate(moving), true);
   assert.equal(hero.shouldRotate({ ...moving, count: 1 }), false, 'solo el banner');
-  for (const key of ['paused', 'hovered', 'focused', 'reducedMotion', 'pageHidden'] as const) {
+  for (const key of ['hovered', 'focused', 'reducedMotion', 'pageHidden'] as const) {
     assert.equal(hero.shouldRotate({ ...moving, [key]: true }), false, key);
   }
   assert.ok(hero.HERO_INTERVAL_MS >= 5000, 'cada diapositiva se ve al menos 5 s');
@@ -69,7 +68,7 @@ test('Seguridad: (hero) sin JS se ve el banner; el único h1 queda fuera de las 
   assert.match(html, /<div class="hero__slide hero__slide--active" data-hero-slide>/);
   assert.match(html, /<div class="hero__art hero__art--banner" aria-hidden="true"><\/div>/);
   assert.match(html, /<div class="hero__controls" id="hero-controls" hidden>/);
-  assert.match(html, /<button class="hero__pause" type="button" id="hero-pause">Pausar el carrusel<\/button>/);
+  assert.ok(!html.includes('hero-pause'));
 });
 
 test('Seguridad: (D6) el banner es koma-hero.webp, pintado desde un token de variables.css', () => {
@@ -113,11 +112,11 @@ test('Seguridad: sin JS, el cambio de contraseña no se envía: el botón llega 
   assert.match(html, /<button class="button button--outline" type="submit" disabled data-needs-js>Cambiar contraseña<\/button>/);
 });
 
-test('Seguridad: (hero, APG) sin JS no se anuncia como carrusel; la pausa va antes de las diapositivas y dice qué para', () => {
+test('Seguridad: (hero, APG) sin JS no se anuncia como carrusel; los puntos van antes de las diapositivas y no hay botón de pausa', () => {
   const html = read('pages', 'home.html');
   assert.ok(!html.includes('aria-roledescription'), 'lo pone hero-carousel.ts al arrancar');
-  assert.ok(html.indexOf('id="hero-controls"') < html.indexOf('id="hero-slides"'), 'la pausa, la primera al tabular');
-  assert.match(html, /<button class="hero__pause" type="button" id="hero-pause">Pausar el carrusel<\/button>/);
+  assert.ok(html.indexOf('id="hero-controls"') < html.indexOf('id="hero-slides"'), 'los puntos, lo primero al tabular');
+  assert.ok(!html.includes('hero-pause'));
 });
 
 test('Seguridad: (CSS) la ficha no cambia las migas ni el aviso de contenido desde sus propias hojas', () => {

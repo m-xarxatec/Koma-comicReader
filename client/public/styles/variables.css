@@ -34,6 +34,8 @@
   --color-shadow: #00000088;
   --color-selection-text: #170019;
   --color-bar: color-mix(in srgb, var(--color-bg) 92%, transparent); /* cabecera y navegación móvil */
+  --color-mobile-nav-hover: color-mix(in srgb, var(--color-secondary) 14%, transparent); /* enlace de la navegación móvil con el ratón encima */
+  --color-mobile-nav-active: color-mix(in srgb, var(--color-accent) 24%, transparent); /* ídem, pulsado */
 
   /* Escena de las páginas de error */
   --color-scene-glow: #35224f;
@@ -228,6 +230,15 @@
   --home-hero-description-width: 32rem;
   --home-hero-actions-gap: 1.45rem;
   --home-hero-min-height: 175px; /* maqueta: .hero__art en móvil */
+  /* Portada de una obra en el hero: aire alrededor y halo que la funde con --gradient-home-hero. En móvil, sin aire a la
+     izquierda (ya lo pone el texto), para que no encoja; hero.css lo iguala desde 40rem. */
+  --home-hero-cover-gap: clamp(1rem, 2.6vw, 2rem);
+  --home-hero-cover-inset: var(--home-hero-cover-gap) var(--home-hero-cover-gap) var(--home-hero-cover-gap) 0;
+  --home-hero-cover-inline: var(--home-hero-cover-gap);
+  --color-home-hero-cover-edge: #ffffff24;
+  --color-home-hero-cover-halo: #bd98ff40;
+  --color-home-hero-cover-halo-warm: #ff2e9338;
+  --shadow-home-hero-cover: 0 14px 34px var(--color-shadow), 0 0 28px var(--color-home-hero-cover-halo), 0 0 80px var(--color-home-hero-cover-halo-warm);
   --image-home-hero: url("/icons/koma-hero.webp"); /* D6: banner; se sustituye el archivo sin tocar código */
   --duration-hero: 0.45s;
   --home-hero-dot-size: 0.6rem;
@@ -256,22 +267,23 @@
   --font-size-home-card-title: 0.94rem;
   --line-height-home-card-title: 1.35;
   --font-size-home-card-meta: var(--font-size-sm);
-  --font-size-home-genre: 0.76rem;
+  --font-size-home-genre: clamp(1rem, 1.6vw, 1.15rem);
+  --home-genre-min-height: clamp(3.75rem, 7vw, 5.25rem);
+  --home-genre-padding: 0.75rem 1rem;
+  --home-genre-gap: 0.75rem;
+  --home-genre-tint-share: 22%;
+  --home-genre-edge-share: 55%;
+  --color-home-genre-1: var(--color-accent);
+  --color-home-genre-2: var(--color-secondary);
+  --color-home-genre-3: var(--color-highlight);
+  --color-home-genre-4: var(--color-warning);
   --font-weight-home-genre: 750;
   --home-quick-link-height: 70px;
-  --home-quick-links-gap: 0.6rem;
-  --home-quick-links-padding: 0.65rem;
-  --home-quick-links-gap-medium: 0.9rem;
   --home-quick-link-gap: 0.55rem;
-  --home-quick-link-padding: 0.55rem 0.4rem;
-  --home-quick-link-padding-medium: 0.75rem;
   --home-quick-copy-gap: 0.05rem;
   --line-height-home-quick: 1.3;
-  --font-size-home-quick-title: 0.91rem;
-  --font-size-home-quick-small: var(--font-size-xs);
-  --font-size-home-quick-small-medium: 0.83rem;
-  --icon-size-home-quick: 1.8rem;
-  --icon-size-home-quick-medium: 2.15rem;
+  --font-size-home-quick-small: 0.83rem;
+  --icon-size-home-quick: 2.15rem;
   --home-heading-bar-width: 4px;
   --home-filters-summary-padding: 0.7rem 1rem;
   --font-size-home-filters-summary: 0.85rem;

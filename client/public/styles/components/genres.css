@@ -1,27 +1,60 @@
-/* «Explorar por género»: píldoras que se reparten en varias líneas (E4, 18-nov). */
+/* «Géneros populares» (1-dic): de 1 a 4 géneros destacados. En móvil, 2 columnas (el último, si queda solo, ocupa las
+   dos); desde 64rem, una sola fila a partes iguales. El color de cada baldosa depende de su posición. */
 .genre-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--home-genre-gap);
 }
 
 .genre-tile {
-  display: inline-flex;
+  --genre-tile-color: var(--color-home-genre-1);
+
+  display: flex;
   align-items: center;
   justify-content: center;
-  min-height: var(--touch-target);
-  padding: var(--space-2) var(--space-4);
-  border: var(--border-width) solid var(--color-border-strong);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface);
+  min-width: 0;
+  min-height: max(var(--touch-target), var(--home-genre-min-height));
+  padding: var(--home-genre-padding);
+  border: var(--border-width) solid color-mix(in srgb, var(--genre-tile-color) var(--home-genre-edge-share), var(--color-border));
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--genre-tile-color) var(--home-genre-tint-share), var(--color-surface)), var(--color-surface)) var(--color-surface); /* color de base: el hover se anima desde él, no desde transparente */
   font-size: var(--font-size-home-genre);
   font-weight: var(--font-weight-home-genre);
   line-height: var(--line-height-snug);
+  overflow-wrap: anywhere;
   text-align: center;
-  transition: border-color var(--duration-fast), background var(--duration-fast);
+  transition: border-color var(--duration-fast), background-color var(--duration-fast);
+}
+
+.genre-tile:nth-child(2) {
+  --genre-tile-color: var(--color-home-genre-2);
+}
+
+.genre-tile:nth-child(3) {
+  --genre-tile-color: var(--color-home-genre-3);
+}
+
+.genre-tile:nth-child(4) {
+  --genre-tile-color: var(--color-home-genre-4);
+}
+
+.genre-tile:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
 }
 
 .genre-tile:hover {
-  border-color: var(--color-secondary);
+  border-color: var(--genre-tile-color);
   background: var(--color-surface-raised);
+}
+
+@media (min-width: 64rem) {
+  .genre-grid {
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    grid-template-columns: none;
+  }
+
+  .genre-tile:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
 }

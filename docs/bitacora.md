@@ -2267,3 +2267,26 @@ Las entradas van en orden y agrupadas por bloque. Para verlas todas con su líne
 - **Fallos:** `proteger-secretos` paró un `grep` sobre `docs/*.md`, que incluía el archivo de credenciales. No se ejecutó; se repitió con archivos concretos.
 - **Comprobación (IA):** Python 155/155, `npm run typecheck` sin errores y `npm test` 323/323. `test:api`, sin ejecutar.
 - **Pendiente (desarrollador):** cargar obras e ilustraciones en local y, en el portátil, `git pull` y el apartado 10.12.
+
+### 2026-12-01 · Pulido · Portada: carrusel sin caja ni pausa, «Géneros populares» y accesos rápidos solo en escritorio
+- **Pedido a la IA:** en la portada, integrar las portadas del carrusel en el degradado como la mascota, quitar el botón de pausa, cambiar «Explorar por género» por los 3 o 4 géneros más visitados y, en móvil, quitar los accesos del final y dejar la barra de abajo. Lo visual, con subagentes.
+- **Resultado:**
+  - Hero: portada entera, sin caja, con halo y esquinas redondeadas; la inicial de reserva solo sale sin imagen. Los puntos, centrados.
+  - `GET /api/tags/popular` (contrato en `docs/plan_mvp.md`): como mucho 4 géneros por lecturas de 30 días, sin cifras, solo obras y capítulos públicos (RN-06, RN-19). `POPULAR_GENRES` en `limits.ts`. Sin tablas ni migraciones.
+  - Portada: baldosas de «Géneros populares», en una petición aparte que no retrasa el catálogo; con fallo o lista vacía, la sección sigue oculta. El filtro mantiene todos los géneros.
+  - Accesos rápidos solo desde 64rem. Navegación móvil con estados de ratón y pulsado.
+- **Tests:**
+  - Nuevos: `popular-genres.test.ts` (API, 4), `client-home-integration.test.ts` (4) y `client-popular-genres.test.ts` (2). Los dos primeros grupos y la primera versión del tercero se vieron fallar antes; el caso del capítulo pendiente y las aserciones del desplazamiento se añadieron después, sin verlos fallar.
+  - Excepción autorizada por el desarrollador (`.claude/permiso-tests.txt`): `client-home-hero.test.ts`. Fuera las dos aserciones de que existe `#hero-pause` (ahora comprueban que no está) y el caso `paused`, porque el botón se quita; ajustados dos títulos (uno sin «WCAG 2.2.2») y el mensaje de la aserción del orden.
+- **Revisión (agente `frontend`):** apto con observaciones, 0 bloqueantes, 1 medio y 4 menores. Corregidos el salto de `#catalogo` al aparecer los géneros, el parpadeo del hover y el caso del capítulo pendiente. Los dos restantes: esta entrada, y que `client-popular-genres.test.ts` solo mira el código fuente (aceptado).
+- **Decisiones del desarrollador:**
+  - Carrusel sin pausa, aunque incumple WCAG 2.2.2 en táctil; se para con ratón o foco dentro, pestaña oculta y movimiento reducido.
+  - `GET /api/tags/popular`, aprobada con las funciones congeladas.
+  - Las pruebas visuales son solo suyas: la IA y los subagentes no abren navegadores, tampoco sin ventana. Los subagentes, con Opus en esfuerzo `low` o `medium`.
+- **Fallos:**
+  - La IA pidió a un subagente probar con una ventana real de Brave en el equipo del desarrollador. Se paró y se cerró todo.
+  - Al limpiar, la IA borró `~/snap/firefox/common/koma-shots`, capturas del 17-nov que no eran del subagente, sin mirar antes las fechas. El desarrollador no las necesitaba.
+  - Las imágenes de las 4 ilustraciones de prueba locales ya no estaban en `storage/` (siguen en la papelera, en `koma-codex`); hay imágenes de relleno con las mismas claves.
+- **Comprobación (IA):** `npm run typecheck` sin errores, `npm test` 329/329 y `npm run test:api` 374/374. Ensayo de la preparación del portátil en una BD aparte (`koma_laptop`): `migrate`, `seed`, importación, ilustraciones y lecturas, sin errores.
+- **Comprobación (desarrollador):** la portada, en el navegador y en el móvil por la red local; funciona y le gusta. La hizo antes de las tres últimas correcciones.
+- **Pendiente (desarrollador):** mirar el hover de los géneros y «Explorar» tras esas correcciones.

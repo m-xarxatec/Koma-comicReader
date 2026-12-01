@@ -12,6 +12,7 @@ import { catalogQuery, comicParams, createComicBody, updateComicBody } from './c
 export const comicsRouter = Router();
 
 comicsRouter.get('/tags', controller.listTags);
+comicsRouter.get('/tags/popular', controller.listPopularGenres);
 comicsRouter.get('/comics', validate({ query: catalogQuery }), controller.listComics);
 comicsRouter.get('/comics/:slug', validate({ params: comicParams }, { notFound: ['params'] }), controller.getComic);
 
