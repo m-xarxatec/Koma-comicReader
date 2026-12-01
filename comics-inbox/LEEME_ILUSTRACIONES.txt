@@ -1,0 +1,160 @@
+CÓMO SUBIR ILUSTRACIONES AL TABLERO DE LA COMUNIDAD
+====================================================
+
+Esto sirve para llenar la sección «Comunidad» de la web con dibujos. Tú solo tienes que meter las imágenes
+en una carpeta y escribir un par de cosas cuando te pregunte. El resto lo hace el programa solo.
+
+Hazlo paso a paso, sin saltarte ninguno.
+
+
+PASO 1 · Mete las imágenes en su carpeta
+----------------------------------------
+La carpeta es esta:   comics-inbox\ilustraciones
+
+  - Valen imágenes JPG, PNG o WebP. Otros formatos (GIF, HEIC…) no: el programa los salta y te avisa.
+  - Cada imagen puede pesar como mucho 5 MB.
+
+Truco para que salgan bien firmadas: pon en el nombre del archivo quién la dibujó y cómo se llama,
+separados por un guion con espacios:
+
+      Ana López - El faro.jpg            → autora «Ana López», título «El faro»
+
+También entiende nombres como los que se descargan de ArtStation:
+
+      li-moly-11211-quiet_place.jpg      → autora «Li Moly», título «Quiet place»
+
+Si el nombre no dice nada (por ejemplo «IMG_1234.jpg» o «WhatsApp Image…»), no pasa nada: el programa te
+preguntará el título.
+
+Si quieres, puedes agrupar las imágenes en subcarpetas con un tema: el nombre de la carpeta se te
+propondrá como etiqueta. Por ejemplo:
+
+      comics-inbox\ilustraciones\fantasia\dragon.jpg    → te propone la etiqueta «fantasia»
+
+Si metes imágenes en una carpeta llamada «pendientes», se suben pero NO se publican: se quedan esperando
+a que el administrador las revise. Sirve para enseñar en la presentación cómo se aprueba una ilustración.
+
+
+PASO 2 · Enciende la web
+------------------------
+El programa sube las imágenes a la web, así que la web tiene que estar encendida.
+
+  1. Abre una ventana de PowerShell en la carpeta del proyecto (Koma-comicReader).
+  2. Escribe esto y pulsa Enter:
+
+         npm run dev
+
+  3. Espera a que deje de escribir líneas. NO cierres esta ventana: si la cierras, la web se apaga.
+
+Comprueba que funciona abriendo en el navegador:   http://localhost:3000
+
+
+PASO 3 · Solo la primera vez: crea las cuentas de los dibujantes
+----------------------------------------------------------------
+Cada ilustración la publica una «cuenta de dibujante». Hay 10 preparadas. Para crearlas:
+
+  1. Abre OTRA ventana de PowerShell en la carpeta del proyecto (la de la web sigue abierta).
+  2. Escribe esto y pulsa Enter:
+
+         npm run demo:data
+
+  3. Al final verás una línea que empieza por «Ilustradores: 10 creados». Ya está.
+
+Si lo vuelves a ejecutar otro día no pasa nada: no duplica nada.
+
+
+PASO 4 · Prueba primero sin subir nada
+--------------------------------------
+En esa segunda ventana escribe:
+
+      npm run ilustraciones -- --simular
+
+Te enseña qué haría con cada imagen (título, autor, etiquetas y qué cuenta la publica), pero no sube nada.
+Si algo no te gusta, cambia el nombre del archivo y vuelve a probar.
+
+
+PASO 5 · Súbelas de verdad
+--------------------------
+En la misma ventana escribe:
+
+      npm run ilustraciones
+
+No te pide ninguna contraseña: las coge solo del archivo .env de la carpeta del proyecto, sin enseñarlas.
+(Si algún día no estuviera ese archivo, te las pediría: la del administrador y la de los dibujantes, que es
+la de la línea SEED_READER_PASSWORD=. Mientras escribes una contraseña no se ve nada en pantalla: es normal.)
+
+Te hará unas preguntas. Así se contestan:
+
+  «¿autor "Li Moly" y título "Quiet place"?»
+      Si está bien, pulsa Enter.
+      Si está mal, escribe el autor y el título separados por « - », por ejemplo:  Li Moly - Lugar tranquilo
+      Si no quieres poner autor, escribe un guion  -  y pulsa Enter.
+
+  «Título»  (solo si el nombre del archivo no decía nada)
+      Escribe el título y pulsa Enter.
+
+  «etiquetas separadas por comas»
+      Escribe palabras que describan el dibujo, separadas por comas, por ejemplo:  fantasia, bruja, noche
+      Si entre corchetes [ ] ya te propone algunas y te valen, pulsa Enter.
+      Si no quieres ninguna, escribe un guion  -  y pulsa Enter.
+      Como mucho 5 etiquetas.
+
+Al final verás un resumen como este:
+
+      Resumen: 4 publicada(s), 0 pendiente(s) de revisión, 0 ya subida(s) antes, 0 sin subir.
+
+
+PASO 6 · Míralas en la web
+--------------------------
+  - El tablero:             http://localhost:3000/comunidad
+  - Las pendientes (admin): http://localhost:3000/admin   (entra con admin@demo.test)
+
+Cada dibujante sale con su nombre. Si dos imágenes son del mismo autor, salen en la misma cuenta.
+
+
+¿Y SI QUIERO AÑADIR MÁS OTRO DÍA?
+---------------------------------
+Mete las imágenes nuevas en la misma carpeta y repite los pasos 2, 4 y 5. Las que ya subiste no se
+vuelven a subir: el programa lo recuerda.
+
+Lo recuerda en un archivo oculto de la carpeta, «.koma-subidas.json». NO lo borres, salvo que hayas
+vaciado la base de datos de la web.
+
+
+SI ALGO SALE MAL
+----------------
+  «No responde http://localhost:3000… Arranca la app»
+      La web está apagada. Vuelve al PASO 2.
+
+  «Ninguna cuenta disponible» o «la contraseña no es la suya»
+      Falta el PASO 3 (npm run demo:data). Hazlo y repite el PASO 5.
+
+  «Sin sesión de admin»
+      No pudo entrar como administrador. Las imágenes se suben igual, pero se quedan pendientes.
+      Revisa que el archivo .env está en la carpeta del proyecto, repite el PASO 5 y se publicarán solas.
+
+  Me hizo preguntas y las contesté sin querer / quería poner etiquetas y no me las preguntó
+      Si lanzas el programa desde una ventana de verdad (PowerShell), pregunta las etiquetas de cada
+      imagen. Una vez subida, una ilustración ya no se puede cambiar desde aquí: si te equivocas, retírala
+      en la web (/admin) y pide ayuda para volver a subirla (el programa recuerda cada imagen aunque le
+      cambies el nombre).
+
+  «formato GIF no admitido» o «pesa más de 5 MB»
+      Esa imagen se salta. Conviértela a JPG o PNG (por ejemplo, abriéndola con Paint y «Guardar como»)
+      o hazla más pequeña, y repite el PASO 5.
+
+  «tiene 5 ilustraciones pendientes»
+      Esa cuenta ya tiene 5 esperando revisión. Entra en /admin, apruébalas o recházalas, y repite el PASO 5.
+
+
+AL PASAR TODO A OTRO ORDENADOR
+------------------------------
+Copia la carpeta comics-inbox\ilustraciones con tus imágenes, pero NO copies el archivo oculto
+«.koma-subidas.json» (o bórralo en el otro ordenador). Ese archivo recuerda lo subido en ESTE ordenador;
+en el otro, la web está vacía y el programa creería que ya está todo subido.
+
+
+UNA ÚLTIMA COSA
+---------------
+Si las ilustraciones son de artistas reales, salen con su nombre. Para la presentación en local está bien;
+para subirlas a la web de internet, pide antes permiso a sus autores.

@@ -147,6 +147,8 @@ Esta carpeta la ignora git (salvo este archivo): tus obras no se suben al reposi
 ------------------------------
   comics-inbox/ no viaja con git: cópiala a mano (USB, nube…) a la misma ruta del portátil, con sus
   koma-ficha.json (y los <obra>.koma-ficha.json de los .cbz), para que no vuelva a preguntar nada.
+  NO copies ilustraciones/.koma-subidas.json (o bórralo en el portátil): apunta lo subido a la BD de
+  este equipo, y en el portátil, con la BD nueva, el script creería que ya está todo subido.
   No hace falta copiar content/, content-adultos/, storage/ ni la BD: se regeneran. En el portátil
   (PowerShell, desde la raíz; Get-Service postgresql-x64-18 debe decir Running):
     npm ci
@@ -154,7 +156,9 @@ Esta carpeta la ignora git (salvo este archivo): tus obras no se suben al reposi
     npm run migrate
     npm run seed
     python tools/import_comics.py --si
-    npm run demo:data    (opcional: datos del panel del autor)
+    npm run demo:data    (datos del panel del autor y las 10 cuentas de ilustradores del apartado 9)
+    npm run dev          (en otra terminal; después:)
+    npm run ilustraciones
   Después, la app: «npm run dev» para probar, o la demo para los móviles en docs/comandos.md, 10.12.
 
 
@@ -167,3 +171,59 @@ Esta carpeta la ignora git (salvo este archivo): tus obras no se suben al reposi
   - Si content/<slug> ya existe y no lo preparó el script, pregunta antes de sobrescribirlo (con --si,
     no lo toca).
   - Si dos obras dan el mismo slug, la segunda se lleva «-2».
+
+
+9. ILUSTRACIONES PARA EL TABLERO DE LA COMUNIDAD (tools/import_illustrations.py)
+---------------------------------------------------------------------------------
+  Paso a paso, explicado sin tecnicismos: comics-inbox/LEEME_ILUSTRACIONES.txt
+
+  Van en comics-inbox/ilustraciones/ (el script de cómics ignora esa carpeta). No se importan por consola
+  como las obras: las publica una cuenta registrada por la API y las aprueba el admin (RN-22). Por eso
+  necesita la APP ARRANCADA (npm run dev) y las cuentas que la publican.
+
+  Las cuentas las crea «npm run demo:data» (apartado 7): ilustrador1…10@demo.test, todas con la misma
+  contraseña, la de SEED_READER_PASSWORD de tu .env. No tienes que crear ninguna. Si falta alguna, el script
+  la registra por la API, pero el servidor admite solo 3 altas por hora (RN-13).
+
+  npm run ilustraciones -- --simular           Enseña qué haría (y con qué cuenta), sin tocar la web.
+  npm run ilustraciones                        Sube y aprueba (salvo «pendientes»), sin pedir contraseñas.
+  npm run ilustraciones -- --dejar-pendientes 3   Además, las 3 últimas quedan pendientes.
+  npm run ilustraciones -- --sin-aprobar       Todo pendiente (como mucho 5 por cuenta).
+  (Es lo mismo que «python tools/import_illustrations.py», pero con las contraseñas del seed ya cargadas,
+  como hace npm run demo:data. Sin npm, el script las pide ocultas.)
+  Otras opciones: --url <dirección> (la de APP_URL; por defecto, http://localhost:3000; en la demo de los
+  móviles, http://koma.local), --admin <correo>, --si (no pregunta títulos), --carpeta <carpeta>, --help.
+
+  comics-inbox/ilustraciones/
+  ├── li-moly-11211-quiet_place.jpg   ← autor y obra en el nombre: Li Moly, «Quiet place»
+  ├── Ana López - El faro.png         ← también «Autor - Título»
+  ├── dragon_rojo.png                 ← sin autor: «Dragon rojo»
+  ├── dragon_rojo.txt                 ← ficha opcional: Título / Autor / Descripción / Etiquetas
+  ├── paisajes/Noche/luna.png         ← carpetas = etiquetas propuestas: «paisajes», «noche»
+  ├── pendientes/boceto.png           ← se sube pero NO se aprueba (para enseñar /admin)
+  └── ilustraciones.csv               ← opcional: archivo;titulo;autor;descripcion;etiquetas
+
+  - Autor: del campo «Autor:» de la ficha o del nombre del archivo, con confirmación (Enter = sí; escribe
+    «Autor - Título» para corregir; «-» = sin autor). Cada autor publica con SU cuenta, que pasa a llevar
+    su nombre en el tablero, y la conserva en las siguientes pasadas.
+  - Sin autor: se reparten a partes iguales entre las cuentas libres (como mucho 10), con sus nombres de
+    ilustrador (Luna Trazos, Mar Acuarela…).
+  - Título: de la ficha, del nombre del archivo o, si el nombre no dice nada (IMG_1234, img09302932,
+    capturas, WhatsApp Image…), te lo pregunta.
+  - Etiquetas: si la ficha no las trae, te las pregunta SIEMPRE (también con --si), proponiendo las de las
+    carpetas: Enter acepta la propuesta y «-» deja la ilustración sin etiquetas. Libres, de 2 a 30
+    caracteres y como mucho 5. Sin terminal, se quedan las de las carpetas.
+  - Descripción: opcional, hasta 500 caracteres. Título hasta 100.
+  - Imágenes: JPG, PNG o WebP, 5 MB. Una mala se omite con su motivo. Si hay dos idénticas, sube una sola:
+    la que tiene ficha o un nombre con significado.
+  - Contraseñas: con «npm run ilustraciones», las del seed (SEED_ADMIN_PASSWORD y SEED_READER_PASSWORD),
+    cargadas por node --env-file como en demo:data; nunca se muestran. Si no están, salen de
+    KOMA_ADMIN_PASSWORD y KOMA_PASSWORD o se piden ocultas por la terminal.
+  - Cada ilustración se sube y el admin la aprueba enseguida, así nunca choca con el tope de 5 pendientes
+    por cuenta.
+  - Queda todo en la web: imagen en storage/ (online, en R2), datos en la BD y, en la auditoría,
+    illustration.create, illustration.approve y, si cambia el nombre de una cuenta, user.update_profile.
+    Se ven en <url>/comunidad; las pendientes, en <url>/admin.
+  - Lo subido y qué cuenta tiene cada autor se apuntan en ilustraciones/.koma-subidas.json, por dirección
+    de la app: otra pasada no repite nada. Borra ese archivo solo si vacías la BD.
+  - Obras de artistas reales: van a su nombre. Para la demo local, bien; online, solo con su permiso.

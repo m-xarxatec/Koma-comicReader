@@ -59,6 +59,7 @@ PG_MAX_INT = 2_147_483_647
 SLUG_RE = re.compile(r'^[a-z0-9]+(-[a-z0-9]+)*$')
 
 MARKER = '.koma-importador'  # import-content.ts ignora los archivos que empiezan por punto
+ILLUSTRATION_FOLDERS = {'ilustraciones', 'ilustracion', 'illustrations'}  # comics-inbox/ilustraciones: no son obras
 ORIGIN_FILE = '.koma-origen'  # en la carpeta temporal de un .cbz extraído: ruta del .cbz
 SAVED_FICHA = 'koma-ficha.json'
 DEFAULT_LICENSE = 'Todos los derechos reservados'
@@ -499,10 +500,16 @@ def read_ficha(comic_dir: Path) -> tuple[dict, list[str]]:
 # ---------------------------------------------------------------------------
 
 class Asker:
-    """Pregunta por la terminal; sin terminal (o tras un EOF) usa los valores por defecto y sigue."""
+    """Pregunta por la terminal; sin terminal (o tras un EOF) usa los valores por defecto y sigue.
 
-    def __init__(self, interactive: bool, input_fn: Callable[[str], str] = input, out: TextIO | None = None):
+    interactive: se pregunta todo (no con --si). terminal: hay a quién preguntar; ask(force=True) pregunta aunque
+    sea --si (las etiquetas se preguntan siempre que falten en la ficha).
+    """
+
+    def __init__(self, interactive: bool, input_fn: Callable[[str], str] = input, out: TextIO | None = None,
+                 terminal: bool | None = None):
         self.interactive = interactive
+        self.terminal = interactive if terminal is None else terminal
         self.input_fn = input_fn
         self.out = out if out is not None else sys.stdout
 
@@ -514,11 +521,12 @@ class Asker:
             return self.input_fn(prompt).strip()
         except EOFError:
             self.interactive = False
+            self.terminal = False
             self.say('\n  (sin entrada: sigo con los valores por defecto)')
             return None
 
-    def ask(self, question: str, default: str | None, required: bool = False) -> str | None:
-        if not self.interactive:
+    def ask(self, question: str, default: str | None, required: bool = False, force: bool = False) -> str | None:
+        if not (self.interactive or (force and self.terminal)):
             return default
         shown = f'{question} [{default}]' if default else question
         while True:
@@ -888,6 +896,8 @@ def find_comics(inbox: Path, work_dir: Path) -> tuple[list[Path], list[str]]:
     comics: list[Path] = []
     warnings: list[str] = []
     for entry in _sorted_entries(inbox):
+        if entry.is_dir() and fold(entry.name).strip() in ILLUSTRATION_FOLDERS:
+            continue  # la de tools/import_illustrations.py
         if entry.is_dir() and is_adult_name(entry.name) and _is_group(entry):
             # Carpeta «+18» que agrupa obras: cada hija es una obra (y será +18 por su carpeta).
             for child in _sorted_entries(entry):
@@ -976,14 +986,14 @@ def complete_metadata(scan: ComicScan, asker: Asker, known_tags: dict[str, dict]
         raw_tags = ficha['tags']
     else:
         available = ', '.join(sorted(known_tags))
-        raw_tags = _as_list(asker.ask(f'Etiquetas separadas por comas (hay: {available})', '') or '')
+        raw_tags = _as_list(asker.ask(f'«{title}»: etiquetas separadas por comas (hay: {available})', '', force=True) or '')
 
     tags: list[str] = []
     new_tags: list[dict] = []
     for raw in raw_tags:
         slug = _resolve_tag(raw, known_tags)
         if slug is None and slugify(raw):
-            kind = (asker.ask(f'La etiqueta «{raw}» no existe. ¿Crearla como género (g), tema (t) o descartarla (Enter)?', '') or '').lower()
+            kind = (asker.ask(f'La etiqueta «{raw}» no existe. ¿Crearla como género (g), tema (t) o descartarla (Enter)?', '', force=True) or '').lower()
             if kind in ('g', 'genero', 'género', 'genre', 't', 'tema', 'theme'):
                 tag = {'slug': slugify(raw), 'name': raw.strip()[:60], 'type': 'genre' if kind[0] == 'g' else 'theme'}
                 known_tags[tag['slug']] = tag
@@ -1149,7 +1159,7 @@ def main(argv: list[str] | None = None, input_fn: Callable[[str], str] = input, 
     args, extra = _parse_args(list(sys.argv[1:] if argv is None else argv))
     if interactive is None:
         interactive = sys.stdin.isatty()
-    asker = Asker(interactive=interactive and not args.no_preguntar, input_fn=input_fn, out=out)
+    asker = Asker(interactive=interactive and not args.no_preguntar, input_fn=input_fn, out=out, terminal=interactive)
     inbox: Path = args.entrada.resolve()
     content: Path = args.contenido.resolve()
     adult_content: Path = (args.contenido_adultos or content.parent / 'content-adultos').resolve()

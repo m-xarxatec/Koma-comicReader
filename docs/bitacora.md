@@ -2161,3 +2161,79 @@ Las entradas van en orden y agrupadas por bloque. Para verlas todas con su líne
 - **Fallos:** la entrada anterior («Decisiones del desarrollador») interpretó «en nativo, así la laptop va sin problemas con Docker» como «el portátil con Docker». Lo correcto es «el portátil sin Docker».
 - **Comprobación (IA):** no aplica, solo documentación.
 - **Ampliación (mismo día):** `docs/comandos.md`, apartado 9 («Día de la presentación»), reescrito con los pasos del 10.12: sin Docker, el PostgreSQL nativo, las terminales de la app, `demo:mdns` y `demo:activity`, `/api/health`, Render y los planes si algo falla. Una nota en el apartado 4 deja los apartados 4 a 6 (Docker y Avahi) como el flujo de Linux. Lo pidió el desarrollador porque la demo va sin Docker.
+
+### 2026-12-01 · Pulido · Importador de ilustraciones en Python (`tools/import_illustrations.py`)
+- **Pedido a la IA:** un script como el de cómics para llenar el tablero de la comunidad con ilustraciones, reutilizando `comics-inbox/`. También se preguntó si el script asigna las etiquetas.
+- **Resultado:**
+  - `tools/import_illustrations.py` lee `comics-inbox/ilustraciones/`, y `import_comics.py` ahora ignora esa carpeta. Va por la API con la app arrancada, como `demo:activity`: entra con cada cuenta, publica (`POST /api/illustrations`, multipart, `Origin` de la app) y aprueba como admin (`POST /api/admin/illustrations/:id/approve`). No hay importador de consola para las ilustraciones (RN-22).
+  - Cuenta por carpeta con «@» (`reader@` = `reader@demo.test`); el resto va a `--cuenta`. Las demás carpetas son etiquetas, y `pendientes/` se sube sin aprobar.
+  - Título de la ficha (`<nombre>.txt`/`.json` o `ilustraciones.csv`) o del nombre del archivo. Pregunta solo si el nombre no dice nada (`IMG_…`, `img09302932`, capturas, WhatsApp, hashes).
+  - Etiquetas libres con la regla de `toSlug`: de 2 a 30 caracteres, como mucho 5. Descripción de 500 y título de 100, como `limits.ts`.
+  - Publica y aprueba una a una, para no chocar con el tope de 5 pendientes. Las de `pendientes/` van al final, y un 409 se avisa sin parar.
+  - Contraseñas ocultas o en `KOMA_ADMIN_PASSWORD`, `KOMA_PASSWORD_<CUENTA>` y `KOMA_PASSWORD`. `ilustraciones/.koma-subidas.json` apunta lo subido por URL: otra pasada no repite y reintenta las aprobaciones que fallaron.
+  - `comics-inbox/LEEME.txt`, apartado 9, y una fila en `CLAUDE.md`.
+- **Tests:** `tools/test_import_illustrations.py`, 34 contra un servidor Koma falso en 127.0.0.1 (login con cookie, CSRF, multipart, tope de 5 y aprobación), más uno en el de cómics para la carpeta ignorada. Se vieron fallar antes de programar; los tres arreglos de abajo, también. Ningún test existente cambió.
+- **Decisiones del desarrollador:** un script aparte que comparte la carpeta. Una cuenta por subcarpeta. Aprobar todo menos `pendientes/` (o `--dejar-pendientes N`). Datos de la ficha o del nombre, preguntando solo ante un nombre sin significado.
+- **Fallos:**
+  - Un EOF al preguntar un título desactivaba también las contraseñas. Ahora van aparte y salen del entorno o de la terminal.
+  - Sin terminal solo había una contraseña común. Se añadió `KOMA_PASSWORD_<CUENTA>`, porque las cuentas demo tienen contraseñas distintas.
+  - En la prueba real, entre dos imágenes idénticas ganaba la primera por orden (`copia.png`) y se perdía la que tenía ficha. Ahora gana la que tiene ficha o un nombre con significado.
+- **Comprobación (IA):**
+  - `python -m unittest discover -s tools -p "test_*.py"`: 133/133.
+  - De punta a punta contra la app real (puerto 3999) y un Postgres desechable con `migrate` y `seed` (contraseñas de prueba, ni la BD nativa ni `koma_test`): 16 imágenes en 3 cuentas, con un GIF y una repetida. Resultado: 15 ilustraciones, 13 aprobadas y 2 pendientes. Etiquetas y descripción, en la BD. En la auditoría, 15 `illustration.create` y 13 `illustration.approve`. El tablero público mostró las 13. En la segunda pasada, 15 ya subidas y 0 nuevas.
+- **Pendiente (desarrollador):**
+  - Ver el tablero y `/admin` en el navegador con ilustraciones reales.
+  - Probar las preguntas de títulos y contraseñas en una terminal real.
+  - En el portátil, crear antes las cuentas que nombren las carpetas, salvo las del seed y las de `demo:activity`.
+
+### 2026-12-01 · Pulido · Ilustraciones: cuentas de `demo:data`, una por autor, y etiquetas preguntadas siempre
+- **Pedido a la IA:** que los dos scripts pregunten siempre las etiquetas que falten en la ficha. Que el de ilustraciones no exija crear cuentas: como mucho 10, con nombres distintos y la misma contraseña, y las ilustraciones repartidas. Como el registro tiene límite, que la IA cree las 10 cuentas y se las dé al script. Después, probarlo con las 4 ilustraciones del desarrollador, con autor y obra en el nombre del archivo.
+- **Resultado:**
+  - `server/src/scripts/demo-data.ts`: `DEMO_ILLUSTRATORS` (`ilustrador1…10@demo.test`, con nombres de artista) se crean por SQL con la contraseña de `SEED_READER_PASSWORD` y su `system.seed`, como `lector1…6`. El registro admite 3 altas por hora (RN-13), y el portátil necesita un paso que se repita: `demo:data` ya está en su preparación.
+  - `import_illustrations.py` usa esas 10 cuentas, con la lista duplicada de forma explícita y un test que compara las dos.
+    - Una cuenta por autor. El autor sale del nombre del archivo (`li-moly-11211-quiet_place` → Li Moly, «Quiet place», o `Autor - Título`, con confirmación) o del campo `Autor:` de la ficha.
+    - El script le pone a la cuenta el nombre del autor (`PATCH /api/me`, `user.update_profile`) y recuerda la relación autor → cuenta en `.koma-subidas.json`.
+    - Lo que no tiene autor se reparte a partes iguales entre las cuentas libres, como mucho 10.
+    - Si falta una cuenta, la registra por la API hasta el límite y avisa de `demo:data`. Las carpetas con «@» y `--cuenta` desaparecen.
+  - Etiquetas: si faltan en la ficha, se preguntan siempre, también con `--si` (`Asker.ask(force=True)` con `terminal` aparte de `interactive`). En las ilustraciones, la propuesta son las de las carpetas: Enter las acepta y «-» deja ninguna.
+  - `comics-inbox/LEEME.txt` (apartados 7 y 9; no copiar `.koma-subidas.json` al portátil) y `CLAUDE.md` (filas de `demo:data` y del script).
+- **Tests:**
+  - Nuevo `demo-illustrators.test.ts`: `RN-22:` 10 cuentas `@demo.test` sin repetir, y `RN-12:` correo y nombre válidos para el registro. Se vio fallar (no compilaba) antes de programar.
+  - Python: 150/150. Hay tests nuevos de autor y título, reparto, cuentas por autor entre pasadas, registro con límite y etiquetas preguntadas, y el servidor falso tiene ahora `register` y `PATCH /api/me`.
+  - Los tests de Python sin commit de la tarea anterior se reescribieron para el modelo nuevo. Ningún test de `server/src/tests/` existente cambió.
+- **Decisiones del desarrollador:** las cuentas las crea el sistema, no él. Como mucho 10, con la misma contraseña, las de la demo local. Las etiquetas se preguntan siempre que falten.
+- **Fallos:**
+  - En el test, `a.png` contaba como nombre genérico («a» es palabra de relleno) y se preguntaba su título. Se cambió el nombre del archivo del test.
+  - `npm run demo:data` usa `--env-file=.env` sin `-if-exists`, y en esta carpeta no hay `.env`. En la prueba se ejecutó con `node` y variables de entorno.
+- **Comprobación (IA):**
+  - `npm test`: 322/322.
+  - De punta a punta, con un Postgres desechable (`migrate`, `seed`, `demo:data`: 10 ilustradores creados y, en la segunda pasada, 10 ya existían) y la app en el puerto 3999, con las 4 imágenes reales del desarrollador copiadas a un temporal. Resultado: «Quiet place» de Li Moly, «Nice witch» de Neoko, y «Atum» y «Arpias» de Sergey Tsvelykh en la misma cuenta, todas aprobadas y en el tablero público con sus medidas reales. En la auditoría, 4 `illustration.create`, 4 `illustration.approve` y 3 `user.update_profile`.
+- **Pendiente (desarrollador):**
+  - Subirlas a la página local real. En esta carpeta no hay `.env`, la app no estaba arrancada y la IA no puede crear `.env`. Con la app arrancada: `npm run demo:data` y `python tools/import_illustrations.py`.
+  - Contestar en una terminal real las preguntas de autor y etiquetas.
+  - No subir online las obras de artistas reales sin su permiso.
+
+### 2026-12-01 · Pulido · Portátil listo: archivo de variables recuperado, BD limpia, `npm run ilustraciones` y guía para tontos
+- **Pedido a la IA:**
+  - Una guía paso a paso sin tecnicismos para las ilustraciones.
+  - Resolver el archivo de variables (`.env`) del portátil.
+  - Traer lo necesario de la carpeta restaurada `ultimo_entregable_xarxa` y borrarla.
+  - Quitar `storage/` de pruebas y dejar todo limpio.
+  - Que el script de ilustraciones lea las contraseñas del archivo de variables (opción B).
+  - Levantar la app y subir las 4 ilustraciones a la página local real.
+- **Resultado:**
+  - `comics-inbox/LEEME_ILUSTRACIONES.txt`, con excepción en `.gitignore` y enlace desde `LEEME.txt`.
+  - `npm run ilustraciones`: `node --env-file-if-exists` + `tools/ilustraciones.mjs`, que lanza el script de Python heredando el entorno, como `demo:data`. El script toma `SEED_ADMIN_PASSWORD` y `SEED_READER_PASSWORD` del entorno si no hay `KOMA_*`. No lee ningún archivo de variables ni imprime contraseñas.
+  - `ultimo_entregable_xarxa`: se comprobó que sus commits estaban en GitHub y aquí (rama `diseno-final`, nada sin subir, sin cambios ni stash) y se borró. El desarrollador copió su archivo de variables y `docs/credenciales.local.md`. `storage/` se copió y luego se quitó a petición suya: eran imágenes de prueba.
+  - BD `koma` vaciada (`DROP SCHEMA public CASCADE; CREATE SCHEMA public`, como `reset-test-db.ts`), con confirmación del desarrollador, porque sus 3 obras y 3 ilustraciones apuntaban a imágenes borradas. Antes se comprobó que era la BD del archivo de variables: mismo contenido por la API pública y por conexión directa. Después: `migrate` (10/10), `seed` y `demo:data` (4 obras, 16 capítulos, 48 viñetas, 6 lectores y 10 ilustradores).
+  - Página local real (`npm run dev`, puerto 3000): «Quiet place» de Li Moly, «Nice witch» de Neoko, y «Atum» y «Arpias» de Sergey Tsvelykh, aprobadas y en el tablero público. Se subieron sin etiquetas, porque se lanzó sin terminal.
+- **Tests:** Python 152/152, con dos nuevos que se vieron fallar antes: contraseñas del seed en el entorno, y el lanzador de npm contra el servidor falso, con argumentos y contraseñas. Ningún test de `server/src/tests/` cambió.
+- **Decisiones del desarrollador:** el archivo de variables es el de la carpeta restaurada, no el genérico que preparó la IA. Opción B para las contraseñas. BD vaciada y `storage/` fuera.
+- **Fallos:**
+  - El permiso de `.claude/settings.json` impidió a la IA escribir el archivo de variables, y el hook `proteger-secretos` paró un cambio que lo leía desde Python. No se rodearon: el desarrollador copió los archivos y las contraseñas llegan por `node --env-file`, como en el resto de scripts.
+  - El primer `! copy` falló porque el `!` usa Git Bash. Se repitió con `cp`.
+- **Comprobación (IA):** `npm run build`, `migrate`, `seed`, `demo:data`, `/api/health` en 200, `npm run ilustraciones -- --simular`, `npm run ilustraciones` (4 publicadas) y el tablero por `GET /api/illustrations`.
+- **Pendiente (desarrollador):**
+  - Ver `/comunidad` en el navegador.
+  - Si quiere etiquetas en esas 4, retirarlas en `/admin` y volver a subirlas desde PowerShell, que pregunta las etiquetas. El registro `.koma-subidas.json` recuerda cada imagen: hay que quitar sus entradas.
+  - Cargar los cómics con `python tools/import_comics.py`.

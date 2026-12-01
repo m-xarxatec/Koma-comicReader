@@ -380,6 +380,17 @@ class AskerTest(unittest.TestCase):
         asker = quiet_asker(interactive=False)
         self.assertIsNone(asker.ask('¿Título?', None, required=True))
 
+    def test_force_pregunta_aunque_sea_si(self) -> None:
+        asker = ic.Asker(interactive=False, input_fn=scripted('misterio'), out=io.StringIO(), terminal=True)
+        self.assertEqual(asker.ask('¿Etiquetas?', '', force=True), 'misterio')
+        self.assertEqual(asker.ask('¿Título?', 'def'), 'def')  # lo demás no se pregunta con --si
+
+    def test_force_sin_terminal_usa_el_defecto(self) -> None:
+        fake = scripted('no se usa')
+        asker = ic.Asker(interactive=False, input_fn=fake, out=io.StringIO(), terminal=False)
+        self.assertEqual(asker.ask('¿Etiquetas?', 'x', force=True), 'x')
+        self.assertEqual(fake.asked, [])  # type: ignore[attr-defined]
+
     def test_choose(self) -> None:
         asker = quiet_asker('7', '2')  # 7 no es válida: vuelve a preguntar
         self.assertEqual(asker.choose('¿Cuál?', ['a', 'b', 'c'], default=0), 1)
@@ -711,6 +722,15 @@ class CompleteMetadataTest(TempCase):
         assert meta is not None
         self.assertEqual(meta.author_credit, 'Ana')
 
+    def test_etiquetas_se_preguntan_aunque_sea_si(self) -> None:
+        scan = self.make_scan({'title': 'T', 'synopsis': 'S', 'authorCredit': 'A', 'license': 'L'})
+        fake = scripted('drama, Terror')
+        asker = ic.Asker(interactive=False, input_fn=fake, out=io.StringIO(), terminal=True)
+        meta = ic.complete_metadata(scan, asker, base_tags(), {})
+        assert meta is not None
+        self.assertEqual(meta.tags, ['drama', 'horror'])
+        self.assertEqual(len(fake.asked), 1)  # type: ignore[attr-defined]  # solo las etiquetas
+
     def test_con_ficha_completa_no_pregunta(self) -> None:
         scan = self.make_scan({'title': 'T', 'synopsis': 'S', 'authorCredit': 'A', 'license': 'CC BY 4.0', 'tags': ['drama']})
         fake = scripted()
@@ -870,6 +890,15 @@ class MainTest(TempCase):
         self.assertFalse((content / 'rota').exists())
         self.assertEqual(calls, [['--replace', 'la-torre:1']])
         self.assertIn('Rota', text)
+
+    def test_si_pregunta_igualmente_las_etiquetas(self) -> None:
+        inbox = self.root / 'inbox'
+        content = self.root / 'content'
+        write(inbox / 'Obra' / 'ficha.txt', 'Título: Obra\nAutor: A\nSinopsis: S\n')
+        write(inbox / 'Obra' / 'cap1' / '1.png', make_png())
+        self.run_main('--entrada', str(inbox), '--contenido', str(content), '--si', '--sin-importar', answers=('comedia',))
+        data = json.loads((content / 'obra' / 'comic.json').read_text(encoding='utf-8'))
+        self.assertEqual(data['tags'], ['comedia'])
 
     def test_simular_no_escribe_ni_importa(self) -> None:
         inbox = self.root / 'inbox'

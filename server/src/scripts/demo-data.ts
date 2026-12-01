@@ -18,6 +18,8 @@ import { flatImagePng, type Rgb } from './demo-png.js';
 // - Aprobar y rechazar (el panel del admin llega en el bloque 4): por SQL, con su auditoría (actor NULL = sistema).
 // - 6 lectores, sus lecturas de los últimos 14 días, su viñeta máxima (RN-21) y ~30 comentarios: por SQL. El registro admite 3 altas por hora
 //   (RN-13), la lectura solo registra el día de hoy y el limitador de comentarios no deja fechas pasadas.
+// - 10 cuentas de ilustradores (ilustrador1…10@demo.test), por SQL y con la misma contraseña, para que
+//   tools/import_illustrations.py publique con ellas en el tablero de la comunidad (RN-22).
 // Las imágenes se generan en un temporal del sistema que se borra al terminar: nunca en el repositorio.
 
 type ChapterTarget = 'draft' | 'pending' | 'approved';
@@ -93,6 +95,21 @@ const PANEL_SIZE = { width: 800, height: 1200 };
 const COVER_SIZE = { width: 600, height: 900 };
 const WHITE: Rgb = [245, 245, 245];
 const DEMO_READERS = 6; // lector1…6@demo.test, con la contraseña de SEED_READER_PASSWORD
+
+// Cuentas con las que tools/import_illustrations.py publica en el tablero (RN-22), con la contraseña de
+// SEED_READER_PASSWORD. El script de Python duplica esta lista de forma explícita (y un test suyo lo comprueba).
+export const DEMO_ILLUSTRATORS: readonly { email: string; displayName: string }[] = [
+  { email: 'ilustrador1@demo.test', displayName: 'Luna Trazos' },
+  { email: 'ilustrador2@demo.test', displayName: 'Mar Acuarela' },
+  { email: 'ilustrador3@demo.test', displayName: 'Tinta Roja' },
+  { email: 'ilustrador4@demo.test', displayName: 'Pablo Bocetos' },
+  { email: 'ilustrador5@demo.test', displayName: 'Sara Pincel' },
+  { email: 'ilustrador6@demo.test', displayName: 'Leo Viñetas' },
+  { email: 'ilustrador7@demo.test', displayName: 'Nora Lápiz' },
+  { email: 'ilustrador8@demo.test', displayName: 'Iván Color' },
+  { email: 'ilustrador9@demo.test', displayName: 'Alba Grafito' },
+  { email: 'ilustrador10@demo.test', displayName: 'Hugo Sketch' },
+];
 const READERS_PER_CHAPTER = [6, 4, 3]; // capítulos 1, 2 y 3: cada vez menos lectores
 const COMMENT_TEXTS = [
   '¡Qué ambiente tiene esta viñeta!',
@@ -156,6 +173,7 @@ export interface DemoSummary {
   approved: { comics: number; chapters: number };
   rejected: number;
   readers: { created: number; existing: number };
+  illustrators: { created: number; existing: number };
   reads: { chapters: number; skipped: number; userReads: number; guestReads: number; progress: number };
   comments: { created: number; existing: number; skipped: number };
 }
@@ -349,6 +367,23 @@ async function createReaders(client: PoolClient, audit: Audit, requestId: string
   return ids;
 }
 
+// Las cuentas de ilustradores: como los lectores, sin duplicar y con su entrada system.seed.
+async function createIllustrators(client: PoolClient, audit: Audit, requestId: string, passwordHash: string, summary: DemoSummary): Promise<void> {
+  for (const { email, displayName } of DEMO_ILLUSTRATORS) {
+    const { rows } = await client.query<{ id: number }>(
+      `INSERT INTO users (email, password_hash, display_name) VALUES ($1, $2, $3)
+       ON CONFLICT ((lower(email))) DO NOTHING RETURNING id`,
+      [email, passwordHash, displayName],
+    );
+    if (rows[0]) {
+      await audit.record(client, { action: 'system.seed', actorId: null, entityType: 'users', entityId: String(rows[0].id), after: { id: rows[0].id, email }, ip: null, requestId });
+      summary.illustrators.created++;
+    } else {
+      summary.illustrators.existing++;
+    }
+  }
+}
+
 // Solo capítulos sin ninguna fila en chapter_read_counts: así no se repiten ni se mezclan con lecturas reales.
 // Todas las fechas van de la publicación a ayer, en días de Europe/Madrid.
 async function addReads(client: PoolClient, comics: readonly AuthorComic[], readers: readonly number[], summary: DemoSummary): Promise<void> {
@@ -539,6 +574,7 @@ async function main(): Promise<void> {
     approved: { comics: 0, chapters: 0 },
     rejected: 0,
     readers: { created: 0, existing: 0 },
+    illustrators: { created: 0, existing: 0 },
     reads: { chapters: 0, skipped: 0, userReads: 0, guestReads: 0, progress: 0 },
     comments: { created: 0, existing: 0, skipped: 0 },
   };
@@ -559,6 +595,7 @@ async function main(): Promise<void> {
     await withTransaction(async (client) => {
       await moderate(client, audit, requestId, comics, summary);
       const readers = await createReaders(client, audit, requestId, passwordHash, summary);
+      await createIllustrators(client, audit, requestId, passwordHash, summary);
       await addReads(client, comics, readers, summary);
       await addProgress(client, comics, readers, summary);
       await addComments(client, comics, readers, summary);
@@ -571,6 +608,7 @@ async function main(): Promise<void> {
         `Capítulos: ${summary.chapters.created} creados, ${summary.chapters.existing} ya existían · viñetas subidas: ${summary.panels} · enviados a revisión: ${summary.submitted}`,
         `Moderación (SQL): ${summary.approved.comics} obras y ${summary.approved.chapters} capítulos aprobados, ${summary.rejected} obras rechazadas`,
         `Lectores: ${summary.readers.created} creados, ${summary.readers.existing} ya existían (lector1…${DEMO_READERS}@demo.test, contraseña de SEED_READER_PASSWORD)`,
+        `Ilustradores: ${summary.illustrators.created} creados, ${summary.illustrators.existing} ya existían (ilustrador1…${DEMO_ILLUSTRATORS.length}@demo.test, contraseña de SEED_READER_PASSWORD; para tools/import_illustrations.py)`,
         `Lecturas: ${summary.reads.chapters} capítulos con lecturas nuevas (${summary.reads.userReads} de registrados, ${summary.reads.guestReads} de invitados), ${summary.reads.skipped} omitidos porque ya tenían · viñeta máxima puesta en ${summary.reads.progress} lecturas`,
         `Comentarios: ${summary.comments.created} creados, ${summary.comments.existing} ya existían, ${summary.comments.skipped} omitidos (sin la lectura de quien comenta)`,
       ].join('\n'),

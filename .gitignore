@@ -15,4 +15,5 @@ CLAUDE.local.md
 
 /comics-inbox/*
 !/comics-inbox/LEEME.txt
+!/comics-inbox/LEEME_ILUSTRACIONES.txt
 __pycache__/
