@@ -5,6 +5,7 @@ import { AppError } from '../../utils/app-error.js';
 import * as audit from '../audit/audit.service.js';
 import type { RequestContext } from '../auth/auth.service.js';
 import { canPublishIllustration, canWithdrawIllustration } from '../auth/permissions.js';
+import { ensureAccountAuthor } from '../authors/authors.repository.js';
 import { withUpload, type UploadedFile } from '../comics/comics.service.js';
 import type { User } from '../users/users.repository.js';
 import * as illustrationsRepository from './illustrations.repository.js';
@@ -22,11 +23,12 @@ export interface IllustrationDto {
   width: number;
   height: number;
   tags: string[];
-  author: { displayName: string };
+  author: { displayName: string; slug: string | null }; // slug: ficha de autor (/autores/:slug); null sin ficha
   publishedAt: string;
 }
 
-export interface OwnIllustrationDto extends Omit<IllustrationDto, 'publishedAt'> {
+export interface OwnIllustrationDto extends Omit<IllustrationDto, 'author' | 'publishedAt'> {
+  author: { displayName: string };
   status: 'pending' | 'approved' | 'rejected';
   rejectionReason: string | null;
   publishedAt: string | null;
@@ -61,8 +63,8 @@ async function baseDto(row: IllustrationRow) {
 }
 
 // Solo para las públicas: una aprobada siempre tiene published_at (CHECK illustrations_published).
-async function toPublicDto(row: IllustrationRow): Promise<IllustrationDto> {
-  return { ...(await baseDto(row)), author: { displayName: row.authorName }, publishedAt: row.publishedAt!.toISOString() };
+export async function toPublicDto(row: IllustrationRow): Promise<IllustrationDto> {
+  return { ...(await baseDto(row)), author: { displayName: row.authorName, slug: row.authorSlug }, publishedAt: row.publishedAt!.toISOString() };
 }
 
 const reviewFields = (row: IllustrationRow) => ({
@@ -189,6 +191,7 @@ export async function review(admin: User, id: number, decision: Review, ctx: Req
     const base = { actorId: admin.id, entityType: 'illustrations' as const, entityId: String(illustration.id), ...ctx };
     if (decision.decision === 'approve') {
       const publishedAt = await illustrationsRepository.approve(client, illustration.id);
+      await ensureAccountAuthor(client, illustration.userId); // su ficha de autor, en la misma transacción
       await audit.record(client, {
         ...base,
         action: 'illustration.approve',

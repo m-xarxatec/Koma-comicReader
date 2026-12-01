@@ -2328,3 +2328,20 @@ Las entradas van en orden y agrupadas por bloque. Para verlas todas con su líne
 - **Fallos:** al agente de Comunidad se le denegaron 12 órdenes de consola y usó otras permitidas; no se le vio leer secretos. La IA dejó la consola en otra carpeta y un comando del desarrollador falló; se repitió con la ruta completa.
 - **Comprobación (IA):** `npm run typecheck` sin errores, `npm test` 371/371, `npm run test:api` 404/404, `/comunidad` en 200 y `/perfil` sin sesión en 302.
 - **Pendiente (desarrollador):** `/comunidad` sin sesión, con sesión y como admin, el diálogo en móvil y con teclado, y «Mis ilustraciones» en `/perfil`.
+
+### 2026-12-01 · Pulido · Fichas de autor: servidor
+- **Pedido a la IA:** fichas de autor con sus obras e ilustraciones, también para editoriales (KOMA Original), y datos y redes si los publican. Esta entrada es el servidor; la parte visible va después.
+- **Resultado:**
+  - Migración `011_authors`, con relleno de lo que ya existe, y módulo `authors` (contrato en `docs/plan_mvp.md`, «Fichas de autor (1-dic)»).
+  - Ficha de cuenta (sus obras e ilustraciones, nombre en vivo) o de crédito importado (RN-07, RN-18). Nunca se unen por el nombre: una obra subida por una cuenta enlaza siempre a la ficha de la cuenta.
+  - API pública, `/api/me/author` y `/api/admin/authors`, con `author.update` en la auditoría. Enlaces solo `https` y con el dominio exacto de cada red.
+  - La ficha se asegura al importar, al aprobar y al editar la propia; ningún GET crea filas. `authorSlug` en las obras, las novedades y las ilustraciones.
+  - `GET /autores/:slug` con una plantilla mínima.
+  - Único cambio en el cliente: `utils/admin.ts`, por la paridad de las listas de auditoría.
+- **Tests:**
+  - Nuevos: `authors`, `authors-import` y `schema-authors` (API) y `authors` (unitario). Con el proyecto compilando y sin servicio ni rutas fallaron 22: 3 eran las aserciones autorizadas y 1 un test mal escrito. No se vieron fallar las reglas puras, la concurrencia, los 404, el CSRF, los permisos del admin ni el de que no quede nada si falla la auditoría.
+  - Excepción autorizada por el desarrollador: `catalog`, `featured-comics`, `new-chapters`, `comic` (se añade `authorSlug` a la lista exacta de campos) e `illustrations` (se añade `slug` al autor).
+- **Decisiones del desarrollador:** al agotarse la cuota de `claude1`, esta parte la terminó un agente de la cuenta 2.
+- **Fallos:** el agente de `claude1` se paró a medias (límite de 5 horas). El siguiente corrigió lo heredado: marcas combinantes y espacios Unicode de la migración, distintos de los de JS, y cuatro tests mal escritos o inestables. `featured-comics.test.ts` («si no llegan a 6…») falló una vez en unas 14 pasadas del agente; sin diagnosticar.
+- **Comprobación (IA):** `npm run typecheck` sin errores, `npm test` 377/377 y `npm run test:api` 432/432.
+- **Pendiente (desarrollador):** `npm run migrate` en local y en el portátil.

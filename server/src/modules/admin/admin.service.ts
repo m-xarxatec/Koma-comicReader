@@ -2,6 +2,7 @@ import { ADMIN_PAGE_SIZE, ADMIN_TOP_COMICS, READS_WINDOW_LONG_DAYS, READS_WINDOW
 import { pool, withTransaction, type Queryable } from '../../db/pool.js';
 import { AppError } from '../../utils/app-error.js';
 import * as auditRepository from '../audit/audit.repository.js';
+import { ensureComicAuthor } from '../authors/authors.repository.js';
 import * as audit from '../audit/audit.service.js';
 import type { AUDIT_ENTITY_TYPES, AuditAction } from '../audit/audit.service.js';
 import type { RequestContext } from '../auth/auth.service.js';
@@ -86,6 +87,7 @@ export async function reviewComic(admin: User, slug: string, review: Review, ctx
     const base = { actorId: admin.id, entityType: 'comics' as const, entityId: String(comic.id), ...ctx };
     if (review.decision === 'approve') {
       await comicsRepository.setComicReview(client, comic.id, 'approved', null);
+      await ensureComicAuthor(client, comic.id); // su ficha de autor, en la misma transacción
       await audit.record(client, { ...base, action: 'comic.approve', before: { status: 'pending' }, after: { status: 'approved' } });
     } else {
       await comicsRepository.setComicReview(client, comic.id, 'rejected', review.reason);

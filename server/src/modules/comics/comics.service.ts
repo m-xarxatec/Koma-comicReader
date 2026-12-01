@@ -52,6 +52,7 @@ export interface ComicCardDto {
   slug: string;
   title: string;
   authorCredit: string;
+  authorSlug: string | null; // ficha de autor (/autores/:slug); null si aún no la tiene
   coverUrl: string | null; // firmada; null si no tiene portada
   tags: TagDto[];
 }
@@ -66,11 +67,12 @@ export interface CatalogPageDto {
 // Campos explícitos: nunca sale de la API algo que no esté en el contrato.
 const toTagDto = (tag: comicsRepository.TagInput): TagDto => ({ slug: tag.slug, name: tag.name, type: tag.type });
 
-async function toComicCardDto(row: comicsRepository.ComicCardRow): Promise<ComicCardDto> {
+export async function toComicCardDto(row: comicsRepository.ComicCardRow): Promise<ComicCardDto> {
   return {
     slug: row.slug,
     title: row.title,
     authorCredit: row.authorCredit,
+    authorSlug: row.authorSlug,
     coverUrl: row.coverKey ? await storage.signedUrl(row.coverKey) : null,
     tags: row.tags.map(toTagDto),
   };
@@ -92,7 +94,7 @@ export async function listFeaturedComics(db: Queryable = pool): Promise<ComicCar
 
 // Novedades: una tarjeta por obra con su último capítulo público. Sin lecturas ni permisos (los decide el lector).
 export interface NewChapterDto {
-  comic: { slug: string; title: string; authorCredit: string; coverUrl: string | null }; // coverUrl firmada o null
+  comic: { slug: string; title: string; authorCredit: string; authorSlug: string | null; coverUrl: string | null }; // coverUrl firmada o null
   number: number; // del capítulo
   title: string; // del capítulo
   publishedAt: string; // ISO 8601
@@ -116,6 +118,7 @@ export async function listNewChapters(page: number, db: Queryable = pool): Promi
           slug: row.comic.slug,
           title: row.comic.title,
           authorCredit: row.comic.authorCredit,
+          authorSlug: row.comic.authorSlug,
           coverUrl: row.comic.coverKey ? await storage.signedUrl(row.comic.coverKey) : null,
         },
         number: row.number,

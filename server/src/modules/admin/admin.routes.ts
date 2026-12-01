@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import { requireAdmin, requirePageAdmin } from '../../middlewares/roles.js';
 import { validate } from '../../middlewares/validate.js';
+import * as authors from '../authors/authors.controller.js';
+import { adminAuthorBody, adminAuthorParams, adminAuthorsQuery } from '../authors/authors.schema.js';
 import { comicParams } from '../comics/comics.schema.js';
 import { commentParams } from '../comments/comments.schema.js';
 import * as illustrations from '../illustrations/illustrations.controller.js';
@@ -33,6 +35,10 @@ adminRouter.post(
 adminRouter.get('/illustrations', validate({ query: adminIllustrationsQuery }), illustrations.listForAdmin);
 adminRouter.post('/illustrations/:id/approve', validate({ params: illustrationParams }, notFound), illustrations.approve);
 adminRouter.post('/illustrations/:id/reject', validate({ params: illustrationParams }, notFound), validate({ body: rejectBody }), illustrations.reject);
+
+// Fichas de autor (1-dic): todas; en las de cuenta, solo bio y enlaces (moderación)
+adminRouter.get('/authors', validate({ query: adminAuthorsQuery }), authors.listForAdmin);
+adminRouter.patch('/authors/:id', validate({ params: adminAuthorParams }, notFound), validate({ body: adminAuthorBody }), authors.updateAsAdmin);
 
 // Moderación de comentarios (CU-33; RN-11)
 adminRouter.get('/comments', validate({ query: adminCommentsQuery }), controller.listComments);

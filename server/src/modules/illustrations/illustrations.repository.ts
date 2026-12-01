@@ -9,6 +9,7 @@ export interface IllustrationRow {
   id: number;
   userId: number;
   authorName: string;
+  authorSlug: string | null; // ficha de autor de la cuenta; null sin ficha
   title: string;
   description: string | null;
   imageKey: string; // nunca sale del servidor: la URL se firma en el servicio
@@ -25,6 +26,7 @@ interface IllustrationDbRow {
   id: number;
   user_id: number;
   author_name: string;
+  author_slug: string | null;
   title: string;
   description: string | null;
   image_key: string;
@@ -41,6 +43,7 @@ const toRow = (row: IllustrationDbRow): IllustrationRow => ({
   id: row.id,
   userId: row.user_id,
   authorName: row.author_name,
+  authorSlug: row.author_slug,
   title: row.title,
   description: row.description,
   imageKey: row.image_key,
@@ -53,10 +56,10 @@ const toRow = (row: IllustrationDbRow): IllustrationRow => ({
   tags: row.tags,
 });
 
-const SELECT = `SELECT i.id, i.user_id, u.display_name AS author_name, i.title, i.description, i.image_key, i.width, i.height,
+const SELECT = `SELECT i.id, i.user_id, u.display_name AS author_name, a.slug AS author_slug, i.title, i.description, i.image_key, i.width, i.height,
                        i.status, i.rejection_reason, i.published_at, i.created_at,
                        COALESCE((SELECT array_agg(t.tag ORDER BY t.tag) FROM illustration_tags t WHERE t.illustration_id = i.id), '{}') AS tags
-                FROM illustrations i JOIN users u ON u.id = i.user_id`;
+                FROM illustrations i JOIN users u ON u.id = i.user_id LEFT JOIN authors a ON a.user_id = i.user_id`;
 const PUBLIC = "i.status = 'approved' AND i.deleted_at IS NULL";
 
 export interface Page {
@@ -88,6 +91,11 @@ export function listPublic(db: Queryable, tag: string | null, page: Page): Promi
     'i.published_at DESC, i.id DESC',
     page,
   );
+}
+
+// Las públicas de una cuenta (su ficha de autor), en el orden del tablero.
+export function listPublicByUser(db: Queryable, userId: number, page: Page): Promise<IllustrationList> {
+  return list(db, `${PUBLIC} AND i.user_id = $1`, [userId], 'i.published_at DESC, i.id DESC', page);
 }
 
 // Etiquetas más usadas entre las ilustraciones públicas (a igual uso, por orden alfabético).

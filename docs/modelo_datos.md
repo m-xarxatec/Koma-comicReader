@@ -370,6 +370,44 @@ CREATE INDEX illustration_tags_tag_idx ON illustration_tags (tag);
 - La retirada es lógica (`deleted_at`); la imagen se queda en el almacenamiento (riesgo aceptado, como los rechazos de RN-10).
 - Tutoriales no tiene tabla: su lista es una constante versionada (`server/src/config/tutorials.ts`, D11 del bloque 6).
 
+### 011_authors (fichas de autor, aprobada el 1-dic)
+
+```sql
+CREATE FUNCTION author_credit_key(credit TEXT) RETURNS TEXT
+  LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE
+  AS $$ SELECT lower(btrim(regexp_replace(credit, '[\s\u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000\uFEFF]+', ' ', 'g'))) $$;
+
+CREATE TABLE authors (
+  id          INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  slug        TEXT NOT NULL UNIQUE CHECK (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),  -- no cambia aunque cambie el nombre
+  kind        TEXT NOT NULL DEFAULT 'person' CHECK (kind IN ('person', 'publisher')),
+  user_id     INTEGER UNIQUE REFERENCES users(id),
+  credit_name TEXT UNIQUE,
+  credit_key  TEXT UNIQUE,
+  bio         TEXT,
+  website     TEXT,
+  instagram   TEXT,
+  x           TEXT,
+  youtube     TEXT,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CONSTRAINT authors_one_owner CHECK (num_nonnulls(user_id, credit_key) = 1),
+  CONSTRAINT authors_credit_pair CHECK ((credit_name IS NULL) = (credit_key IS NULL)),
+  CONSTRAINT authors_credit_key CHECK (credit_key = author_credit_key(credit_name)),
+  CONSTRAINT authors_account_person CHECK (user_id IS NULL OR kind = 'person')
+);
+CREATE TRIGGER authors_set_updated_at BEFORE UPDATE ON authors
+  FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
+-- Obras importadas por crédito (ficha de crédito y slug del autor en los DTO).
+CREATE INDEX comics_credit_key_idx ON comics (author_credit_key(author_credit)) WHERE author_id IS NULL;
+```
+
+- Ficha de cuenta (`user_id`) o de crédito (`credit_key`), nunca las dos ni unidas por el nombre. El nombre de la de cuenta es `users.display_name`. Sin borrado.
+- `author_credit_key` es la única normalización del crédito (el código no la repite): la usan el relleno, el alta y las consultas, con su índice sobre `comics`.
+- **Relleno** (al final de la migración, idempotente): una ficha por crédito importado y por cuenta con alguna obra aprobada (aunque se retirase) o alguna ilustración aprobada alguna vez, de la más antigua a la más nueva; slug del nombre sin acentos, `-2`, `-3`… si choca; `publisher` en «KOMA Original» y «KOMA Originals». El slug se calcula en una función temporal igual que `authorSlugBase` (`api/schema-authors.test.ts` lo comprueba).
+- El alta posterior (`authors.repository.ts`) usa `ON CONFLICT DO NOTHING` y vuelve a mirar, en la transacción de la importación, la aprobación o la edición.
+
 ## Consultas clave
 
 Búsqueda combinando etiquetas (Y, RN y CU-01):

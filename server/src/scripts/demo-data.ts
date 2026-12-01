@@ -302,7 +302,8 @@ async function buildContent(api: Api, dir: string, summary: DemoSummary): Promis
 type Audit = typeof import('../modules/audit/audit.service.js');
 type AuditEntityType = import('../modules/audit/audit.service.js').AuditEntityType;
 
-async function moderate(client: PoolClient, audit: Audit, requestId: string, comics: readonly AuthorComic[], summary: DemoSummary): Promise<void> {
+export async function moderate(client: PoolClient, audit: Audit, requestId: string, comics: readonly Pick<AuthorComic, 'title' | 'slug'>[], summary: Pick<DemoSummary, 'approved' | 'rejected'>): Promise<void> {
+  const { ensureComicAuthor } = await import('../modules/authors/authors.repository.js');
   const record = (action: 'comic.approve' | 'comic.reject' | 'chapter.approve', entityType: AuditEntityType, id: number, before: object, after: object) =>
     audit.record(client, { action, actorId: null, entityType, entityId: String(id), before, after, ip: null, requestId });
 
@@ -313,6 +314,7 @@ async function moderate(client: PoolClient, audit: Audit, requestId: string, com
     const row = rows[0]!;
     if (row.status === 'pending' && spec.target === 'approved') {
       await client.query(`UPDATE comics SET status = 'approved' WHERE id = $1`, [row.id]);
+      await ensureComicAuthor(client, row.id); // su ficha de autor, como al aprobar por la API
       await record('comic.approve', 'comics', row.id, { status: 'pending' }, { status: 'approved' });
       summary.approved.comics++;
     } else if (row.status === 'pending' && spec.target === 'rejected') {

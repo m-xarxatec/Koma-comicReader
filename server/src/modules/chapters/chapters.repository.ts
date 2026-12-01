@@ -1,5 +1,5 @@
 import type { Queryable } from '../../db/pool.js';
-import { madridDay } from '../comics/comics.repository.js';
+import { COMIC_AUTHOR_SLUG, madridDay } from '../comics/comics.repository.js';
 
 // Único lugar con SQL de `chapters` y `panels`. snake_case en la BD, camelCase hacia fuera.
 
@@ -80,7 +80,7 @@ const PUBLIC_CHAPTERS_OF_PUBLIC_COMICS = `
   JOIN comics c ON c.id = ch.comic_id AND c.status = 'approved' AND c.deleted_at IS NULL`;
 
 export interface NewChapterRow {
-  comic: { slug: string; title: string; authorCredit: string; coverKey: string | null };
+  comic: { slug: string; title: string; authorCredit: string; authorSlug: string | null; coverKey: string | null };
   number: number;
   title: string;
   publishedAt: Date;
@@ -98,6 +98,7 @@ export async function listNewChapters(db: Queryable, limit: number, offset: numb
     slug: string;
     comic_title: string;
     author_credit: string;
+    author_slug: string | null;
     cover_key: string | null;
     number: number;
     title: string;
@@ -108,7 +109,7 @@ export async function listNewChapters(db: Queryable, limit: number, offset: numb
           latest AS (
             SELECT DISTINCT ON (comic_id) * FROM pub ORDER BY comic_id, published_at DESC, number DESC, id DESC
           )
-     SELECT c.slug, c.title AS comic_title, c.author_credit, c.cover_key, l.number, l.title, l.published_at,
+     SELECT c.slug, c.title AS comic_title, c.author_credit, ${COMIC_AUTHOR_SLUG} AS author_slug, c.cover_key, l.number, l.title, l.published_at,
             (SELECT count(*) FROM pub p WHERE p.comic_id = l.comic_id AND p.day = l.day AND p.id <> l.id)::int AS more_same_day
      FROM latest l JOIN comics c ON c.id = l.comic_id
      ORDER BY l.published_at DESC, l.id DESC
@@ -118,7 +119,7 @@ export async function listNewChapters(db: Queryable, limit: number, offset: numb
   return {
     total: count.rows[0]?.total ?? 0,
     chapters: page.rows.map((row) => ({
-      comic: { slug: row.slug, title: row.comic_title, authorCredit: row.author_credit, coverKey: row.cover_key },
+      comic: { slug: row.slug, title: row.comic_title, authorCredit: row.author_credit, authorSlug: row.author_slug, coverKey: row.cover_key },
       number: row.number,
       title: row.title,
       publishedAt: row.published_at,

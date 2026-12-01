@@ -142,3 +142,20 @@ export function canPublishIllustration(user: PermissionSubject): boolean {
 export function canWithdrawIllustration(user: PermissionSubject, illustration: IllustrationOwnership): boolean {
   return isAdmin(user) || illustration.userId === user.id;
 }
+
+// --- Fichas de autor (1-dic) ---
+
+// Lo que hace falta de una ficha para decidir sobre ella: de qué cuenta es (NULL = de un crédito importado).
+export interface AuthorOwnership {
+  userId: number | null;
+}
+
+// /api/me/author: cualquier cuenta con sesión salvo el admin, que modera las de todos desde /api/admin/authors.
+export function canEditOwnAuthor(user: PermissionSubject): boolean {
+  return !isAdmin(user);
+}
+
+// El tipo (persona o editorial) solo se cambia en las fichas de crédito: la de una cuenta es siempre de persona.
+export function canChangeAuthorKind(user: PermissionSubject, author: AuthorOwnership): boolean {
+  return isAdmin(user) && author.userId === null;
+}

@@ -281,6 +281,7 @@ CREATE TABLE audit_log (
 | Capítulo | `chapter.create`, `chapter.submit`, `chapter.approve`, `chapter.reject`, `chapter.withdraw` |
 | Comentario | `comment.delete_own`, `comment.hide`, `comment.delete` |
 | Ilustración | `illustration.create`, `illustration.approve`, `illustration.reject`, `illustration.withdraw` |
+| Autor (fichas, 1-dic) | `author.update` (solo los campos cambiados; el alta al importar, aprobar o editar no tiene acción propia) |
 | Suscripción | `subscription.start`, `subscription.renew`, `subscription.cancel`, `subscription.resume`, `subscription.expire` |
 | Sistema | `settings.update`, `content.import`, `system.seed` |
 
@@ -594,7 +595,7 @@ Dieciséis tablas en nueve migraciones. La definición exacta (columnas, restric
 | `payment_events` | `id` (del proveedor), `type`, `received_at` | PK `id`: un evento repetido se ignora |
 | `schema_migrations` | `version`, `applied_at` | PK `version` |
 
-**Orden de migraciones:** `001_users` · `002_settings` · `003_audit_log` · `004_comics_tags` · `005_chapters_panels` · `006_comments` · `007_reading` · `008_ads` · `009_billing`.
+**Orden de migraciones:** `001_users` · `002_settings` · `003_audit_log` · `004_comics_tags` · `005_chapters_panels` · `006_comments` · `007_reading` · `008_ads` · `009_billing`. Después del MVP: `010_illustrations` (bloque 6) y `011_authors` (fichas de autor, 1-dic).
 
 El token de anuncio del invitado y su progreso no usan tablas: van en cookies firmadas (RN-01). Releer un capítulo que reemplazó a otro (nuevo `chapter_id`) vuelve a consumir saldo: riesgo aceptado.
 
@@ -609,6 +610,7 @@ Cada ruta sirve un HTML estático de `client/public/`; Express comprueba antes l
 | `/novedades` | `new-chapters` | — (1-dic) | 200 |
 | `/generos` | `genres` | — (1-dic) | 200 |
 | `/obra/:slug` | `comic` | Obra existe, aprobada y no retirada (autor dueño y admin ven `pending`) | 200, 404, 410 |
+| `/autores/:slug` | `author-profile` | La ficha existe y tiene algo público (fichas de autor, 1-dic) | 200, 404 |
 | `/leer/:slug` | — | Obra existe | 301 a `/leer/:slug/1` |
 | `/leer/:slug/:numero` | `reader` | Obra aprobada y no retirada; capítulo `approved` y no retirado (autor dueño y admin ven `draft`/`pending`) | 200, 404, 410 |
 | `/entrar`, `/registro` | `auth` | Si ya hay sesión, 303 a `next` validado con `safeNext` (si no vale, a `/`) | 200, 303 |
@@ -669,7 +671,7 @@ Catálogo, ficha y lector (CU-01 a CU-04, CU-12 y CU-24; RN-01 a RN-03 y RN-06 a
 | `GET /api/tags/popular` (1-dic) | — | 200 `{ tags: TagDto[] }`: como mucho 4 géneros con lecturas, por las de 30 días (RN-19: invitados y registrados, hoy incluido), después total y después nombre. Solo obras y capítulos `approved` sin retirar; una obra suma a cada uno de sus géneros. Sin cifras | — |
 | `GET /api/featured-comics` (1-dic) | — | 200 `{ comics: ComicCardDto[] }`: 6 obras públicas por lecturas de 30 días (RN-19), después total y después la más nueva; las que no tienen lecturas completan la lista. Sin cifras | — |
 | `GET /api/tags/with-comics` (1-dic) | — | 200 `{ tags: TagDto[] }`: géneros con al menos una obra pública (la condición del catálogo: ninguna baldosa de /generos lleva a una página vacía), por nombre y después slug. Sin cifras | — |
-| `GET /api/new-chapters?page=n` (1-dic) | `page` ≥ 1 (por defecto 1) | 200 `{ chapters: NewChapterDto[], page, pageSize: 24, total }`. `NewChapterDto = { comic: { slug, title, authorCredit, coverUrl }, number, title, publishedAt, moreSameDay }`: una tarjeta por obra con su último capítulo público (`published_at`, después número e id); `moreSameDay`, otros capítulos públicos de la obra del mismo día de Madrid. Solo obras y capítulos `approved` sin retirar (RN-06); `total`, obras con algún capítulo público; orden por ese `published_at` DESC y el id del capítulo. Sin cifras ni permisos de lectura | 400 |
+| `GET /api/new-chapters?page=n` (1-dic) | `page` ≥ 1 (por defecto 1) | 200 `{ chapters: NewChapterDto[], page, pageSize: 24, total }`. `NewChapterDto = { comic: { slug, title, authorCredit, authorSlug, coverUrl }, number, title, publishedAt, moreSameDay }`: una tarjeta por obra con su último capítulo público (`published_at`, después número e id); `moreSameDay`, otros capítulos públicos de la obra del mismo día de Madrid. Solo obras y capítulos `approved` sin retirar (RN-06); `total`, obras con algún capítulo público; orden por ese `published_at` DESC y el id del capítulo. Sin cifras ni permisos de lectura | 400 |
 | `GET /api/comics` | Query: `q` (0–100 caracteres), `tags` (slugs separados por comas, hasta 10), `page` (≥ 1) | 200 `{ comics: ComicCardDto[], page, pageSize, total }`, de la más reciente a la más antigua | 400 |
 | `GET /api/comics/:slug` | — | 200 `{ comic: ComicDto }` | 404 `NOT_FOUND`, 410 `GONE` |
 | `GET /api/comics/:slug/ad` | — | 200 `{ ad: AdDto \| null, adToken, minSeconds }` | 404, 410 |
@@ -687,6 +689,7 @@ interface ComicCardDto {
   slug: string;
   title: string;
   authorCredit: string;
+  authorSlug: string | null; // ficha de autor (1-dic); null sin ficha
   coverUrl: string | null; // firmada; null si no tiene portada
   tags: TagDto[];
 }
@@ -1399,11 +1402,12 @@ interface IllustrationDto {
   width: number;            // px, para reservar el hueco en el tablero
   height: number;
   tags: string[];           // slugs; el cliente pinta «#slug»
-  author: { displayName: string };
+  author: { displayName: string; slug: string | null }; // slug: ficha de autor (1-dic); null sin ficha
   publishedAt: string;      // ISO 8601
 }
 
-interface OwnIllustrationDto extends Omit<IllustrationDto, 'publishedAt'> {
+interface OwnIllustrationDto extends Omit<IllustrationDto, 'author' | 'publishedAt'> {
+  author: { displayName: string };
   status: 'pending' | 'approved' | 'rejected';
   rejectionReason: string | null;
   publishedAt: string | null;
@@ -1535,6 +1539,26 @@ El diseño lo escribe Codex en un worktree aparte, un encargo cada vez (`.claude
 | Ficha | Créditos visibles bajo la sinopsis | Autor como «Por …» bajo el título; «Publicado por» y licencia en el desplegable «Publicación y licencia» | Diseño de E4 (Codex), aprobado por el desarrollador (D23) |
 
 Se recuperan de la maqueta: «Descubrir Premium» en «¿Cómo funciona la lectura?» de la ficha, enlazado a `/premium` (D4), y «Premium» en el pie (D5).
+
+### Fichas de autor (1-dic)
+
+Aprobadas por el desarrollador el 1-dic, con su tabla (`011_authors`, `docs/modelo_datos.md`), pese a las funciones congeladas. Página pública `/autores/:slug`.
+
+- **Dos clases de ficha.** De **cuenta**: las obras con su `author_id` y sus ilustraciones; el nombre es siempre `display_name`, en vivo. De **crédito**: las obras importadas (`author_id` NULL) por `author_credit` normalizado (`author_credit_key`). Una obra de una cuenta enlaza siempre a la ficha de la cuenta, aunque `author_credit` diga otra cosa, y nunca se unen por el nombre (suplantación).
+- **Alta:** la migración rellena las existentes; después, en la misma transacción, al importar una obra, al aprobar una obra o una ilustración y al editar la propia ficha. Ningún GET crea filas. Idempotente y a prueba de concurrencia. El slug (regla de RN-09; `autor` si queda vacío; `-2`, `-3`…) no cambia aunque cambie el nombre. `kind` es `publisher` en los créditos de `PUBLISHER_CREDITS` («KOMA Original» y «KOMA Originals»). Sin borrado.
+
+| Método y ruta | Permiso | Entrada | Éxito | Errores | Auditoría |
+| --- | --- | --- | --- | --- | --- |
+| `GET /api/authors/:slug` | — | — | 200 `{ author: { slug, name, kind, bio, links }, comics: ComicCardDto[], comicsTotal, illustrations: IllustrationDto[], illustrationsTotal }` (primera página, 24 de cada; solo lo `approved` sin retirar) | 404 (no existe o nada público) | — |
+| `GET /api/authors/:slug/comics` · `/illustrations` | — | `page` | 200 `{ comics \| illustrations, page, pageSize: 24, total }` | 400, 404 | — |
+| `GET /api/me/author` | `requireAuth`, no admin | — | 200 `{ author: { slug: string \| null, published, bio, links } }` | 401, 403 | — |
+| `PATCH /api/me/author` | `requireAuth`, no admin | `bio` (0–500), `website`, `instagram`, `x`, `youtube`, opcionales; `''` → null | 200, lo mismo; crea la ficha si falta | 400, 401, 403 | `author.update` |
+| `GET /api/admin/authors` | `requireAdmin` | `page` | 200 `{ authors: [{ id, slug, name, kind, isAccount, bio, links }], page, pageSize, total }`, todas, por nombre | 400, 401, 403 | — |
+| `PATCH /api/admin/authors/:id` | `requireAdmin` | Lo de `PATCH /api/me/author` y `kind` (`person` \| `publisher`) | 200 `{ author }` | 400, 401, 403, 404, 409 (`kind` en una ficha de cuenta) | `author.update` |
+
+- `links = { website, instagram, x, youtube }`, cada uno `string | null`. URL absoluta `https:` de 200 caracteres como mucho, sin usuario, contraseña ni puerto; las redes, solo con su dominio exacto (también `www.` y `m.`): instagram.com; x.com o twitter.com; youtube.com o youtu.be. Se guarda normalizada.
+- Cuenta suspendida (RN-15): la ficha se ve con sus obras, con `bio` y `links` en null.
+- Sin cambios, ni se escribe ni se audita.
 
 ### Reemplazo de capítulos importados (D12, D13)
 

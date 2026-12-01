@@ -70,6 +70,7 @@ test('Seguridad: la ficha lleva solo los campos del contrato y los cap√≠tulos p√
   const comic = await comicOf(imported.slug);
   assert.deepEqual(Object.keys(comic).sort(), [
     'authorCredit',
+    'authorSlug',
     'chapters',
     'contentWarning',
     'coverUrl',

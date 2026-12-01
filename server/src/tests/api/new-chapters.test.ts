@@ -104,7 +104,7 @@ test('RN-06: GET /api/new-chapters es pública y responde la forma exacta del co
   assert.ok(body.chapters.length <= PAGE_SIZE);
   for (const card of body.chapters) {
     assert.deepEqual(Object.keys(card).sort(), ['comic', 'moreSameDay', 'number', 'publishedAt', 'title']);
-    assert.deepEqual(Object.keys(card.comic).sort(), ['authorCredit', 'coverUrl', 'slug', 'title']);
+    assert.deepEqual(Object.keys(card.comic).sort(), ['authorCredit', 'authorSlug', 'coverUrl', 'slug', 'title']);
   }
   const second = await fetch(`${srv.baseUrl}/api/new-chapters?page=2`);
   assert.equal(second.status, 200);
@@ -130,7 +130,7 @@ test('RN-06: la tarjeta lleva la obra (portada firmada o null) y el capítulo, c
     const page = await listNewChapters(1, client);
     const card = cardOf(page, covered.slug)!;
     assert.deepEqual(Object.keys(card).sort(), ['comic', 'moreSameDay', 'number', 'publishedAt', 'title']);
-    assert.deepEqual(Object.keys(card.comic).sort(), ['authorCredit', 'coverUrl', 'slug', 'title']);
+    assert.deepEqual(Object.keys(card.comic).sort(), ['authorCredit', 'authorSlug', 'coverUrl', 'slug', 'title']);
     assert.equal(card.comic.title, `Obra ${sequence - 1}`);
     assert.equal(card.comic.authorCredit, 'Autoría de prueba');
     assert.match(card.comic.coverUrl ?? '', /^\/files\/.+[?&]sig=/);

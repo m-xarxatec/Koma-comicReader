@@ -75,7 +75,7 @@ test('RN-19: GET /api/featured-comics es pública y devuelve como mucho 6 tarjet
   const body = (await res.json()) as { comics: Card[] };
   assert.deepEqual(Object.keys(body), ['comics']);
   assert.ok(body.comics.length <= 6);
-  for (const comic of body.comics) assert.equal(Object.keys(comic).sort().join(), 'authorCredit,coverUrl,slug,tags,title');
+  for (const comic of body.comics) assert.equal(Object.keys(comic).sort().join(), 'authorCredit,authorSlug,coverUrl,slug,tags,title');
 });
 
 test('RN-19: las 6 obras con más lecturas de 30 días (invitados y registrados), después por total y después la más nueva', async () => {

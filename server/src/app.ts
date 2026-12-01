@@ -14,6 +14,7 @@ import { errorHandler } from './middlewares/error-handler.js';
 import { requestId } from './middlewares/request-id.js';
 import { trailingSlash } from './middlewares/trailing-slash.js';
 import { adminPagesRouter, adminRouter } from './modules/admin/admin.routes.js';
+import { authorsPagesRouter, authorsRouter } from './modules/authors/authors.routes.js';
 import { authPagesRouter, authRouter } from './modules/auth/auth.routes.js';
 import { chaptersRouter } from './modules/chapters/chapters.routes.js';
 import { comicsPagesRouter, comicsRouter } from './modules/comics/comics.routes.js';
@@ -120,6 +121,7 @@ app.use('/api', chaptersRouter);
 app.use('/api', readingRouter);
 app.use('/api', commentsRouter);
 app.use('/api', illustrationsRouter);
+app.use('/api', authorsRouter);
 app.use('/api', paymentsRouter);
 app.use('/api/admin', adminRouter);
 
@@ -141,6 +143,7 @@ app.get('/comunidad', (_req, res) => sendPage(res, 'community'));
 app.get('/tutoriales', (_req, res) => sendPage(res, 'tutorials')); // CU-42: pública, sin comprobación (bloque 6)
 app.use(authPagesRouter);
 app.use(comicsPagesRouter);
+app.use(authorsPagesRouter);
 app.use(readingPagesRouter);
 app.use(usersPagesRouter);
 app.use(paymentsPagesRouter);

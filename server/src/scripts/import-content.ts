@@ -8,6 +8,7 @@ import { paths } from '../config/paths.js';
 import { databaseTarget, pool, withTransaction } from '../db/pool.js';
 import type { StorageDriver } from '../integrations/storage/driver.js';
 import * as audit from '../modules/audit/audit.service.js';
+import { ensureComicAuthor } from '../modules/authors/authors.repository.js';
 import * as chaptersRepository from '../modules/chapters/chapters.repository.js';
 import * as comicsRepository from '../modules/comics/comics.repository.js';
 import { IMAGE_CONTENT_TYPES, newImageKey, readImageInfo, type ImageType } from '../utils/image.js';
@@ -317,6 +318,7 @@ async function applyPlan(plan: Plan, storage: StorageDriver, requestId: string):
       });
       await comicsRepository.addComicTags(client, comicId, comic.tags);
     }
+    await ensureComicAuthor(client, comicId); // ficha de autor de su crédito (idempotente)
     // --replace: primero se retiran los vivos (libera el número del índice único), con su auditoría. Se bloquean
     // y se comprueba que siguen siendo los planeados; si no, se deshace todo.
     const replacedIds = [...plan.replaced.values()];

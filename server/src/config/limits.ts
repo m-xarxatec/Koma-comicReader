@@ -81,3 +81,10 @@ export const ILLUSTRATION_TAG_MAX = 30;
 export const ILLUSTRATION_PENDING_MAX = 5; // pendientes de revisión por usuario
 export const ILLUSTRATIONS_PAGE_SIZE = 24;
 export const ILLUSTRATION_TOP_TAGS = 30; // etiquetas más usadas que acompañan al tablero
+
+// Fichas de autor (1-dic): bio con la regla común de textos, enlaces https y páginas de la ficha pública.
+export const AUTHOR_BIO_MAX = 500;
+export const AUTHOR_LINK_MAX = 200;
+export const AUTHOR_PAGE_SIZE = 24; // obras e ilustraciones de /api/authors/:slug
+// Créditos de las obras de la plataforma: su ficha nace como editorial. La migración 011 repite la lista.
+export const PUBLISHER_CREDITS = ['KOMA Original', 'KOMA Originals'] as const;

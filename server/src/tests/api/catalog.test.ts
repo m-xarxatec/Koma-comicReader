@@ -104,7 +104,7 @@ test('Seguridad: el catálogo solo muestra obras aprobadas y no retiradas, ni po
 
 test('Seguridad: cada tarjeta lleva solo los campos del contrato, con la portada firmada o null y sus etiquetas', async () => {
   const [beta, alfa] = (await catalog({ q: `${M} ` })).comics.filter((comic) => comic.title.startsWith(M));
-  assert.deepEqual(Object.keys(alfa!).sort(), ['authorCredit', 'coverUrl', 'slug', 'tags', 'title']);
+  assert.deepEqual(Object.keys(alfa!).sort(), ['authorCredit', 'authorSlug', 'coverUrl', 'slug', 'tags', 'title']);
   assert.equal(alfa!.slug, slugs['alfa']);
   assert.equal(alfa!.authorCredit, 'Ana Pérez');
   assert.match(alfa!.coverUrl ?? '', new RegExp(`^/files/${COVER}\\?exp=\\d+&sig=[A-Za-z0-9_-]{43}$`));

@@ -50,6 +50,7 @@ export interface ComicRow {
   synopsis: string;
   authorId: number | null;
   authorCredit: string;
+  authorSlug: string | null; // ficha de autor (COMIC_AUTHOR_SLUG)
   publishedBy: string | null;
   license: string;
   licenseUrl: string | null;
@@ -68,6 +69,7 @@ export async function findComicBySlug(db: Queryable, slug: string): Promise<Comi
     synopsis: string;
     author_id: number | null;
     author_credit: string;
+    author_slug: string | null;
     published_by: string | null;
     license: string;
     license_url: string | null;
@@ -77,7 +79,7 @@ export async function findComicBySlug(db: Queryable, slug: string): Promise<Comi
     deleted_at: Date | null;
     tags: TagInput[];
   }>(
-    `SELECT c.id, c.slug, c.title, c.synopsis, c.author_id, c.author_credit, u.display_name AS published_by, c.license,
+    `SELECT c.id, c.slug, c.title, c.synopsis, c.author_id, c.author_credit, ${COMIC_AUTHOR_SLUG} AS author_slug, u.display_name AS published_by, c.license,
             c.license_url, c.content_warning, c.cover_key, c.status, c.deleted_at, ${COMIC_TAGS_JSON} AS tags
      FROM comics c LEFT JOIN users u ON u.id = c.author_id
      WHERE c.slug = $1`,
@@ -92,6 +94,7 @@ export async function findComicBySlug(db: Queryable, slug: string): Promise<Comi
     synopsis: row.synopsis,
     authorId: row.author_id,
     authorCredit: row.author_credit,
+    authorSlug: row.author_slug,
     publishedBy: row.published_by,
     license: row.license,
     licenseUrl: row.license_url,
@@ -165,11 +168,17 @@ export function escapeLike(value: string): string {
 }
 
 // Etiquetas de una obra como JSON, por tipo (géneros primero) y nombre. `c` es el alias de `comics`.
-const COMIC_TAGS_JSON = `COALESCE((
+export const COMIC_TAGS_JSON = `COALESCE((
     SELECT json_agg(json_build_object('slug', t.slug, 'name', t.name, 'type', t.type) ORDER BY t.type, t.name)
     FROM comic_tags ct JOIN tags t ON t.id = ct.tag_id
     WHERE ct.comic_id = c.id
   ), '[]'::json)`;
+
+// Slug de la ficha de autor de una obra: la de su cuenta si tiene author_id (aunque author_credit diga otra cosa) o la de
+// su crédito si es importada; NULL sin ficha. Nunca se unen por el nombre (suplantación). `c` es el alias de `comics`.
+export const COMIC_AUTHOR_SLUG = `(CASE WHEN c.author_id IS NOT NULL
+    THEN (SELECT a.slug FROM authors a WHERE a.user_id = c.author_id)
+    ELSE (SELECT a.slug FROM authors a WHERE a.credit_key = author_credit_key(c.author_credit)) END)`;
 
 // Obras públicas que cumplen la búsqueda: $1 = texto ya escapado ('' = sin filtro), $2 = slugs de etiquetas
 // combinados con Y (vacío = sin filtro; uno que no existe deja la lista vacía). Fragmento fijo, sin datos.
@@ -186,6 +195,7 @@ export interface ComicCardRow {
   slug: string;
   title: string;
   authorCredit: string;
+  authorSlug: string | null; // ficha de autor (COMIC_AUTHOR_SLUG)
   coverKey: string | null;
   tags: TagInput[];
 }
@@ -242,8 +252,8 @@ export async function listPopularGenres(db: Queryable, windowDays: number, limit
 // Obras públicas por lecturas de la ventana, después total y después la más nueva: las que no tienen lecturas quedan al
 // final y completan la lista. Solo suman los capítulos aprobados y no retirados.
 export async function listFeaturedComics(db: Queryable, windowDays: number, limit: number): Promise<ComicCardRow[]> {
-  const { rows } = await db.query<{ slug: string; title: string; author_credit: string; cover_key: string | null; tags: TagInput[] }>(
-    `SELECT c.slug, c.title, c.author_credit, c.cover_key, ${COMIC_TAGS_JSON} AS tags
+  const { rows } = await db.query<{ slug: string; title: string; author_credit: string; author_slug: string | null; cover_key: string | null; tags: TagInput[] }>(
+    `SELECT c.slug, c.title, c.author_credit, ${COMIC_AUTHOR_SLUG} AS author_slug, c.cover_key, ${COMIC_TAGS_JSON} AS tags
      FROM comics c
      LEFT JOIN (
        SELECT ch.comic_id, sum(r.guest_reads + r.user_reads) AS total,
@@ -257,7 +267,7 @@ export async function listFeaturedComics(db: Queryable, windowDays: number, limi
      LIMIT $2`,
     [windowDays, limit],
   );
-  return rows.map((row) => ({ slug: row.slug, title: row.title, authorCredit: row.author_credit, coverKey: row.cover_key, tags: row.tags }));
+  return rows.map((row) => ({ slug: row.slug, title: row.title, authorCredit: row.author_credit, authorSlug: row.author_slug, coverKey: row.cover_key, tags: row.tags }));
 }
 
 // De la más reciente a la más antigua (el id desempata: la paginación es estable).
@@ -265,8 +275,8 @@ export async function searchApprovedComics(db: Queryable, search: CatalogSearch)
   // Una tras otra: con un PoolClient (transacción) no se lanzan dos consultas a la vez.
   const params = [escapeLike(search.q), search.tagSlugs];
   const count = await db.query<{ total: number }>(`SELECT count(*)::int AS total FROM comics c WHERE ${CATALOG_WHERE}`, params);
-  const page = await db.query<{ slug: string; title: string; author_credit: string; cover_key: string | null; tags: TagInput[] }>(
-    `SELECT c.slug, c.title, c.author_credit, c.cover_key, ${COMIC_TAGS_JSON} AS tags
+  const page = await db.query<{ slug: string; title: string; author_credit: string; author_slug: string | null; cover_key: string | null; tags: TagInput[] }>(
+    `SELECT c.slug, c.title, c.author_credit, ${COMIC_AUTHOR_SLUG} AS author_slug, c.cover_key, ${COMIC_TAGS_JSON} AS tags
      FROM comics c WHERE ${CATALOG_WHERE}
      ORDER BY c.created_at DESC, c.id DESC
      LIMIT $3 OFFSET $4`,
@@ -278,6 +288,7 @@ export async function searchApprovedComics(db: Queryable, search: CatalogSearch)
       slug: row.slug,
       title: row.title,
       authorCredit: row.author_credit,
+      authorSlug: row.author_slug,
       coverKey: row.cover_key,
       tags: row.tags,
     })),
