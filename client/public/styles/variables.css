@@ -445,8 +445,8 @@
   --tutorials-play-shape: polygon(15% 0, 100% 50%, 15% 100%); /* triángulo de «Ver tutorial» */
 }
 
-/* Comunidad (/comunidad, bloque 6): tablero de ilustraciones en columnas, filtro por etiqueta, «Mis ilustraciones»,
-   detalle y confirmación en <dialog>, y tarjeta de Discord. */
+/* Comunidad (/comunidad, bloque 6): tablero de ilustraciones en columnas, filtro por etiqueta, detalle y formulario
+   de publicación en <dialog>, tarjeta de Discord y, en /perfil, «Mis ilustraciones». */
 :root {
   --community-padding: var(--space-8) var(--space-10);
   --community-gap: var(--space-8); /* entre las secciones de la página */
@@ -459,10 +459,6 @@
   --community-board-gap: var(--space-3);
   --community-tile-caption-padding: var(--space-2) var(--space-3);
   --community-tag-padding: 0 var(--space-3);
-  --community-own-gap: var(--space-4);
-  --community-own-padding: var(--space-3);
-  --community-own-thumb: 6rem;
-  --community-own-columns-wide: 2;
   --community-discord-padding: var(--space-4);
   --community-discord-text-basis: 16rem; /* por debajo, el botón baja a otra línea */
   --community-detail-width: 64rem;
@@ -470,8 +466,17 @@
   --community-detail-info-width: 20rem;
   --community-intro-surface: radial-gradient(ellipse at top right, color-mix(in srgb, var(--color-secondary) 24%, var(--color-surface)), transparent 65%), var(--color-surface);
   --community-pencil-size: clamp(3rem, 8vw, 7rem);
-  --community-rail-width: clamp(18rem, 27vw, 24rem);
   --community-ease: ease-out;
+  /* Formulario de publicación en su <dialog> (share-dialog.css). */
+  --share-dialog-width: 36rem;
+  --share-dialog-backdrop: var(--color-comments-backdrop);
+  /* «Mis ilustraciones», en /perfil desde el 1-dic (own-illustrations.css). */
+  --own-illustrations-gap: var(--space-4);
+  --own-illustrations-padding: var(--space-3);
+  --own-illustrations-thumb: 6rem;
+  --own-illustrations-columns-medium: 2;
+  --own-illustrations-columns-wide: 3;
+  --own-illustrations-ease: var(--community-ease);
   --illustration-entry-offset: var(--space-2);
   --illustration-entry-range: entry 0% entry 85%;
 }

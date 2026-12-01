@@ -1,3 +1,4 @@
+import { setUpOwnIllustrations } from '../components/own-illustrations.js';
 import { errorMessage } from '../services/api.js';
 import { changePassword, updateProfile } from '../services/auth.js';
 import { getSubscription, openPortal, periodText } from '../services/payments.js';
@@ -122,3 +123,11 @@ async function setUpPremium(premiumCard: HTMLElement, until: string): Promise<vo
 
 const premiumCard = document.querySelector<HTMLElement>('.profile-card--premium');
 if (premiumCard?.dataset['plan'] === 'premium' && until) void setUpPremium(premiumCard, until);
+
+// «Mis ilustraciones» (D7; aquí desde el 1-dic): no para el admin, que no publica (D4). Llega oculta, así que con
+// /perfil#mis-ilustraciones el navegador no pudo bajar hasta ella: al pintarla, el foco va a su título.
+if (premiumCard?.dataset['plan'] !== 'admin') {
+  void setUpOwnIllustrations().then((title) => {
+    if (title && location.hash === '#mis-ilustraciones') title.focus();
+  });
+}

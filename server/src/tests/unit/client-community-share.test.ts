@@ -17,10 +17,11 @@ test('Seguridad: en /comunidad, la invitación a entrar y el aviso del admin que
     assert.ok(html.includes(marker), `falta ${marker}`);
     assert.deepEqual(folds.filter((fold) => fold.includes(marker)), [], `${marker} dentro de un <details>`);
   }
-  assert.equal(folds.filter((fold) => fold.includes('data-share-form')).length, 1, 'el formulario sí va plegado');
+  assert.equal(folds.filter((fold) => fold.includes('data-share-form')).length, 0, 'el formulario ya no va plegado: va en su diálogo (1-dic)');
 });
 
-test('Seguridad: el desplegable del formulario de /comunidad no se ve mientras el formulario está oculto', () => {
-  assert.match(html, /<details class="community__fold community__fold--share">/);
-  assert.match(css, /\.community__fold--share:has\(\.panel-card__form\[hidden\]\)\s*\{\s*display: none;/);
+test('Seguridad: el formulario de /comunidad va en su <dialog>, cerrado y oculto hasta saber la sesión, sin desplegable', () => {
+  assert.match(html, /<dialog class="share-dialog" id="share-dialog" aria-labelledby="share-dialog-title">\s*<form [^>]*data-share-form[^>]* hidden>/);
+  assert.ok(!html.includes('community__fold--share'), 'sin el desplegable');
+  assert.ok(!css.includes('community__fold--share'), 'sin su CSS');
 });

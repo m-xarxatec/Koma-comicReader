@@ -76,6 +76,11 @@
   .profile-page__grid > .profile-card--premium {
     grid-row: span 2;
   }
+
+  /* «Mis ilustraciones», debajo de las demás y a todo el ancho. */
+  .profile-page__grid > .profile-card--wide {
+    grid-column: 1 / -1;
+  }
 }
 
 @media (min-width: 64rem) {

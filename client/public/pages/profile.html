@@ -18,6 +18,10 @@
   <link rel="stylesheet" href="/styles/components/form.css">
   <link rel="stylesheet" href="/styles/components/profile-page.css">
   <link rel="stylesheet" href="/styles/components/profile-card.css">
+  <link rel="stylesheet" href="/styles/components/status-badge.css">
+  <link rel="stylesheet" href="/styles/components/catalog-pagination.css">
+  <link rel="stylesheet" href="/styles/components/own-illustrations.css">
+  <link rel="stylesheet" href="/styles/components/confirm-dialog.css">
   <script type="module" src="/js/pages/profile.js"></script>
 </head>
 <body>
@@ -141,7 +145,33 @@
           </form>
         </details>
       </section>
+
+      <!-- «Mis ilustraciones» (D7; aquí desde el 1-dic; RN-22): las propias con su estado, sin las retiradas. La pinta
+           components/own-illustrations.ts; sin JS, y para el admin (no publica, D4), sigue oculta. -->
+      <section class="profile-card profile-card--wide own-illustrations" id="mis-ilustraciones" aria-labelledby="mine-title" hidden data-own-illustrations>
+        <div class="profile-card__header">
+          <h2 class="profile-card__title" id="mine-title" tabindex="-1">Mis ilustraciones</h2>
+          <p class="profile-card__text">Las que has compartido en la comunidad. Se publican cuando las aprueba un administrador.</p>
+        </div>
+        <p class="form__status own-illustrations__status" role="status" data-mine-status></p>
+        <div class="own-illustrations__message" data-mine-message hidden></div>
+        <ul class="own-illustrations__list" data-mine-list></ul>
+        <nav class="catalog-pagination" aria-label="Páginas de mis ilustraciones" data-mine-pagination hidden></nav>
+      </section>
     </div>
+
+    <!-- Confirmación de la retirada: el diálogo común (components/confirm-dialog.ts, D2), que pone el título y el
+         texto. method="dialog": no envía nada al servidor. -->
+    <dialog class="confirm-dialog" id="confirm-dialog" aria-labelledby="confirm-dialog-title" aria-describedby="confirm-dialog-text">
+      <form class="form confirm-dialog__form" method="dialog">
+        <h2 class="confirm-dialog__title" id="confirm-dialog-title"></h2>
+        <p class="confirm-dialog__text" id="confirm-dialog-text"></p>
+        <div class="confirm-dialog__actions">
+          <button class="button button--outline" type="button" data-confirm-dialog-cancel>Cancelar</button>
+          <button class="button button--primary" type="submit" value="confirm" data-confirm-dialog-confirm>Confirmar</button>
+        </div>
+      </form>
+    </dialog>
   </main>
   <!-- @footer -->
 </body>

@@ -35,11 +35,12 @@ test('RN-22: la paginación de /comunidad, fuera de rango y sin resultados, deja
   assert.deepEqual(paginationView(1, 2), { kind: 'full', page: 1, pages: 2 });
 });
 
-test('Seguridad: /comunidad confirma la retirada con el componente del diálogo (D2), sin una copia propia', () => {
-  const community = read(paths.clientDistDir, 'pages', 'community.js');
-  assert.ok(community.includes(`from '../components/confirm-dialog.js'`), 'importa el componente');
-  assert.equal(community.match(/\bconfirmAction\(/g)?.length, 1, 'retirar una ilustración');
-  assert.ok(!community.includes('withdraw-dialog'), 'sin el diálogo propio');
+test('Seguridad: «Mis ilustraciones» (en /perfil desde el 1-dic) confirma la retirada con el componente del diálogo (D2), sin una copia propia', () => {
+  const own = read(paths.clientDistDir, 'components', 'own-illustrations.js');
+  assert.ok(own.includes(`from './confirm-dialog.js'`), 'importa el componente');
+  assert.equal(own.match(/\bconfirmAction\(/g)?.length, 1, 'retirar una ilustración');
+  assert.ok(!own.includes('withdraw-dialog'), 'sin el diálogo propio');
+  assert.ok(!read(paths.clientDistDir, 'pages', 'community.js').includes('confirm-dialog'), 'community.js ya no lo necesita');
   const css = read(paths.publicDir, 'styles', 'components', 'community-page.css');
   assert.ok(!css.includes('.community-dialog'), 'sin el CSS duplicado del diálogo');
 });

@@ -92,3 +92,40 @@ export function paginationView(page: number, pages: number): PaginationView {
   if (page > pages) return { kind: 'back', to: Math.max(pages, 1) };
   return { kind: 'full', page, pages };
 }
+
+// --- Compartir y «Mis ilustraciones» (encargo del 1-dic) ---
+
+// «Mis ilustraciones» vive en /perfil (D7, 1-dic); el aviso de publicación y los enlaces antiguos llevan aquí.
+export const OWN_ILLUSTRATIONS_URL = '/perfil#mis-ilustraciones';
+
+// Botón principal del panel de arriba de /comunidad: sin sesión, entrar; el admin no publica (D4): su panel.
+export function shareAction(user: { role: string } | null): 'guest' | 'share' | 'admin' {
+  if (!user) return 'guest';
+  return user.role === 'admin' ? 'admin' : 'share';
+}
+
+// Enlaces antiguos de /comunidad, de cuando el formulario y «Mis ilustraciones» eran secciones de la página.
+export function legacyHashAction(hash: string): 'share' | 'mine' | null {
+  if (hash === '#compartir') return 'share';
+  if (hash === '#mis-ilustraciones') return 'mine';
+  return null;
+}
+
+const OWN_STATES = {
+  pending: { label: 'En revisión', modifier: 'status-badge--warning' },
+  approved: { label: 'Publicada', modifier: 'status-badge--success' },
+  rejected: { label: 'Rechazada', modifier: 'status-badge--danger' },
+} as const;
+
+export interface OwnIllustrationState {
+  label: string;
+  modifier: string;
+  reason: string | null; // solo de una rechazada con motivo
+}
+
+// Estado de una ilustración propia: etiqueta, modificador de status-badge y, si se rechazó, el motivo.
+export function ownIllustrationState(illustration: { status: keyof typeof OWN_STATES; rejectionReason: string | null }): OwnIllustrationState {
+  const { label, modifier } = OWN_STATES[illustration.status];
+  const reason = illustration.status === 'rejected' && illustration.rejectionReason ? `Motivo: ${illustration.rejectionReason}` : null;
+  return { label, modifier, reason };
+}

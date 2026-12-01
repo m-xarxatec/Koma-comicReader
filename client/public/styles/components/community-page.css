@@ -1,5 +1,5 @@
-/* Comunidad (pages/community.html, CU-18): cabecera, secciones, tarjeta de Discord, filtro por etiqueta,
-   y «Mis ilustraciones». El tablero y el detalle van en illustration-board.css; el diálogo, en confirm-dialog.css. */
+/* Comunidad (pages/community.html, CU-18): panel de arriba con el botón principal, tablero, tarjeta de Discord y
+   filtro por etiqueta. El tablero y el detalle van en illustration-board.css; el formulario, en share-dialog.css. */
 .community {
   display: grid;
   align-content: start;
@@ -43,11 +43,6 @@
   color: var(--color-secondary);
 }
 
-.community__board-link {
-  grid-column: 1 / -1;
-  justify-self: start;
-}
-
 .community__title {
   margin: 0;
   font-size: var(--font-size-author-title);
@@ -63,8 +58,40 @@
   font-size: var(--font-size-lg);
 }
 
-.community__layout,
-.community__tools,
+/* Botón principal (uno solo visible): en móvil, a todo el ancho; desde 40rem, a su medida. */
+.community__actions {
+  display: grid;
+  grid-column: 1 / -1;
+  margin-block-start: var(--space-2);
+}
+
+/* Con JS, mientras se pide la sesión: el hueco se reserva sin enseñar un botón que quizá no toca. */
+.community__actions[data-share-pending] {
+  visibility: hidden;
+}
+
+/* Aviso tras publicar, con el enlace a «Mis ilustraciones». */
+.community__notice {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--color-success);
+  overflow-wrap: anywhere;
+}
+
+.community__notice:empty {
+  display: none;
+}
+
+/* Enlace dentro del texto: subrayado (no solo color) y con su área táctil. */
+.community__notice-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  color: var(--color-accent-soft);
+  font-weight: var(--font-weight-bold);
+  text-decoration: underline;
+}
+
 .community__section {
   display: grid;
   align-content: start;
@@ -72,23 +99,7 @@
   gap: var(--community-section-gap);
 }
 
-.community__layout {
-  gap: var(--community-gap);
-}
-
-.community__panel {
-  min-width: 0;
-  padding: var(--space-4);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-}
-
-.community__panel .community__fold,
-.community__panel .community__guest,
-.community__fold-body,
-.community__panel .community__message:not(:empty),
-.community__status:not(:empty) {
+.community__fold-body {
   margin-block-start: var(--space-3);
 }
 
@@ -109,11 +120,6 @@
 
 .community__toggle::marker {
   color: var(--color-secondary);
-}
-
-.community__toggle--primary {
-  border-color: var(--color-accent);
-  color: var(--color-accent-soft);
 }
 
 .community__toggle:hover,
@@ -139,13 +145,7 @@
   flex-basis: 100%;
 }
 
-.community__fold--filters:has(.tag-filter:empty),
-.community__fold--mine:has(.own-illustration__list:empty) {
-  display: none;
-}
-
-/* Sin sesión o como admin, el formulario sigue oculto: el desplegable no tiene nada que abrir. */
-.community__fold--share:has(.panel-card__form[hidden]) {
+.community__fold--filters:has(.tag-filter:empty) {
   display: none;
 }
 
@@ -153,11 +153,6 @@
   color: var(--color-secondary);
   font-size: var(--font-size-sm);
   overflow-wrap: anywhere;
-}
-
-.community__guest {
-  display: grid;
-  gap: var(--community-section-gap);
 }
 
 .community__heading {
@@ -176,10 +171,6 @@
 
 .community__message:empty {
   display: none;
-}
-
-.community__status {
-  overflow-wrap: anywhere;
 }
 
 /* Tarjeta «Únete a nuestro Discord» (layout.ts, solo con DISCORD_INVITE_URL). */
@@ -244,77 +235,6 @@
   font-weight: var(--font-weight-bold);
 }
 
-/* Mis ilustraciones (D7): miniatura, título, estado y «Retirar». */
-.own-illustration__list {
-  display: grid;
-  gap: var(--community-own-gap);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.own-illustration {
-  display: grid;
-  grid-template-columns: var(--community-own-thumb) minmax(0, 1fr);
-  gap: var(--community-own-gap);
-  align-items: start;
-  min-width: 0;
-  padding: var(--community-own-padding);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-}
-
-.own-illustration__image {
-  width: 100%;
-  height: auto;
-  max-height: calc(var(--community-own-thumb) * 2);
-  border-radius: var(--radius-sm);
-  object-fit: cover;
-}
-
-.own-illustration__body {
-  display: grid;
-  justify-items: start;
-  gap: var(--space-2);
-  min-width: 0;
-}
-
-.own-illustration__title {
-  margin: 0;
-  font-size: var(--font-size-base);
-  overflow-wrap: anywhere;
-}
-
-.own-illustration__meta,
-.own-illustration__reason {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-  overflow-wrap: anywhere;
-}
-
-.own-illustration__reason {
-  color: var(--color-danger);
-}
-
-.own-illustration:has(.status-badge--warning) {
-  border-inline-start-color: var(--color-warning);
-}
-
-.own-illustration:has(.status-badge--success) {
-  border-inline-start-color: var(--color-success);
-}
-
-.own-illustration:has(.status-badge--danger) {
-  border-inline-start-color: var(--color-danger);
-}
-
-.community .confirm-dialog {
-  margin: auto;
-}
-
-.community .confirm-dialog[open],
 .community__fold[open] > .community__fold-body {
   animation: community-unfold var(--duration-fast) var(--community-ease);
 }
@@ -332,28 +252,17 @@
   }
 
   .community__lead,
-  .community__board-link {
+  .community__actions,
+  .community__notice {
     grid-column: 1;
   }
 
-  .own-illustration__list {
-    grid-template-columns: repeat(var(--community-own-columns-wide), minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 64rem) {
-  .community__layout {
-    grid-template-columns: var(--community-rail-width) minmax(0, 1fr);
-    align-items: start;
-  }
-
-  .own-illustration__list {
-    grid-template-columns: minmax(0, 1fr);
+  .community__actions {
+    justify-items: start;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .community .confirm-dialog[open],
   .community__fold[open] > .community__fold-body {
     animation: none;
   }

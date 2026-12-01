@@ -619,7 +619,7 @@ Cada ruta sirve un HTML estático de `client/public/`; Express comprueba antes l
 | `/autor` | `author` | Sesión y `is_author` | 200, 302, 403 |
 | `/crear` | `become-author` | Sesión; si es autor, 302 a `/autor` | 200, 302 |
 | `/admin` | `admin` | Sesión y `role = admin` | 200, 302, 403 |
-| `/comunidad` | `community` | — (el formulario y «Mis ilustraciones», según la sesión, en el cliente; bloque 6) | 200 |
+| `/comunidad` | `community` | — (el botón principal y el formulario de publicación, según la sesión, en el cliente; bloque 6. «Mis ilustraciones», en `/perfil` desde el 1-dic, D7) | 200 |
 | `/tutoriales` | `tutorials` | — (bloque 6) | 200 |
 | `/videos/:file` | — (vídeo) | Solo con `TUTORIAL_VIDEOS_DIR`; nombre `^[A-Za-z0-9_-]{11}\.mp4$` y archivo existente (bloque 6, D13) | 200, 206, 404 |
 | `/files/:key` | — (imagen) | Solo con `STORAGE_DRIVER=local`; firma y caducidad válidas | 200, 403, 404 |
@@ -1456,7 +1456,8 @@ interface TutorialDto {
 
 | Ruta | Página | Qué cambia |
 | --- | --- | --- |
-| `/comunidad` | `community` (nueva) | Tablero en columnas CSS, con `width` y `height` en cada `<img>`; filtro por etiqueta; detalle en un `<dialog>` (D8); formulario de publicación y «Mis ilustraciones» con sesión (D7); sin ella, «Entra para compartir» con `next=/comunidad`; tarjeta «Únete a nuestro Discord» solo con `DISCORD_INVITE_URL` |
+| `/comunidad` | `community` (nueva) | Tablero en columnas CSS, a todo el ancho, con `width` y `height` en cada `<img>`; filtro por etiqueta; detalle en un `<dialog>` (D8); tarjeta «Únete a nuestro Discord» solo con `DISCORD_INVITE_URL`. Desde el 1-dic, el panel de arriba lleva un solo botón principal según la sesión: sin ella (y sin JS), «Entra para compartir» con `next=/comunidad`; con ella, «Compartir ilustración», que abre el formulario de publicación en un `<dialog>` modal (al publicar, aviso `role="status"` con enlace a «Mis ilustraciones»); el admin, «Ir al panel de administración» (D4). Los enlaces antiguos `#compartir` abren el diálogo con sesión y `#mis-ilustraciones` lleva a `/perfil#mis-ilustraciones` |
+| `/perfil` | `profile` | Desde el 1-dic, tarjeta «Mis ilustraciones» a lo ancho (`id="mis-ilustraciones"`, D7): estado, motivo del rechazo, paginación y «Retirar» con el diálogo común; oculta sin JS y para el admin (`components/own-illustrations.ts`) |
 | `/tutoriales` | `tutorials` (nueva) | Lista de vídeos (D12, D13) |
 | `/admin` | `admin` | Sección «Ilustraciones» (pendientes y publicadas), con el aviso flotante y el `<dialog>` que ya existen |
 | Cabecera, navegación móvil y portada | `layout.ts`, `home` | «Comunidad» y «Tutoriales» en la cabecera y en la navegación móvil; los accesos rápidos de la portada llevan a `/comunidad` y `/tutoriales`; el enlace de Discord sigue en el pie (D10) |
@@ -1484,7 +1485,7 @@ Al construir, cada aserción se entrega con su antes y su después, el desarroll
 | D4 | Publica un registrado activo, autores y premium incluidos; el admin no |
 | D5 | Como mucho 5 pendientes por usuario |
 | D6 | Título obligatorio y descripción opcional |
-| D7 | «Mis ilustraciones», dentro de `/comunidad` |
+| D7 | «Mis ilustraciones», en `/perfil` (hasta el 1-dic, dentro de `/comunidad`) |
 | D8 | Detalle en un `<dialog>`, sin ruta ni Open Graph |
 | D9 | Sección «Ilustraciones» propia en `/admin`; la cola de obras no cambia |
 | D10 | «Comunidad» y «Tutoriales» en la navegación y en los accesos rápidos; Discord dentro de `/comunidad` y en el pie |

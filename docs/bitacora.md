@@ -2314,3 +2314,17 @@ Las entradas van en orden y agrupadas por bloque. Para verlas todas con su líne
 - **Comprobación (IA):** `npm run typecheck` sin errores, `npm test` 356/356, `npm run test:api` 400/400 y `/`, `/catalogo`, `/novedades` y `/generos` en 200.
 - **Comprobación (desarrollador):** la portada, las páginas nuevas y los botones de `/generos`, en el navegador; le gustan. Lo hizo antes del último ajuste del texto a 640 px.
 - **Pendiente (desarrollador):** `/generos` en tablet, «Ver más» con 25 obras o más y decidir si el filtro de `/catalogo` enseña solo géneros con obras.
+
+### 2026-12-01 · Pulido · Ver la contraseña al entrar, Comunidad con un solo panel y «Mis ilustraciones» en el perfil
+- **Pedido a la IA:** botón para ver la contraseña al entrar; en `/comunidad`, quitar «Ver tablero», texto nuevo, un solo botón según la sesión y fuera el panel «Comparte una ilustración»; «Mis ilustraciones», a `/perfil`. Con agentes (`claude1`, Opus).
+- **Resultado:**
+  - `/entrar`: `components/password-toggle.ts`, solo en el login (commit `59b7eec`).
+  - `/comunidad`: «Entra para compartir», «Compartir ilustración» (formulario en un `<dialog>`) o «Ir al panel de administración» (D4). La galería no cambia. `#compartir` abre el diálogo y `#mis-ilustraciones` lleva al perfil.
+  - `/perfil`: «Mis ilustraciones» (D7) con estado, motivo, paginación y «Retirar» (`components/own-illustrations.ts`); el admin no la ve. La API no cambia (RN-22).
+- **Tests:**
+  - Nuevos: `client-password-toggle` (7), `client-own-illustrations` (8) y `community-share-page` (API, 4). Según los agentes, se vieron fallar.
+  - Excepción autorizada por el desarrollador (`.claude/permiso-tests.txt`), porque el formulario cambia de sitio y «Mis ilustraciones» de página: `community-page` («Mis ilustraciones» ya no está en `/comunidad`; el segundo diálogo es el formulario), `community-dialog-page` (el diálogo de retirada y el título con foco, en `/perfil`), `client-community-withdraw` (recarga siempre la lista propia, sin tablero), `client-community-review` (el diálogo común, desde `own-illustrations.js`) y `client-community-share` (el formulario va en un diálogo y no en un desplegable).
+- **Decisiones del desarrollador:** el filtro de `/catalogo` sigue con todos los géneros. Se aprueban, con tablas nuevas, fichas de autor (solo con algo publicado) y corazones con número a la vista, pese a las funciones congeladas y a que el bloque 6 los dejó fuera.
+- **Fallos:** al agente de Comunidad se le denegaron 12 órdenes de consola y usó otras permitidas; no se le vio leer secretos. La IA dejó la consola en otra carpeta y un comando del desarrollador falló; se repitió con la ruta completa.
+- **Comprobación (IA):** `npm run typecheck` sin errores, `npm test` 371/371, `npm run test:api` 404/404, `/comunidad` en 200 y `/perfil` sin sesión en 302.
+- **Pendiente (desarrollador):** `/comunidad` sin sesión, con sesión y como admin, el diálogo en móvil y con teclado, y «Mis ilustraciones» en `/perfil`.
