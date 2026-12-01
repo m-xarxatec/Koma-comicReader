@@ -2134,18 +2134,23 @@ Las entradas van en orden y agrupadas por bloque. Para verlas todas con su líne
   - Ficha desde `comic.json`, `ficha.json`/`info.json`, `ficha.txt`/`info.txt`/`.md`, `autor.txt`, `sinopsis.txt` o `ComicInfo.xml`. Lo que falta se pregunta y, sin terminal, se usan valores por defecto. Las respuestas se guardan en `koma-ficha.json`.
   - `comics-inbox/` con `LEEME.txt`. `.gitignore` y `.dockerignore` excluyen la entrada y `tools/`. Fila y estructura nuevas en `CLAUDE.md`.
 - **Tests:** `tools/test_import_comics.py`, 99 con `unittest`. Se escribieron primero y se vieron fallar (módulo inexistente). Los dos bugs de la prueba real tuvieron su test en rojo antes del arreglo. Ningún test existente cambió.
-- **Decisiones del desarrollador:** la herramienta en Python y una carpeta de entrada en la raíz. La IA eligió `tools/` y `comics-inbox/` (nombres en inglés, como pide `CLAUDE.md`) y pasar por `content:import` en lugar de por la API. Las +18 no se rechazan: se apartan listas en `content-adultos/` sin cambiar el servidor (el desarrollador eligió esta opción frente a saltarlas o meterlas ya en la BD).
+- **Decisiones del desarrollador:**
+  - La herramienta en Python y una carpeta de entrada en la raíz. La IA eligió `tools/` y `comics-inbox/` (nombres en inglés, como pide `CLAUDE.md`) y pasar por `content:import` en lugar de por la API.
+  - Las +18 no se rechazan: se apartan listas en `content-adultos/` sin cambiar el servidor. El desarrollador eligió esta opción frente a saltarlas o meterlas ya en la BD.
+  - Dos equipos con la misma `DATABASE_URL` de `.env.example`. El PC de casa usa el PostgreSQL nativo (servicio `postgresql-x64-18`), sin la BD de Docker, y sube online con `npm run content:import:online`, nunca copiando imágenes al bucket a mano. El portátil de la demo usa Docker y todo en local, con `comics-inbox/` copiada a mano. Queda en `comics-inbox/LEEME.txt`, apartados 1, 6 y 7.
 - **Fallos:**
   - La prueba real destapó que el autor de la ficha de una obra pasaba como valor por defecto a la siguiente. Ahora solo se recuerda el autor respondido.
   - Un `.cbz` se extrae cada vez en una carpeta temporal distinta, así que en la segunda pasada no se reconocía su carpeta de `content/`. Ahora la obra se identifica por la ruta del `.cbz`, y la ficha se guarda junto a él (`<obra>.koma-ficha.json`).
-  - `docker compose up -d db` no arrancó: el puerto 5432 lo ocupa un PostgreSQL nativo de Windows. Faltaba `node_modules`; se instaló con `npm ci`.
+  - `docker compose up -d db` no arrancó: el puerto 5432 lo ocupa el PostgreSQL nativo de este PC, que es la BD que se usa aquí. Faltaba `node_modules`; se instaló con `npm ci`.
 - **Comprobación (IA):**
   - `python -m unittest discover -s tools -p "test_*.py"`: 99/99.
   - Con `--sin-importar`, 3 obras +18 (una en un grupo `+18/`, otra con `[R18]` en el nombre y otra por la ficha) quedaron en `content-adultos/` con `isAdult: true`, y 5 en `content/`.
   - `npm test`: 320/320.
+  - La BD nativa responde en la URL de `.env.example`, con las migraciones hasta la `010_illustrations`, 4 obras y 13 usuarios (solo lectura).
   - De punta a punta, con un Postgres desechable en el puerto 55432 y el almacenamiento en una carpeta temporal (ni la BD de desarrollo ni `koma_test`), sobre 8 obras con casos extremos: 5 obras, 9 capítulos y 30 imágenes (25 viñetas y 5 portadas). En la segunda pasada, 0 creadas y 9 omitidas. Al añadir un capítulo 5, solo se añadió ese.
 - **Pendiente (desarrollador):**
-  - Liberar el 5432 o ajustar `DATABASE_URL` antes de importar las obras reales.
+  - Comprobar que `.env.online` tiene `CONTENT_DIR=./content` antes de la primera subida online.
+  - En el portátil, comprobar que ningún PostgreSQL nativo ocupa el 5432 antes de `docker compose up -d db`.
   - Borrar el contenedor `koma-comicreader-db-1`, que quedó creado sin arrancar.
   - Mirar en el navegador la ficha y el lector de una obra importada.
   - Probar el modo con preguntas en una terminal real.

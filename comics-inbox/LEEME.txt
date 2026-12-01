@@ -1,21 +1,170 @@
-Copia aquí tus obras: una carpeta (o un .cbz/.zip) por obra. Después, desde la raíz:
+COMICS-INBOX · obras para importar a Koma
+==========================================
 
-  python tools/import_comics.py --simular    (enseña qué haría, sin escribir nada)
-  python tools/import_comics.py              (prepara content/ y ejecuta npm run content:import)
+Copia aquí tus obras: una carpeta (o un .cbz/.zip) por obra. El script tools/import_comics.py las
+revisa, las prepara en content/ y las sube a la web con «npm run content:import».
+Esta carpeta la ignora git (salvo este archivo): tus obras no se suben al repositorio.
 
-Dentro de cada obra, el script reconoce:
+
+1. DOS EQUIPOS, DOS BASES DE DATOS
+----------------------------------
+  Las dos usan la misma URL, la de .env.example:  postgres://koma:koma@localhost:5432/koma
+  Lo que cambia es quién atiende el puerto 5432.
+
+  PC de casa (prepara las obras y las sube online)
+    - PostgreSQL NATIVO de Windows: el servicio «postgresql-x64-18» (usuario koma, contraseña koma,
+      base de datos koma). Arranca solo con Windows.
+    - La BD de Docker NO se usa aquí: no ejecutes «docker compose up -d db» ni «docker compose up».
+      El 5432 ya lo ocupa el servicio nativo y Docker falla con «ports are not available».
+
+  Portátil (la demo, todo en local)
+    - PostgreSQL en DOCKER:  docker compose up -d db   (o «docker compose up» para app + BD).
+    - Si el portátil también tiene un PostgreSQL nativo, páralo antes, porque ocupa el mismo puerto:
+      services.msc → «postgresql-x64-…» → Detener, y tipo de inicio «Manual».
+    - Se comprueba quién tiene el puerto con:  netstat -ano | findstr :5432
+
+  En los dos equipos, una vez por BD nueva:
+    npm ci              (si es un clon nuevo)
+    npm run migrate     (crea las tablas)
+    npm run seed        (cuentas demo y etiquetas base)
+  Requisito: Python 3.10 o más reciente (no hace falta instalar nada con pip). Para importar no hace
+  falta arrancar la web. Si falta compilar, el script ejecuta «npm run build».
+
+
+2. USO (siempre desde la raíz del repositorio)
+----------------------------------------------
+  python tools/import_comics.py --simular       Enseña qué haría, sin escribir nada. Empieza por aquí.
+  python tools/import_comics.py                 Prepara content/ e importa a la web LOCAL.
+  python tools/import_comics.py --sin-importar  Solo prepara content/ (para revisarlo o subirlo online).
+
+  Opciones:
+    --si                    No pregunta nada: usa la ficha y los valores por defecto.
+    --autor "Nombre"        Autor por defecto de las obras sin ficha.
+    --licencia "Texto"      Licencia por defecto (si no, «Todos los derechos reservados»).
+    --adultos               Todas las obras de esta pasada son +18 (apartado 5).
+    --entrada <carpeta>     Leer otra carpeta en vez de comics-inbox/.
+    --contenido <carpeta>   Preparar en otra carpeta en vez de content/.
+    --contenido-adultos <carpeta>   Dónde se apartan las +18 (por defecto, content-adultos/).
+    -- <argumentos>         Lo que va tras «--» se pasa a content:import. Por ejemplo, para cambiar
+                            los capítulos 2 y 3 de una obra ya importada:
+                              python tools/import_comics.py -- --replace mi-obra:2,3
+
+  Ayuda completa:  python tools/import_comics.py --help
+  Si falta un dato (título, sinopsis, autor, etiquetas, portada…), el script lo pregunta en la terminal.
+  Pulsa Enter para aceptar el valor entre corchetes. Sin terminal (o con --si), usa el valor por defecto
+  y sigue. Ctrl+C cancela.
+
+
+3. CÓMO ORGANIZAR CADA OBRA
+---------------------------
+  comics-inbox/
+  ├── La Torre del Reloj/          ← una carpeta por obra (el nombre se usa si no hay título)
+  │   ├── ficha.txt                ← opcional
+  │   ├── portada.png
+  │   ├── Capitulo 1 - El inicio/  ← «El inicio» será el título del capítulo
+  │   │   ├── 001-002.png          ← doble página: va en su sitio
+  │   │   ├── 003.png
+  │   │   └── 004.png
+  │   └── cap2/
+  │       └── ...
+  ├── Otra obra.cbz                ← también vale un .cbz o .zip
+  └── +18/                         ← todo lo de aquí dentro es +18 (apartado 5)
+
   - Capítulos: carpetas cap1, Cap 01, Capítulo 2, c3, ch4, chapter 5, ep6, 007, «01 - Título»…
-    (también anidadas, como Capitulos/cap1, o en un .cbz). Sin carpetas, las imágenes sueltas son el capítulo 1.
-  - Páginas: en orden numérico (2 antes que 10). Una doble página «001-002» va en su sitio.
-  - Portada: portada.*, cover.*, carátula.*, tapa.*, front.*, poster.*, folder.*, thumb.* o una carpeta «Portada».
-  - Ficha: comic.json, ficha.txt, info.txt, autor.txt, sinopsis.txt o ComicInfo.xml. Lo que falte lo pregunta.
-    Ejemplo de ficha.txt:
+    También anidadas (Capitulos/cap1) o en un .cbz. Sin carpetas de capítulo, las imágenes sueltas
+    de la obra son el capítulo 1. Un capítulo «2.5» no vale: Koma solo numera 1, 2, 3…
+  - Páginas: en orden numérico (2 antes que 10). El script avisa si falta una página o si se repite.
+  - Portada: portada.*, cover.*, carátula.*, tapa.*, front.*, poster.*, folder.*, thumb.* o una carpeta
+    «Portada». Sin portada, pregunta y, por defecto, usa la primera página.
+  - Ficha: comic.json, ficha.txt, info.txt, autor.txt, sinopsis.txt o ComicInfo.xml. Ejemplo de ficha.txt:
         Título: La Torre del Reloj
         Autor: Nombre Apellido
         Sinopsis: Una torre que crece cada noche.
         Licencia: Todos los derechos reservados
         Etiquetas: misterio, fantasia
-Obras +18: pon «+18», «18+», «R18», «NSFW» o «adultos» en el nombre de su carpeta, agrúpalas en una
-carpeta «+18», marca «Adulto: sí» en la ficha o usa --adultos. El script lo confirma y las aparta en
-content-adultos/ (no se publican: Koma aún no tiene la sección +18).
-Imágenes: JPG, PNG o WebP, 5 MB como mucho y 60 por capítulo (RN-10).
+        Aviso: violencia leve
+    Etiquetas existentes: fantasia, aventura, comedia, drama, horror (Terror), misterio, romance,
+    ciencia-ficcion, magia, psicologico, sobrenatural, slice-of-life. Si pones otra, pregunta si crearla.
+  - Imágenes: JPG, PNG o WebP; 5 MB como mucho y 60 por capítulo (RN-10). Un capítulo con un GIF, una
+    imagen rota o demasiado grande se omite con su motivo, y el resto sigue.
+  - Otros archivos (.txt, .psd, Thumbs.db…) se ignoran.
+
+
+4. DÓNDE QUEDA CADA COSA
+------------------------
+  comics-inbox/<obra>/koma-ficha.json
+      Tus respuestas (título, autor, slug, +18…), para no volver a preguntarlas. Con un .cbz, se guarda
+      al lado: <obra>.koma-ficha.json. Edítalo si quieres cambiar algo antes de la primera importación.
+
+  content/<slug>/   y   content/tags.json
+      La obra preparada con el formato de RN-18 (comic.json, cover.*, 001/001.png…). Es una copia de
+      paso: el script la rehace en cada pasada. Ignorada por git.
+
+  En la web LOCAL (lo real, tras «npm run content:import»):
+      - Base de datos (la de DATABASE_URL en .env, apartado 1): la obra, sus etiquetas, capítulos y
+        viñetas, y una entrada «content.import» en la auditoría.
+      - Imágenes: en STORAGE_LOCAL_DIR (por defecto, storage/ en la raíz), con nombres UUID.ext. La web
+        las sirve siempre con URL firmada. El contenedor «app» de Docker monta esta misma carpeta.
+      - La obra queda publicada al momento («approved»), sin autor de cuenta (no sale en el estudio de
+        ningún autor) y con el crédito de autor de la ficha. Se ve en http://localhost:<PORT>/obra/<slug>.
+      - Las dos cosas se conservan: al arrancar la app («npm run dev» o «docker compose up»), las obras
+        ya están ahí. Solo hay que volver a ejecutar el script para añadir obras o capítulos nuevos.
+
+  content-adultos/<slug>/
+      Las obras +18, preparadas pero NO importadas (apartado 5). Ignorada por git y Docker.
+
+
+5. OBRAS +18
+------------
+  Se marcan así (cualquiera vale):
+    - «+18», «18+», «R18», «NSFW», «adultos» o «hentai» en el nombre de la carpeta de la obra
+      («Capítulo 18» u «Obra 2018» no cuentan);
+    - meterlas en una carpeta «+18» dentro de comics-inbox/;
+    - «Adulto: sí» en la ficha (o un AgeRating 18+ en ComicInfo.xml);
+    - ejecutar con --adultos (toda la pasada).
+  Si solo lo dice el nombre, el script pide confirmación. Sin terminal, ante la duda, la aparta.
+  Las +18 se preparan con isAdult: true en content-adultos/ y nunca en content/: no se publican ni en
+  local ni online, porque Koma aún no tiene la sección +18 (RN-17; es de la fase 3). Quedan listas para
+  importarlas cuando exista.
+
+
+6. SUBIR ONLINE (Neon + Cloudflare R2), desde el PC de casa
+-----------------------------------------------------------
+  NO subas las imágenes al bucket de R2 a mano. Cada imagen se guarda con un nombre UUID.ext que genera
+  el servidor, y la obra solo existe si la BD de Neon tiene las filas que apuntan a esos nombres: una
+  imagen copiada a mano al bucket no aparece en ninguna parte. El comando oficial hace las dos cosas a la
+  vez (sube a R2 y registra en Neon, con su auditoría):
+
+    python tools/import_comics.py --sin-importar   (o una pasada normal: content/ queda preparado igual)
+    npm run content:import:online
+
+  - Lee .env.online (variables de Neon y R2; git y Docker lo ignoran). Su CONTENT_DIR debe apuntar a
+    ./content. Al empezar imprime el host de la BD y STORAGE_DRIVER: comprueba que es Neon y r2.
+  - Local y online son independientes: importar en local no toca la web online, y al revés tampoco.
+  - content/ contiene siempre todo lo de comics-inbox/, así que una sola pasada online sube lo que falte.
+    Lo que ya está online se salta. Para cambiar capítulos ya subidos:
+      npm run content:import:online -- --replace <slug>:<n>,<n>
+  - Las obras +18 de content-adultos/ no se suben.
+
+
+7. PASAR LAS OBRAS AL PORTÁTIL
+------------------------------
+  comics-inbox/ no viaja con git: cópiala a mano (USB, nube…) a la misma ruta del portátil, con sus
+  koma-ficha.json (y los <obra>.koma-ficha.json de los .cbz), para que no vuelva a preguntar nada.
+  No hace falta copiar content/, content-adultos/, storage/ ni la BD: se regeneran. En el portátil:
+    docker compose up -d db
+    npm run migrate
+    npm run seed
+    python tools/import_comics.py --si
+    npm run dev          (o «docker compose up» para app + BD en contenedores)
+
+
+8. VOLVER A EJECUTAR O CAMBIAR
+------------------------------
+  - Puedes ejecutarlo las veces que quieras: los capítulos ya importados se saltan y solo entran los
+    nuevos. Para añadir el capítulo 5, crea su carpeta y vuelve a ejecutar.
+  - Los datos de una obra ya importada (título, sinopsis, portada, etiquetas) NO se actualizan al
+    reimportar (RN-18). Cambiar un capítulo ya subido: -- --replace <slug>:<n>,<n> (apartado 2).
+  - Si content/<slug> ya existe y no lo preparó el script, pregunta antes de sobrescribirlo (con --si,
+    no lo toca).
+  - Si dos obras dan el mismo slug, la segunda se lleva «-2».
