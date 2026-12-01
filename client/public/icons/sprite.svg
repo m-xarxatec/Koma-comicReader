@@ -19,5 +19,7 @@
   <symbol id="icon-chat" viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 3V7a2 2 0 0 1 2-2z"/></symbol>
   <symbol id="icon-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l2-2"/></symbol>
   <symbol id="icon-crown" viewBox="0 0 24 24"><path d="m2.5 7 5.6 4 3.9-7 3.9 7 5.6-4-2.2 12H4.7z"/></symbol>
+  <symbol id="icon-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="icon-eye-off" viewBox="0 0 24 24"><path d="M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-2.6 3.4M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"/></symbol>
   <symbol id="icon-expand" viewBox="0 0 24 24"><path d="M8 3H3v5m18 8v5h-5M3 8l6 6m12 2-6-6M21 8V3h-5M3 16v5h5"/></symbol>
 </svg>
