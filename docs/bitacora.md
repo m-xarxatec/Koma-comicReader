@@ -2237,3 +2237,16 @@ Las entradas van en orden y agrupadas por bloque. Para verlas todas con su líne
   - Ver `/comunidad` en el navegador.
   - Si quiere etiquetas en esas 4, retirarlas en `/admin` y volver a subirlas desde PowerShell, que pregunta las etiquetas. El registro `.koma-subidas.json` recuerda cada imagen: hay que quitar sus entradas.
   - Cargar los cómics con `python tools/import_comics.py`.
+
+### 2026-12-01 · Pulido · App limpia sin obras de muestra y `npm run demo:ilustradores`
+- **Pedido a la IA:** quitar los cómics de muestra para empezar a subir los reales, dejando las 4 ilustraciones.
+- **Resultado:**
+  - `demo:data --solo-ilustradores` (`npm run demo:ilustradores`) crea solo las 10 cuentas de ilustradores. Sin argumentos, `demo:data` sigue igual, y un argumento desconocido cancela antes de tocar nada.
+  - Se hizo así porque `demo:data` volvería a crear las obras de muestra (`GET /api/author/comics` no lista las retiradas). La app solo retira obras (RN-06) y para eso hace falta el admin.
+  - El desarrollador vació la BD `koma`, `storage/` y `.koma-subidas.json` con un comando suyo, después de que el clasificador de permisos bloqueara ese paso a la IA. Luego: `migrate` (10/10), `seed`, `demo:ilustradores` (10 creados) y `npm run ilustraciones`.
+  - Resultado: 0 obras y 4 ilustraciones (Li Moly, Neoko y las dos de Sergey Tsvelykh), iguales que antes, sin etiquetas.
+  - `LEEME_ILUSTRACIONES.txt` (paso 3), `LEEME.txt` (apartados 7 y 9) y `CLAUDE.md` usan `demo:ilustradores`.
+- **Tests:** nuevo `demo-data-args.test.ts`, `RN-22:` análisis de `--solo-ilustradores`; se vio fallar (no compilaba). Se quiso añadirlo a `demo-illustrators.test.ts`, pero ya estaba en un commit y `proteger-tests` lo paró, así que va en un archivo nuevo.
+- **Fallos:** el primer `npm run ilustraciones` coincidió con un reinicio de `node --watch` (`WinError 10054`). No se subió nada y la repetición fue bien.
+- **Comprobación (IA):** `npm test` 323/323, Python 152/152, `GET /api/comics` con 0 obras y `GET /api/illustrations` con 4.
+- **Pendiente (desarrollador):** cargar los cómics reales con `python tools/import_comics.py`.

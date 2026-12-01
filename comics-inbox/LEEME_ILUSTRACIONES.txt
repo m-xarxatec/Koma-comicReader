@@ -56,9 +56,11 @@ Cada ilustración la publica una «cuenta de dibujante». Hay 10 preparadas. Par
   1. Abre OTRA ventana de PowerShell en la carpeta del proyecto (la de la web sigue abierta).
   2. Escribe esto y pulsa Enter:
 
-         npm run demo:data
+         npm run demo:ilustradores
 
   3. Al final verás una línea que empieza por «Ilustradores: 10 creados». Ya está.
+
+  (No uses «npm run demo:data» para esto: además de las cuentas, añade obras de muestra a la web.)
 
 Si lo vuelves a ejecutar otro día no pasa nada: no duplica nada.
 
@@ -127,7 +129,7 @@ SI ALGO SALE MAL
       La web está apagada. Vuelve al PASO 2.
 
   «Ninguna cuenta disponible» o «la contraseña no es la suya»
-      Falta el PASO 3 (npm run demo:data). Hazlo y repite el PASO 5.
+      Falta el PASO 3 (npm run demo:ilustradores). Hazlo y repite el PASO 5.
 
   «Sin sesión de admin»
       No pudo entrar como administrador. Las imágenes se suben igual, pero se quedan pendientes.

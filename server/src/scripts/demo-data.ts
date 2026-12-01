@@ -536,14 +536,65 @@ async function addComments(client: PoolClient, comics: readonly AuthorComic[], r
   }
 }
 
+// --- Solo las cuentas de ilustradores ---
+
+async function createIllustratorsOnly(target: { dbName: string; dbHost: string }): Promise<void> {
+  const requestId = randomUUID();
+  const { env } = await import('../config/env.js');
+  const { pool, withTransaction } = await import('../db/pool.js');
+  const audit = await import('../modules/audit/audit.service.js');
+  const { hashPassword, passwordProblem } = await import('../utils/password.js');
+  console.log(`demo:ilustradores: BD ${target.dbName} en ${target.dbHost} · requestId ${requestId}`);
+  const readerPassword = env.SEED_READER_PASSWORD;
+  try {
+    if (!readerPassword || passwordProblem(readerPassword) !== null) {
+      console.error('demo:ilustradores: falta una SEED_READER_PASSWORD válida (la del seed).');
+      process.exitCode = 1;
+      return;
+    }
+    const summary = { illustrators: { created: 0, existing: 0 } } as DemoSummary;
+    const passwordHash = await hashPassword(readerPassword);
+    await withTransaction((client) => createIllustrators(client, audit, requestId, passwordHash, summary));
+    console.log(`Ilustradores: ${summary.illustrators.created} creados, ${summary.illustrators.existing} ya existían (ilustrador1…${DEMO_ILLUSTRATORS.length}@demo.test, contraseña de SEED_READER_PASSWORD; para npm run ilustraciones)`);
+  } catch (err) {
+    console.error('demo:ilustradores: error', err);
+    process.exitCode = 1;
+  } finally {
+    await pool.end();
+  }
+}
+
 // --- Arranque ---
 
+// `--solo-ilustradores` (npm run demo:ilustradores): solo las cuentas de DEMO_ILLUSTRATORS, para una app limpia sin
+// obras de muestra. Cualquier otro argumento cancela antes de tocar nada.
+export function parseDemoArgs(args: readonly string[]): { onlyIllustrators: boolean } {
+  let onlyIllustrators = false;
+  for (const arg of args) {
+    if (arg === '--solo-ilustradores') onlyIllustrators = true;
+    else throw new Error(`Argumento no reconocido: ${arg} (solo --solo-ilustradores)`);
+  }
+  return { onlyIllustrators };
+}
+
 async function main(): Promise<void> {
+  let options: { onlyIllustrators: boolean };
+  try {
+    options = parseDemoArgs(process.argv.slice(2));
+  } catch (err) {
+    console.error(`demo:data: ${(err as Error).message}. No se ha tocado nada.`);
+    process.exitCode = 1;
+    return;
+  }
   // Antes de cargar env, pool o app: si el destino no es local, no se conecta a nada.
   const target = checkDemoTarget(process.env);
   if (!target.ok) {
     console.error(`demo:data: abortado: ${target.reason}. No se ha tocado nada.`);
     process.exitCode = 1;
+    return;
+  }
+  if (options.onlyIllustrators) {
+    await createIllustratorsOnly(target);
     return;
   }
 

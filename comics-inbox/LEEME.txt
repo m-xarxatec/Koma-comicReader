@@ -156,7 +156,7 @@ Esta carpeta la ignora git (salvo este archivo): tus obras no se suben al reposi
     npm run migrate
     npm run seed
     python tools/import_comics.py --si
-    npm run demo:data    (datos del panel del autor y las 10 cuentas de ilustradores del apartado 9)
+    npm run demo:ilustradores   (las 10 cuentas de dibujantes del apartado 9, sin obras de muestra)
     npm run dev          (en otra terminal; después:)
     npm run ilustraciones
   Después, la app: «npm run dev» para probar, o la demo para los móviles en docs/comandos.md, 10.12.
@@ -181,7 +181,7 @@ Esta carpeta la ignora git (salvo este archivo): tus obras no se suben al reposi
   como las obras: las publica una cuenta registrada por la API y las aprueba el admin (RN-22). Por eso
   necesita la APP ARRANCADA (npm run dev) y las cuentas que la publican.
 
-  Las cuentas las crea «npm run demo:data» (apartado 7): ilustrador1…10@demo.test, todas con la misma
+  Las cuentas las crea «npm run demo:ilustradores» (apartado 7; también «npm run demo:data», que además añade obras de muestra): ilustrador1…10@demo.test, todas con la misma
   contraseña, la de SEED_READER_PASSWORD de tu .env. No tienes que crear ninguna. Si falta alguna, el script
   la registra por la API, pero el servidor admite solo 3 altas por hora (RN-13).
 
