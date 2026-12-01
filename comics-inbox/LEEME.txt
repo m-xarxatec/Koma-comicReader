@@ -1,0 +1,21 @@
+Copia aquí tus obras: una carpeta (o un .cbz/.zip) por obra. Después, desde la raíz:
+
+  python tools/import_comics.py --simular    (enseña qué haría, sin escribir nada)
+  python tools/import_comics.py              (prepara content/ y ejecuta npm run content:import)
+
+Dentro de cada obra, el script reconoce:
+  - Capítulos: carpetas cap1, Cap 01, Capítulo 2, c3, ch4, chapter 5, ep6, 007, «01 - Título»…
+    (también anidadas, como Capitulos/cap1, o en un .cbz). Sin carpetas, las imágenes sueltas son el capítulo 1.
+  - Páginas: en orden numérico (2 antes que 10). Una doble página «001-002» va en su sitio.
+  - Portada: portada.*, cover.*, carátula.*, tapa.*, front.*, poster.*, folder.*, thumb.* o una carpeta «Portada».
+  - Ficha: comic.json, ficha.txt, info.txt, autor.txt, sinopsis.txt o ComicInfo.xml. Lo que falte lo pregunta.
+    Ejemplo de ficha.txt:
+        Título: La Torre del Reloj
+        Autor: Nombre Apellido
+        Sinopsis: Una torre que crece cada noche.
+        Licencia: Todos los derechos reservados
+        Etiquetas: misterio, fantasia
+Obras +18: pon «+18», «18+», «R18», «NSFW» o «adultos» en el nombre de su carpeta, agrúpalas en una
+carpeta «+18», marca «Adulto: sí» en la ficha o usa --adultos. El script lo confirma y las aparta en
+content-adultos/ (no se publican: Koma aún no tiene la sección +18).
+Imágenes: JPG, PNG o WebP, 5 MB como mucho y 60 por capítulo (RN-10).

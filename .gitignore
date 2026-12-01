@@ -5,9 +5,14 @@ dist/
 /storage/
 /videos/
 content/
+content-adultos/
 docs/credenciales.local.md
 .claude/settings.local.json
 .claude/permiso-tests.txt
 .claude/maqueta/
 .claude/parches/
 CLAUDE.local.md
+
+/comics-inbox/*
+!/comics-inbox/LEEME.txt
+__pycache__/

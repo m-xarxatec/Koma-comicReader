@@ -2122,3 +2122,30 @@ Las entradas van en orden y agrupadas por bloque. Para verlas todas con su líne
   - La barra activa de la cabecera a 360 px, a 64rem y a 80rem.
   - La vista de impresión.
   - Probar `/anadir-video` con un enlace real.
+
+### 2026-12-01 · Pulido · Importador de obras en Python (`tools/import_comics.py`)
+- **Pedido a la IA:** un script de Python que lea una carpeta de entrada en la raíz y suba a la web local los cómics del desarrollador. Debe reconocer los capítulos por patrón (cap1, capitulo1, c1…), las páginas numeradas en orden y la portada por nombre, usar la ficha si la hay y, si no, preguntar sin detenerse. Con TDD y probado con casos extremos (una imagen «001-002»…). Sin agentes.
+- **Resultado:**
+  - `tools/import_comics.py`, solo con la biblioteca estándar. Deja cada obra en `content/` con el formato de RN-18 y ejecuta `npm run content:import`, que vuelve a validar, sube, registra y audita (`content.import`). No pasa por la API ni se salta reglas.
+  - Capítulos por el nombre de la carpeta (cap, capítulo, c, ch, chapter, ep, episodio, parte o número inicial, con título opcional), anidados hasta dos niveles o en `.cbz`/`.zip` (con protección contra zip slip). Si no hay carpetas, las imágenes sueltas son el capítulo 1.
+  - Páginas en orden natural. Una doble página `001-002` ocupa su sitio, y se avisa de huecos y solapes. Una página idéntica con el mismo número (`1.png`/`01.png`) se sube una sola vez, y las idénticas con número distinto se conservan.
+  - Firma y medidas como en `utils/image.ts`, con 5 MB y 60 por capítulo (RN-10). Un capítulo con una imagen mala (GIF, dañada o vacía) se omite con su motivo y el resto sigue.
+  - Obras +18: se reconocen por el nombre de la carpeta (`+18`, `18+`, `R18`, `NSFW`, `adultos`…), por una carpeta `+18` que las agrupa, por la ficha o con `--adultos`. Si solo lo dice el nombre, se confirma (sin terminal, se aparta). Se preparan con `isAdult: true` en `content-adultos/` (ignorada por git y Docker) y nunca en `content/`: `write_comic` lo impide. No se importan (RN-17, CHECK `comics_adult_not_approved`, sección +18 de fase 3).
+  - Ficha desde `comic.json`, `ficha.json`/`info.json`, `ficha.txt`/`info.txt`/`.md`, `autor.txt`, `sinopsis.txt` o `ComicInfo.xml`. Lo que falta se pregunta y, sin terminal, se usan valores por defecto. Las respuestas se guardan en `koma-ficha.json`.
+  - `comics-inbox/` con `LEEME.txt`. `.gitignore` y `.dockerignore` excluyen la entrada y `tools/`. Fila y estructura nuevas en `CLAUDE.md`.
+- **Tests:** `tools/test_import_comics.py`, 99 con `unittest`. Se escribieron primero y se vieron fallar (módulo inexistente). Los dos bugs de la prueba real tuvieron su test en rojo antes del arreglo. Ningún test existente cambió.
+- **Decisiones del desarrollador:** la herramienta en Python y una carpeta de entrada en la raíz. La IA eligió `tools/` y `comics-inbox/` (nombres en inglés, como pide `CLAUDE.md`) y pasar por `content:import` en lugar de por la API. Las +18 no se rechazan: se apartan listas en `content-adultos/` sin cambiar el servidor (el desarrollador eligió esta opción frente a saltarlas o meterlas ya en la BD).
+- **Fallos:**
+  - La prueba real destapó que el autor de la ficha de una obra pasaba como valor por defecto a la siguiente. Ahora solo se recuerda el autor respondido.
+  - Un `.cbz` se extrae cada vez en una carpeta temporal distinta, así que en la segunda pasada no se reconocía su carpeta de `content/`. Ahora la obra se identifica por la ruta del `.cbz`, y la ficha se guarda junto a él (`<obra>.koma-ficha.json`).
+  - `docker compose up -d db` no arrancó: el puerto 5432 lo ocupa un PostgreSQL nativo de Windows. Faltaba `node_modules`; se instaló con `npm ci`.
+- **Comprobación (IA):**
+  - `python -m unittest discover -s tools -p "test_*.py"`: 99/99.
+  - Con `--sin-importar`, 3 obras +18 (una en un grupo `+18/`, otra con `[R18]` en el nombre y otra por la ficha) quedaron en `content-adultos/` con `isAdult: true`, y 5 en `content/`.
+  - `npm test`: 320/320.
+  - De punta a punta, con un Postgres desechable en el puerto 55432 y el almacenamiento en una carpeta temporal (ni la BD de desarrollo ni `koma_test`), sobre 8 obras con casos extremos: 5 obras, 9 capítulos y 30 imágenes (25 viñetas y 5 portadas). En la segunda pasada, 0 creadas y 9 omitidas. Al añadir un capítulo 5, solo se añadió ese.
+- **Pendiente (desarrollador):**
+  - Liberar el 5432 o ajustar `DATABASE_URL` antes de importar las obras reales.
+  - Borrar el contenedor `koma-comicreader-db-1`, que quedó creado sin arrancar.
+  - Mirar en el navegador la ficha y el lector de una obra importada.
+  - Probar el modo con preguntas en una terminal real.

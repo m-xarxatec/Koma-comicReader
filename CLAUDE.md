@@ -17,6 +17,7 @@
 | `npm run build` / `npm run typecheck` | `tsc -b` (raíz con referencias a `server/` y `client/`); compilar es comprobar tipos |
 | `npm start` · `npm run migrate` | `node server/dist/server.js` (online; aplica migraciones al arrancar) · solo las migraciones pendientes |
 | `npm run seed` · `npm run content:import` (y `seed:online` · `content:import:online`) | Cuentas demo, etiquetas base, anuncios y `settings` · importa `content/` (RN-18; requiere `migrate`; `-- --replace <slug>:<n>,…` retira y reimporta capítulos). `:online` se ejecuta desde local hacia Neon + R2 con `--env-file=.env.online` (ignorado por git y Docker) e imprime al empezar el host de la BD y `STORAGE_DRIVER` |
+| `python tools/import_comics.py` (`--simular`, `--sin-importar`, `--si`, `--autor`, `--adultos`; tras `--`, argumentos de `content:import`) | Herramienta local (Python, solo biblioteca estándar): lee `comics-inbox/` (capítulos por patrón, orden natural de páginas, portada, ficha o preguntas), deja cada obra en `content/` con el formato de RN-18 y ejecuta `npm run content:import`. Las +18 (nombre, carpeta `+18`, ficha o `--adultos`, con confirmación) se apartan en `content-adultos/` sin importarse (RN-17, fase 3). Tests: `python -m unittest discover -s tools -p "test_*.py"` |
 | `npm run demo:data` · `npm run demo:activity` (y `demo:activity:online -- --confirm <host>`) | Datos de demostración para el panel del autor (obras, lecturas y comentarios); solo BD local: aborta si no lo es · una pasada de la actividad simulada (idea 24) por la API, con la app arrancada; `-- --fast` solo en local |
 | `npm run demo:mdns` | Anuncia `koma.local` en la red del portátil (respondedor mDNS, solo local; para la demo en Windows sin Docker, `docs/comandos.md`, apartado 10.12) |
 | `npm test` (y `test:coverage`) | `tsc -b && node --test "server/dist/tests/unit/**/*.test.js"` (funciones puras). `test:coverage` añade `--experimental-test-coverage` sobre `server/dist` (sin `tests/`) e imprime la tabla; solo cuenta los archivos que carga algún test |
@@ -56,6 +57,7 @@
 │       ├── services/           # api.ts (todas las peticiones), auth.ts, admin.ts, payments.ts, illustrations.ts
 │       └── utils/              # validate.ts, redirect.ts, catalog.ts, fullscreen.ts, ratio.ts, admin.ts, tutorials.ts, illustrations.ts, author.ts, hero.ts
 ├── content/ · storage/         # obras a importar · imágenes del driver local (ignorados por git)
+├── tools/ · comics-inbox/      # import_comics.py y su test (Python, fuera de la app y de Docker) · obras de entrada (ignorada por git salvo LEEME.txt)
 └── docs/                       # plan_mvp.md, modelo_datos.md, ideas_base.md, casos_de_uso.md, bitacora.md, comandos.md, harness.md
 ```
 
