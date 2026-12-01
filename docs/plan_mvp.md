@@ -1691,6 +1691,8 @@ La IA tiende a escribir patrones antiguos. Estas reglas se copian a `server/CLAU
 
 ## Calendario hasta el 30 de noviembre
 
+**Actualización del 1-dic:** la entrega pasa al jueves 3 de diciembre. El 1 y el 2 se pule lo visual y se carga el contenido; todo en local, sin desplegar nada online hasta que el desarrollador lo dé por bueno. Lo que quedaba de E4 (cabecera, pie, auth y errores) no se hace por falta de tiempo. Las funciones siguen congeladas.
+
 Las funciones se congelan el 25 de noviembre para dejar 5 días a pruebas, documentación y ensayo, y la entrega es el 30 (DL9 de `plan_limpieza.md`, decidida el 16-nov: el plazo oficial se amplió). Hasta el 16-nov valían la congelación el 20 y la entrega el 25. Dentro de cada bloque, lo recortable por la contingencia va al final.
 
 | Bloque | Fechas | Contenido |

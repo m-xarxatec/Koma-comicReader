@@ -20,9 +20,43 @@ Todos se ejecutan desde la raíz del repositorio. Los que llevan `sudo` piden la
 | `npm run seed` | Crea las cuentas demo, etiquetas, anuncios y parámetros. Repetirlo no duplica nada |
 | `npm run content:import` | Importa las obras de `content/`. Solo añade lo nuevo |
 | `npm run demo:data` | Datos de demostración del panel del autor (obras, lectores, lecturas, comentarios). Solo BD local: aborta si no lo es |
+| `npm run demo:ilustradores` | Solo las 10 cuentas `ilustrador1…10@demo.test` que publican las ilustraciones, sin obras de muestra. Solo BD local; repetirlo no duplica nada |
 | `npm run demo:activity` | Una pasada de la actividad simulada (idea 24), con la app arrancada: seis cuentas `actividad*@demo.test` y tres invitados leen y comentan por la API. Solo en local (`http` y host local); `-- --fast` para probar. Online: `npm run demo:activity:online -- --confirm <host de APP_URL>` |
 
-Orden en una BD vacía: `migrate` → `seed` → `content:import` → `demo:data`.
+Orden en una BD vacía con contenido real: `migrate` → `seed` → `import_comics.py` → `demo:ilustradores` → `ilustraciones` (apartado 2.1). `demo:data` solo si quieres además las obras de muestra.
+
+### 2.1. Cargar obras e ilustraciones con los scripts de Python
+
+Solo en local. Python 3.10 o más reciente, sin instalar nada con `pip`, y siempre desde la raíz. En **Windows** es `python`; en **Linux**, `python3`. Los de `npm run` son iguales en los dos. Cómo organizar las carpetas: `comics-inbox/LEEME.txt` y `comics-inbox/LEEME_ILUSTRACIONES.txt`.
+
+**Antes**, con la BD en marcha (Linux: `docker compose up -d db`; portátil Windows: `Get-Service postgresql-x64-18`), y en una BD nueva, `npm ci`, `npm run build`, `npm run migrate` y `npm run seed`.
+
+**Obras** (una carpeta o un `.cbz` por obra en `comics-inbox/`; la app no hace falta arrancada):
+
+| Linux | Windows | Para qué sirve |
+| --- | --- | --- |
+| `python3 tools/import_comics.py --simular` | `python tools/import_comics.py --simular` | Enseña qué haría, sin escribir nada. Empieza por aquí |
+| `python3 tools/import_comics.py` | `python tools/import_comics.py` | Pregunta lo que falte, prepara `content/`, compila e importa |
+| `python3 tools/import_comics.py --si --autor "Nombre"` | `python tools/import_comics.py --si --autor "Nombre"` | Sin preguntas, salvo las etiquetas que falten; con autor por defecto |
+| `python3 tools/import_comics.py --sin-importar` | `python tools/import_comics.py --sin-importar` | Solo prepara `content/`, para revisarlo; después, `npm run content:import` |
+| `python3 tools/import_comics.py -- --replace <slug>:2,3` | `python tools/import_comics.py -- --replace <slug>:2,3` | Cambia capítulos ya importados (retira los anteriores) |
+
+Se puede repetir: solo entra lo nuevo. Los datos de una obra ya importada (título, sinopsis, portada, etiquetas) no cambian al repetir. Las +18 se apartan en `content-adultos/` y no se importan.
+
+**Ilustraciones** (imágenes en `comics-inbox/ilustraciones/`; con la app arrancada en otra terminal, `npm run dev`):
+
+| Comando | Para qué sirve |
+| --- | --- |
+| `npm run demo:ilustradores` | Una vez por BD: crea las cuentas que publican |
+| `npm run ilustraciones -- --simular` | Enseña título, autor, etiquetas y cuenta de cada imagen, sin subir nada |
+| `npm run ilustraciones` | Publica y aprueba. Pregunta las etiquetas que falten |
+| `npm run ilustraciones -- --dejar-pendientes 3` | Deja las 3 últimas sin aprobar, para enseñar `/admin` |
+| `npm run ilustraciones -- --sin-aprobar` | Todo queda pendiente (como mucho 5 por cuenta) |
+| `npm run ilustraciones -- --url http://koma.local` | Con la app arrancada para los móviles (apartado 9), no en `localhost:3000` |
+
+Al pasar a otro equipo, o si vacías la BD, no copies (o borra) `comics-inbox/ilustraciones/.koma-subidas.json`: recuerda lo subido y lo saltaría.
+
+**Tests de los scripts:** `python3 -m unittest discover -s tools -p "test_*.py"` (Windows: `python`).
 
 ## 3. Tests
 
@@ -108,7 +142,7 @@ Para restaurar el nombre del equipo después de la demo: `sudo hostnamectl set-h
 
 En el portátil Windows, **sin Docker**: Node directamente y el PostgreSQL nativo. Es la demo probada del apartado 10.12, que tiene el detalle de cada paso. Todo en **PowerShell**, desde la raíz del repositorio.
 
-**Antes del día (una vez, y otra si hay código nuevo):** prepara el portátil como dice el 10.12 («Preparar el portátil»). Después carga las obras con `python tools/import_comics.py --si` (`comics-inbox/LEEME.txt`, apartado 7) y ejecuta `npm run demo:data`. Haz un ensayo completo con estos mismos pasos.
+**Antes del día (una vez, y otra si hay código nuevo):** prepara el portátil como dice el 10.12 («Preparar el portátil»). Después carga las obras con `python tools/import_comics.py --si` y las ilustraciones con `npm run demo:ilustradores` y `npm run ilustraciones` (apartado 2.1). `demo:data` no: crearía las obras de muestra. Haz un ensayo completo con estos mismos pasos.
 
 1. Conecta el portátil a la wifi de la presentación, la misma que los móviles, y comprueba la BD: `Get-Service postgresql-x64-18` debe decir `Running`.
 2. **Terminal 1, la app** (puerto 80):
@@ -195,7 +229,7 @@ npm run build
 npm run migrate
 npm run seed
 npm run content:import
-npm run demo:data        # opcional: datos del panel del autor
+npm run demo:ilustradores   # cuentas de las ilustraciones (apartado 2.1)
 ```
 
 ### 10.5. Nombre e IP del portátil
@@ -313,7 +347,7 @@ npm run migrate
 Get-Service postgresql-x64-18              # Status: Running
 ```
 
-La primera vez, además: `npm run seed`, `npm run content:import` (con `content/` copiada de casa) y `npm run demo:data`. Van contra el PostgreSQL nativo, que es el de `.env`.
+La primera vez, además: `npm run seed`, `python tools/import_comics.py --si` (con `comics-inbox/` copiada de casa), `npm run demo:ilustradores` y, con la app arrancada, `npm run ilustraciones` (apartado 2.1). Van contra el PostgreSQL nativo, que es el de `.env`.
 
 #### Arrancar (dos terminales, con el portátil en la misma wifi que los móviles)
 

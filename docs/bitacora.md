@@ -2250,3 +2250,20 @@ Las entradas van en orden y agrupadas por bloque. Para verlas todas con su líne
 - **Fallos:** el primer `npm run ilustraciones` coincidió con un reinicio de `node --watch` (`WinError 10054`). No se subió nada y la repetición fue bien.
 - **Comprobación (IA):** `npm test` 323/323, Python 152/152, `GET /api/comics` con 0 obras y `GET /api/illustrations` con 4.
 - **Pendiente (desarrollador):** cargar los cómics reales con `python tools/import_comics.py`.
+
+### 2026-12-01 · Pulido · Integración de `main` en `develop`, importador que compila siempre y comandos de los scripts
+- **Pedido a la IA:** traer los últimos cambios de `main`, compararlos con `develop` y quedarse con lo que permanece; después, arreglar la guía del portátil, los comandos de los scripts de Python y el compilado antiguo.
+- **Resultado:**
+  - Revisados los 5 commits de `main` (`a9b424f..7d4efe5`): avance rápido sin conflictos, se queda todo. El merge lo hizo el desarrollador. `diseno-final` no tiene commits fuera de `develop`.
+  - `tools/import_comics.py` ejecuta `npm run build` siempre antes de `content:import` (antes, solo si faltaba `dist`, y tras un `git pull` importaba con código antiguo). Si no compila, no importa (RN-18).
+  - `docs/comandos.md`: apartado 2.1 nuevo con los comandos de los dos scripts en Linux y en Windows. Los apartados 2, 9, 10.4 y 10.12 usan `demo:ilustradores` en lugar de `demo:data`, que volvería a crear las obras de muestra.
+  - `README.md`, `docs/ideas_base.md`, `comics-inbox/LEEME.txt` y `CLAUDE.md` (bloque, entrega, `python3`, los dos LEEME) al día; nota del 1-dic en el calendario de `docs/plan_mvp.md`.
+- **Tests:** nuevo `tools/test_import_comics_build.py`, 3 tests (`RN-18`). Dos se vieron fallar antes del arreglo; el del código de salida ya pasaba. Ningún test existente cambió.
+- **Decisiones del desarrollador:**
+  - La entrega es el jueves 3-dic. El 1 y el 2 se pule lo visual y se carga el contenido.
+  - Todo solo en local, PC y portátil, hasta que funcione y se vea como quiere: nada online.
+  - `--url` de `import_illustrations.py` se queda sin comprobar el destino, porque solo se usa en local.
+  - Lo que quedaba de E4 (cabecera, pie, auth y errores) no se hace.
+- **Fallos:** `proteger-secretos` paró un `grep` sobre `docs/*.md`, que incluía el archivo de credenciales. No se ejecutó; se repitió con archivos concretos.
+- **Comprobación (IA):** Python 155/155, `npm run typecheck` sin errores y `npm test` 323/323. `test:api`, sin ejecutar.
+- **Pendiente (desarrollador):** cargar obras e ilustraciones en local y, en el portátil, `git pull` y el apartado 10.12.

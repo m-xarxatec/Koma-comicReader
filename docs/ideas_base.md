@@ -1,6 +1,6 @@
 # Ideas base · Koma — plataforma de cómics (proyecto final XarxaTec Activa)
 
-Entrega: 30 de noviembre de 2026 (congelación de funciones: 25 de noviembre; fechas nuevas desde el 16 de noviembre).
+Entrega: 3 de diciembre de 2026 (decidido el 1 de diciembre; antes, 30 de noviembre). Congelación de funciones: 25 de noviembre.
 Regla del documento: solo se anotan ideas discutidas y aprobadas.
 Documentos relacionados (en `docs/`): `plan_mvp.md` (alcance, fases, reglas RN, calendario, guía para CLAUDE.md) y `casos_de_uso.md`.
 
@@ -81,6 +81,8 @@ koma/
 ├── docker/initdb/         # 01-test-db.sql: crea koma_test
 ├── content/               # obras para importar (ignorado por git); formato en plan_mvp.md
 ├── storage/               # imágenes del driver local (ignorado por git)
+├── tools/                 # import_comics.py, import_illustrations.py, ilustraciones.mjs y sus tests (Python, solo local, fuera de la app y de Docker)
+├── comics-inbox/          # obras e ilustraciones de entrada (ignorado por git, salvo los dos LEEME)
 ├── docs/                  # plan_mvp.md, modelo_datos.md, ideas_base.md, casos_de_uso.md, bitacora.md,
 │                          # credenciales.local.md (ignorado por git)
 ├── tsconfig.json          # referencias a client y server (tsc -b)
@@ -94,7 +96,7 @@ koma/
 └── README.md
 ```
 
-`.gitignore`: `.env`, `.env.online`, `node_modules/`, `dist/`, `/storage/`, `content/`, `.claude/`, `docs/credenciales.local.md`. `.env.test` sí se versiona: no contiene secretos.
+`.gitignore`: `.env`, `.env.online`, `node_modules/`, `dist/`, `/storage/`, `content/`, `content-adultos/`, `comics-inbox/` (salvo los dos LEEME), `.claude/`, `docs/credenciales.local.md`. `.env.test` sí se versiona: no contiene secretos.
 
 **Arquitectura:** monolito modular por dominios, con arquitectura en capas y patrón Repository.
 

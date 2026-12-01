@@ -1112,10 +1112,11 @@ def write_comic(scan: ComicScan, meta: Metadata, content_dir: Path, asker: Asker
 
 def run_npm_import(extra: list[str], content_dir: Path) -> int:
     npm = shutil.which('npm') or 'npm'
-    if not (ROOT / 'server' / 'dist' / 'scripts' / 'import-content.js').exists():
-        print('Compilando (npm run build)…', flush=True)
-        if subprocess.run([npm, 'run', 'build'], cwd=ROOT).returncode != 0:
-            return 1
+    # Siempre (es incremental): con un dist viejo, por ejemplo tras un git pull, se importaría con código antiguo.
+    print('Compilando (npm run build)…', flush=True)
+    if subprocess.run([npm, 'run', 'build'], cwd=ROOT).returncode != 0:
+        print('No compila: no se importa nada.', flush=True)
+        return 1
     env = os.environ.copy()
     env['CONTENT_DIR'] = str(content_dir)  # el entorno manda sobre --env-file
     command = [npm, 'run', 'content:import'] + (['--', *extra] if extra else [])
