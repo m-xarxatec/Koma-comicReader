@@ -66,24 +66,24 @@ async function comicsPage(author: AuthorRow, page: number): Promise<{ total: num
 }
 
 // Solo las cuentas publican ilustraciones.
-async function illustrationsPage(author: AuthorRow, page: number): Promise<{ total: number; illustrations: IllustrationDto[] }> {
+async function illustrationsPage(author: AuthorRow, page: number, viewer: User | null): Promise<{ total: number; illustrations: IllustrationDto[] }> {
   if (author.userId === null) return { total: 0, illustrations: [] };
-  const { total, illustrations } = await illustrationsRepository.listPublicByUser(pool, author.userId, pageOf(page));
+  const { total, illustrations } = await illustrationsRepository.listPublicByUser(pool, author.userId, viewer?.id ?? null, pageOf(page));
   return { total, illustrations: await Promise.all(illustrations.map(toPublicDto)) };
 }
 
 // La ficha de ese slug si es pública: 404 si no existe o no tiene nada público. La de una cuenta suspendida también lo
-// es (RN-15).
-async function requirePublicAuthor(slug: string): Promise<AuthorRow> {
+// es (RN-15). La usan también los favoritos.
+export async function requirePublicAuthor(slug: string): Promise<AuthorRow> {
   const author = await authorsRepository.findBySlug(pool, slug);
   if (!author || !(await authorsRepository.hasPublicContent(pool, author))) throw notFound();
   return author;
 }
 
 // GET /api/authors/:slug. Con la cuenta suspendida, sin bio ni enlaces.
-export async function getAuthor(slug: string): Promise<AuthorPageDto> {
+export async function getAuthor(slug: string, viewer: User | null): Promise<AuthorPageDto> {
   const author = await requirePublicAuthor(slug);
-  const [comics, illustrations] = await Promise.all([comicsPage(author, 1), illustrationsPage(author, 1)]);
+  const [comics, illustrations] = await Promise.all([comicsPage(author, 1), illustrationsPage(author, 1, viewer)]);
   return {
     author: {
       slug: author.slug,
@@ -104,8 +104,8 @@ export async function listComics(slug: string, page: number): Promise<{ comics: 
   return { comics, page, pageSize: AUTHOR_PAGE_SIZE, total };
 }
 
-export async function listIllustrations(slug: string, page: number): Promise<{ illustrations: IllustrationDto[] } & Paged> {
-  const { illustrations, total } = await illustrationsPage(await requirePublicAuthor(slug), page);
+export async function listIllustrations(slug: string, page: number, viewer: User | null): Promise<{ illustrations: IllustrationDto[] } & Paged> {
+  const { illustrations, total } = await illustrationsPage(await requirePublicAuthor(slug), page, viewer);
   return { illustrations, page, pageSize: AUTHOR_PAGE_SIZE, total };
 }
 

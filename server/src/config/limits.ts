@@ -88,3 +88,7 @@ export const AUTHOR_LINK_MAX = 200;
 export const AUTHOR_PAGE_SIZE = 24; // obras e ilustraciones de /api/authors/:slug
 // Créditos de las obras de la plataforma: su ficha nace como editorial. La migración 011 repite la lista.
 export const PUBLISHER_CREDITS = ['KOMA Original', 'KOMA Originals'] as const;
+
+// Corazones y favoritos (1-dic): listas propias y límite por usuario de dar y quitar (RN-13).
+export const FAVORITES_PAGE_SIZE = 24;
+export const FAVORITES_PER_MINUTE = 60;

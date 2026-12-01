@@ -211,7 +211,7 @@ Entre paréntesis, la fase de cada idea o parte. Sin indicación = MVP. "Bloque 
 - (Bloque 6) Nada se ve hasta que el admin lo aprueba; rechazar exige motivo. La retiran su dueño o el admin, y una retirada no vuelve. Como mucho 5 pendientes por usuario (RN-22).
 - (Bloque 6) «Mis ilustraciones» dentro de `/comunidad`; el admin las revisa en una sección propia de `/admin`.
 - (Bloque 6) Las imágenes siguen las reglas de las demás subidas: firma del archivo, 5 MB y URL firmada.
-- Fuera del bloque 6: «me gusta», comentarios, perfiles públicos y contenido +18.
+- Fuera del bloque 6: «me gusta», comentarios, perfiles públicos y contenido +18. (Desde el 1-dic hay fichas de autor y corazones: `docs/plan_mvp.md`, «Fichas de autor (1-dic)» y «Corazones y favoritos (1-dic)».)
 - (Fase 3) Un reto con temática por semana dentro de la comunidad.
 
 ### 4. Comentarios por viñeta

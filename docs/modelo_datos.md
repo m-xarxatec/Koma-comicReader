@@ -408,6 +408,36 @@ CREATE INDEX comics_credit_key_idx ON comics (author_credit_key(author_credit)) 
 - **Relleno** (al final de la migración, idempotente): una ficha por crédito importado y por cuenta con alguna obra aprobada (aunque se retirase) o alguna ilustración aprobada alguna vez, de la más antigua a la más nueva; slug del nombre sin acentos, `-2`, `-3`… si choca; `publisher` en «KOMA Original» y «KOMA Originals». El slug se calcula en una función temporal igual que `authorSlugBase` (`api/schema-authors.test.ts` lo comprueba).
 - El alta posterior (`authors.repository.ts`) usa `ON CONFLICT DO NOTHING` y vuelve a mirar, en la transacción de la importación, la aprobación o la edición.
 
+### 012_favorites (corazones y favoritos, aprobada el 1-dic)
+
+```sql
+CREATE TABLE favorite_comics (
+  user_id    INTEGER NOT NULL REFERENCES users(id),
+  comic_id   INTEGER NOT NULL REFERENCES comics(id),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, comic_id)
+);
+CREATE INDEX favorite_comics_comic_idx ON favorite_comics (comic_id);
+
+CREATE TABLE favorite_illustrations (
+  user_id         INTEGER NOT NULL REFERENCES users(id),
+  illustration_id INTEGER NOT NULL REFERENCES illustrations(id),
+  created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, illustration_id)
+);
+CREATE INDEX favorite_illustrations_illustration_idx ON favorite_illustrations (illustration_id);
+
+CREATE TABLE favorite_authors (
+  user_id    INTEGER NOT NULL REFERENCES users(id),
+  author_id  INTEGER NOT NULL REFERENCES authors(id),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, author_id)
+);
+CREATE INDEX favorite_authors_author_idx ON favorite_authors (author_id);
+```
+
+- Una fila por cuenta y objetivo, sin relaciones polimórficas; `created_at` ordena las listas propias y repetir el corazón no la cambia (`ON CONFLICT DO NOTHING`). Quitarlo borra la fila (no es contenido). Retirar el objetivo no la borra: deja de salir y de contar en las listas.
+
 ## Consultas clave
 
 Búsqueda combinando etiquetas (Y, RN y CU-01):

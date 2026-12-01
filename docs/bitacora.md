@@ -2359,3 +2359,14 @@ Las entradas van en orden y agrupadas por bloque. Para verlas todas con su líne
 - **Aprendizaje:** con `npm run dev` en marcha, una migración se aplica en cuanto entra en `server/src/db/migrations/`: se escribe fuera y se copia terminada.
 - **Comprobación (IA):** `npm run typecheck` sin errores, `npm test` 394/394 y `npm run test:api` 436/436.
 - **Comprobación (desarrollador):** las fichas, en el navegador; aprobadas.
+
+### 2026-12-01 · Pulido · Corazones y favoritos: servidor
+- **Pedido a la IA:** corazones en ilustraciones, obras y autores, con el número a la vista, y favoritos por cuenta. Esta entrada es el servidor. Con un agente (cuenta 2, Opus).
+- **Resultado:**
+  - Migración `012_favorites` (tres tablas) y módulo `favorites` (contrato en `docs/plan_mvp.md`, «Corazones y favoritos (1-dic)»).
+  - `PUT` y `DELETE` idempotentes, con limitador de 60 / min por usuario (RN-13). Las listas propias solo enseñan lo público (RN-06). Nunca sale quién ha dado un corazón.
+  - `IllustrationDto` gana `favorites` y `favorited`; esas respuestas pasan a `no-store`. Obras y autores usan su `GET …/favorite`.
+- **Tests:** nuevos `schema-favorites`, `favorites` y `favorites-rate-limit` (18 de API); 16 se vieron fallar. No fallaron antes el de «Mis ilustraciones sin corazones» (regresión) ni el de auditoría y privacidad. Excepción autorizada por el desarrollador: `illustrations.test.ts`, los dos campos nuevos en la lista exacta de la ilustración.
+- **Decisiones del desarrollador:** número a la vista; «me gusta» y fichas públicas, que el bloque 6 dejó fuera, se aprueban.
+- **Fallos:** `proteger-secretos` paró un `grep` del agente sobre `docs/*.md`; siguió con archivos concretos.
+- **Comprobación (IA):** `npm run typecheck` sin errores, `npm test` 394/394 y `npm run test:api` 454/454. La migración es igual que la copia escrita fuera y `GET /api/authors/koma-original/favorite` responde en local.

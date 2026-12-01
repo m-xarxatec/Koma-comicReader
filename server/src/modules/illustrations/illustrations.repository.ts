@@ -22,6 +22,12 @@ export interface IllustrationRow {
   tags: string[]; // en orden alfabético
 }
 
+// Con los corazones (1-dic): los de todas las cuentas y el de quien consulta.
+export interface PublicIllustrationRow extends IllustrationRow {
+  favorites: number;
+  favorited: boolean;
+}
+
 interface IllustrationDbRow {
   id: number;
   user_id: number;
@@ -56,10 +62,11 @@ const toRow = (row: IllustrationDbRow): IllustrationRow => ({
   tags: row.tags,
 });
 
-const SELECT = `SELECT i.id, i.user_id, u.display_name AS author_name, a.slug AS author_slug, i.title, i.description, i.image_key, i.width, i.height,
+const SELECT_COLUMNS = `SELECT i.id, i.user_id, u.display_name AS author_name, a.slug AS author_slug, i.title, i.description, i.image_key, i.width, i.height,
                        i.status, i.rejection_reason, i.published_at, i.created_at,
-                       COALESCE((SELECT array_agg(t.tag ORDER BY t.tag) FROM illustration_tags t WHERE t.illustration_id = i.id), '{}') AS tags
-                FROM illustrations i JOIN users u ON u.id = i.user_id LEFT JOIN authors a ON a.user_id = i.user_id`;
+                       COALESCE((SELECT array_agg(t.tag ORDER BY t.tag) FROM illustration_tags t WHERE t.illustration_id = i.id), '{}') AS tags`;
+const FROM = 'FROM illustrations i JOIN users u ON u.id = i.user_id LEFT JOIN authors a ON a.user_id = i.user_id';
+const SELECT = `${SELECT_COLUMNS} ${FROM}`;
 const PUBLIC = "i.status = 'approved' AND i.deleted_at IS NULL";
 
 export interface Page {
@@ -81,21 +88,54 @@ async function list(db: Queryable, where: string, params: unknown[], orderBy: st
   return { total: count.rows[0]?.total ?? 0, illustrations: rows.map(toRow) };
 }
 
+export interface PublicIllustrationList {
+  total: number;
+  illustrations: PublicIllustrationRow[];
+}
+
+// Solo las públicas que cumplen `where`, con sus corazones en la misma consulta (sin N+1). `viewerId`: quien consulta;
+// null sin sesión.
+async function listWithFavorites(db: Queryable, where: string, params: unknown[], orderBy: string, viewerId: number | null, page: Page): Promise<PublicIllustrationList> {
+  const n = params.length;
+  const count = await db.query<{ total: number }>(`SELECT count(*)::int AS total FROM illustrations i WHERE ${PUBLIC} AND ${where}`, params);
+  const { rows } = await db.query<IllustrationDbRow & { favorites: number; favorited: boolean }>(
+    `${SELECT_COLUMNS},
+       (SELECT count(*)::int FROM favorite_illustrations f WHERE f.illustration_id = i.id) AS favorites,
+       EXISTS (SELECT 1 FROM favorite_illustrations f WHERE f.illustration_id = i.id AND f.user_id = $${n + 1}::int) AS favorited
+     ${FROM} WHERE ${PUBLIC} AND ${where} ORDER BY ${orderBy} LIMIT $${n + 2} OFFSET $${n + 3}`,
+    [...params, viewerId, page.limit, page.offset],
+  );
+  return { total: count.rows[0]?.total ?? 0, illustrations: rows.map((row) => ({ ...toRow(row), favorites: row.favorites, favorited: row.favorited })) };
+}
+
 // Tablero público: de la más reciente a la más antigua; `tag` filtra por una sola etiqueta. La cuenta de quien la
 // publicó no se mira: la de un suspendido sigue visible (RN-15).
-export function listPublic(db: Queryable, tag: string | null, page: Page): Promise<IllustrationList> {
-  return list(
+export function listPublic(db: Queryable, tag: string | null, viewerId: number | null, page: Page): Promise<PublicIllustrationList> {
+  return listWithFavorites(
     db,
-    `${PUBLIC} AND ($1::text IS NULL OR EXISTS (SELECT 1 FROM illustration_tags t WHERE t.illustration_id = i.id AND t.tag = $1::text))`,
+    `($1::text IS NULL OR EXISTS (SELECT 1 FROM illustration_tags t WHERE t.illustration_id = i.id AND t.tag = $1::text))`,
     [tag],
     'i.published_at DESC, i.id DESC',
+    viewerId,
     page,
   );
 }
 
 // Las públicas de una cuenta (su ficha de autor), en el orden del tablero.
-export function listPublicByUser(db: Queryable, userId: number, page: Page): Promise<IllustrationList> {
-  return list(db, `${PUBLIC} AND i.user_id = $1`, [userId], 'i.published_at DESC, i.id DESC', page);
+export function listPublicByUser(db: Queryable, userId: number, viewerId: number | null, page: Page): Promise<PublicIllustrationList> {
+  return listWithFavorites(db, 'i.user_id = $1', [userId], 'i.published_at DESC, i.id DESC', viewerId, page);
+}
+
+// Las públicas con el corazón de un usuario, del corazón más reciente al más antiguo (1-dic).
+export function listFavorites(db: Queryable, userId: number, page: Page): Promise<PublicIllustrationList> {
+  return listWithFavorites(
+    db,
+    'EXISTS (SELECT 1 FROM favorite_illustrations f WHERE f.user_id = $1 AND f.illustration_id = i.id)',
+    [userId],
+    '(SELECT f.created_at FROM favorite_illustrations f WHERE f.user_id = $1 AND f.illustration_id = i.id) DESC, i.id DESC',
+    userId,
+    page,
+  );
 }
 
 // Etiquetas más usadas entre las ilustraciones públicas (a igual uso, por orden alfabético).
@@ -136,14 +176,18 @@ export interface IllustrationState {
   deletedAt: Date | null;
 }
 
-// Estado de la ilustración, con su fila bloqueada para decidir y cambiarla en la misma transacción.
-export async function findStateForUpdate(db: Queryable, id: number): Promise<IllustrationState | null> {
+export async function findState(db: Queryable, id: number, lock = false): Promise<IllustrationState | null> {
   const { rows } = await db.query<{ id: number; user_id: number; status: IllustrationStatus; deleted_at: Date | null }>(
-    'SELECT id, user_id, status, deleted_at FROM illustrations WHERE id = $1 FOR UPDATE',
+    `SELECT id, user_id, status, deleted_at FROM illustrations WHERE id = $1${lock ? ' FOR UPDATE' : ''}`,
     [id],
   );
   const row = rows[0];
   return row ? { id: row.id, userId: row.user_id, status: row.status, deletedAt: row.deleted_at } : null;
+}
+
+// Con su fila bloqueada para decidir y cambiarla en la misma transacción.
+export function findStateForUpdate(db: Queryable, id: number): Promise<IllustrationState | null> {
+  return findState(db, id, true);
 }
 
 // Bloquea la fila del usuario: dos altas a la vez del mismo usuario pasan una detrás de otra y el tope de pendientes

@@ -9,7 +9,7 @@ import { ensureAccountAuthor } from '../authors/authors.repository.js';
 import { withUpload, type UploadedFile } from '../comics/comics.service.js';
 import type { User } from '../users/users.repository.js';
 import * as illustrationsRepository from './illustrations.repository.js';
-import type { IllustrationRow } from './illustrations.repository.js';
+import type { IllustrationRow, IllustrationState, PublicIllustrationRow } from './illustrations.repository.js';
 import type { IllustrationInput } from './illustrations.schema.js';
 
 // Ilustraciones de la comunidad (CU-18 sin reto, CU-32; RN-22; contrato del bloque 6). Reglas y propiedad; el SQL
@@ -25,9 +25,11 @@ export interface IllustrationDto {
   tags: string[];
   author: { displayName: string; slug: string | null }; // slug: ficha de autor (/autores/:slug); null sin ficha
   publishedAt: string;
+  favorites: number; // corazones de todas las cuentas (1-dic)
+  favorited: boolean; // el de quien consulta; false sin sesión
 }
 
-export interface OwnIllustrationDto extends Omit<IllustrationDto, 'author' | 'publishedAt'> {
+export interface OwnIllustrationDto extends Omit<IllustrationDto, 'author' | 'publishedAt' | 'favorites' | 'favorited'> {
   author: { displayName: string };
   status: 'pending' | 'approved' | 'rejected';
   rejectionReason: string | null;
@@ -63,8 +65,14 @@ async function baseDto(row: IllustrationRow) {
 }
 
 // Solo para las públicas: una aprobada siempre tiene published_at (CHECK illustrations_published).
-export async function toPublicDto(row: IllustrationRow): Promise<IllustrationDto> {
-  return { ...(await baseDto(row)), author: { displayName: row.authorName, slug: row.authorSlug }, publishedAt: row.publishedAt!.toISOString() };
+export async function toPublicDto(row: PublicIllustrationRow): Promise<IllustrationDto> {
+  return {
+    ...(await baseDto(row)),
+    author: { displayName: row.authorName, slug: row.authorSlug },
+    publishedAt: row.publishedAt!.toISOString(),
+    favorites: row.favorites,
+    favorited: row.favorited,
+  };
 }
 
 const reviewFields = (row: IllustrationRow) => ({
@@ -85,9 +93,12 @@ async function toAdminDto(row: IllustrationRow): Promise<AdminIllustrationDto> {
 const pageOf = (page: number, pageSize: number) => ({ limit: pageSize, offset: (page - 1) * pageSize });
 
 // GET /api/illustrations: el tablero público, con las etiquetas más usadas.
-export async function listBoard(query: { tag?: string | undefined; page: number }): Promise<{ illustrations: IllustrationDto[]; tags: TagCountDto[] } & Paged> {
+export async function listBoard(
+  query: { tag?: string | undefined; page: number },
+  viewer: User | null,
+): Promise<{ illustrations: IllustrationDto[]; tags: TagCountDto[] } & Paged> {
   const [list, tags] = await Promise.all([
-    illustrationsRepository.listPublic(pool, query.tag ?? null, pageOf(query.page, ILLUSTRATIONS_PAGE_SIZE)),
+    illustrationsRepository.listPublic(pool, query.tag ?? null, viewer?.id ?? null, pageOf(query.page, ILLUSTRATIONS_PAGE_SIZE)),
     illustrationsRepository.listTopTags(pool, ILLUSTRATION_TOP_TAGS),
   ]);
   return {
@@ -156,6 +167,14 @@ export async function publish(user: User, input: IllustrationInput, file: Upload
 }
 
 const notFound = () => new AppError(404, 'NOT_FOUND', 'La ilustración no existe');
+
+// La ilustración si es pública, con el orden de requirePublicComic: 404 si no existe o no está aprobada; 410 si se retiró.
+export async function requirePublicIllustration(id: number): Promise<IllustrationState> {
+  const illustration = await illustrationsRepository.findState(pool, id);
+  if (!illustration || illustration.status !== 'approved') throw notFound();
+  if (illustration.deletedAt) throw new AppError(410, 'GONE', 'La ilustración se ha retirado');
+  return illustration;
+}
 
 // POST /api/illustrations/:id/withdraw: la retira su dueño o el admin, desde cualquier estado. Orden: 404 (no
 // existe), 403 (ni dueño ni admin), 409 (ya retirada). Borrado lógico: la imagen se queda en el almacenamiento.

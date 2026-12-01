@@ -7,9 +7,10 @@ import * as authorsService from './authors.service.js';
 
 const context = (req: Request, res: Response) => ({ ip: req.ip ?? null, requestId: res.locals.requestId });
 
+// Con los corazones de quien consulta (IllustrationDto): no se guarda en caché. Tampoco listIllustrations.
 export async function getAuthor(_req: Request, res: Response): Promise<void> {
   const { slug } = res.locals.validated.params as AuthorParams;
-  res.json(await authorsService.getAuthor(slug));
+  res.set('Cache-Control', 'no-store').json(await authorsService.getAuthor(slug, res.locals.user));
 }
 
 export async function listComics(_req: Request, res: Response): Promise<void> {
@@ -21,7 +22,7 @@ export async function listComics(_req: Request, res: Response): Promise<void> {
 export async function listIllustrations(_req: Request, res: Response): Promise<void> {
   const { slug } = res.locals.validated.params as AuthorParams;
   const { page } = res.locals.validated.query as AuthorPageQuery;
-  res.json(await authorsService.listIllustrations(slug, page));
+  res.set('Cache-Control', 'no-store').json(await authorsService.listIllustrations(slug, page, res.locals.user));
 }
 
 // /autores/:slug (mapa de rutas HTML): 404 como la API; el nombre va escapado en <title> y <h1>.

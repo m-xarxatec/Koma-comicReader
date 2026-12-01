@@ -25,7 +25,7 @@ Cada sección (`##`) con su enlace y, tras los dos puntos, sus subsecciones (`##
 17. [Contrato de la API del bloque 4](#contrato-de-la-api-del-bloque-4): Aprobación de contenido; Moderación de comentarios; Usuarios; Parámetros de lectura; Auditoría; Premium: Checkout, portal y pago simulado; Webhook de Stripe y `syncSubscription`; Seed del bloque 4; Páginas
 18. [Contrato de la API del bloque 5](#contrato-de-la-api-del-bloque-5): Estadísticas globales; Exportación: vista de impresión; Punto de abandono; Open Graph; Enlace de Discord; Decisiones aprobadas
 19. [Contrato de la API del bloque 6](#contrato-de-la-api-del-bloque-6): Comunidad; Admin: ilustraciones; Tutoriales; Páginas; Tests existentes que cambian; Decisiones aprobadas
-20. [Pulido (11 – 24 nov)](#pulido-11--24-nov): Pasada de diseño; Reemplazo de capítulos importados; Actividad simulada para la demo; Decisiones aprobadas del pulido
+20. [Pulido (11 – 24 nov)](#pulido-11--24-nov): Pasada de diseño; Fichas de autor; Corazones y favoritos; Reemplazo de capítulos importados; Actividad simulada para la demo; Decisiones aprobadas del pulido
 21. [Convenciones, tests y definición de terminado](#convenciones-tests-y-definición-de-terminado): Convenciones; Tests; Revisión del código generado; Definición de terminado
 22. [Errores: códigos, páginas y depuración](#errores-códigos-páginas-y-depuración): Códigos de estado; Páginas de error; Depuración
 23. [Trampas conocidas (versiones actuales)](#trampas-conocidas-versiones-actuales)
@@ -88,7 +88,7 @@ Entra antes de la pasada de diseño, con el plazo nuevo (entrega el 30-nov y con
 
 | CU / idea | Funcionalidad | Recorte |
 | --- | --- | --- |
-| 18 (sin reto) | Comunidad: tablero público de ilustraciones de usuarios registrados, con etiquetas propias, aprobación del admin (RN-22) y el enlace de Discord dentro de la página | Sin retos semanales (CU-37), «me gusta», comentarios, perfiles públicos ni +18 |
+| 18 (sin reto) | Comunidad: tablero público de ilustraciones de usuarios registrados, con etiquetas propias, aprobación del admin (RN-22) y el enlace de Discord dentro de la página | Sin retos semanales (CU-37), «me gusta», comentarios, perfiles públicos ni +18 (desde el 1-dic, fichas de autor y corazones: «Pulido») |
 | 42 | Tutoriales: vídeos de YouTube incrustados, con respaldo local para la demo sin internet | Lista fija en el código; sin gestión desde `/admin` ni subida de vídeos |
 
 ### Fase 2 — si sobra tiempo antes de la entrega
@@ -184,7 +184,7 @@ Los permisos se calculan en el servidor en cada petición a partir del usuario l
 | Leer caps. 1–2 | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Leer cap. 3 | Tras anuncio | Con límite | ✓ | Según su cuenta | ✓ |
 | Leer cap. 4 en adelante | — | Con límite | ✓ | Según su cuenta | ✓ |
-| Comentar viñeta, editar perfil | — | ✓ | ✓ | ✓ | ✓ |
+| Comentar viñeta, editar perfil, dar corazones (1-dic) | — | ✓ | ✓ | ✓ | ✓ |
 | Hacerse premium | — | ✓ | Portal de Stripe | ✓ | — |
 | Crear obra, subir capítulo | — | — | — | Propias | — |
 | Ver obras y capítulos `draft`/`pending` | — | — | — | Propios | ✓ |
@@ -231,7 +231,7 @@ Cada regla lleva un código RN para citarla en CLAUDE.md, en commits y en tests.
 
 - **RN-11 Comentarios:** 1–500 caracteres, texto plano escapado al mostrarse. Su autor puede borrarlo; el admin puede ocultarlo o eliminarlo. Un comentario oculto no lo ve nadie, tampoco su autor. Borrado siempre lógico; actuar sobre uno ya eliminado → 409.
 - **RN-12 Registro:** correo único sin distinguir mayúsculas; contraseña de 10 caracteres a 72 **bytes** (`Buffer.byteLength`, límite de bcrypt); nombre visible de 3 a 30 caracteres. `EMAIL_TAKEN` revela que el correo existe: riesgo aceptado (registro limitado a 3/h).
-- **RN-13 Límites de peticiones:** login 5 fallos / 15 min por IP y correo (un login correcto pone el contador a cero); registro 3 / h por IP, contando todo intento válido, también los 409 y los que el cliente corta antes de la respuesta (la cuenta se crea igualmente); subidas 100 imágenes / h por usuario (portada e ilustraciones incluidas, RN-22); comentarios 5 / min por usuario; progreso de lectura 60 / min por usuario (RN-21); cambio de contraseña 5 contraseñas actuales incorrectas / 15 min por usuario (acertar pone el contador a cero). Cada limitador va después de la validación con zod: un 400 no cuenta ni crea una clave en memoria, y la clave del login usa el correo ya validado (sin espacios, en minúsculas, 254 caracteres como mucho). Las IPv6 se agrupan por /56. El cuerpo de `/api/auth/*` admite como mucho 4 kB. Online, `trust proxy` = 3, los saltos de Render: `X-Forwarded-For` llega con tres entradas (cliente, Cloudflare y proxy interno). Verificado el 1-nov en el primer despliegue: `req.ip` es la del cliente y una `X-Forwarded-For` falsa se ignora. Nunca `true`.
+- **RN-13 Límites de peticiones:** login 5 fallos / 15 min por IP y correo (un login correcto pone el contador a cero); registro 3 / h por IP, contando todo intento válido, también los 409 y los que el cliente corta antes de la respuesta (la cuenta se crea igualmente); subidas 100 imágenes / h por usuario (portada e ilustraciones incluidas, RN-22); comentarios 5 / min por usuario; progreso de lectura 60 / min por usuario (RN-21); corazones 60 / min por usuario, dar y quitar juntos (1-dic); cambio de contraseña 5 contraseñas actuales incorrectas / 15 min por usuario (acertar pone el contador a cero). Cada limitador va después de la validación con zod: un 400 no cuenta ni crea una clave en memoria, y la clave del login usa el correo ya validado (sin espacios, en minúsculas, 254 caracteres como mucho). Las IPv6 se agrupan por /56. El cuerpo de `/api/auth/*` admite como mucho 4 kB. Online, `trust proxy` = 3, los saltos de Render: `X-Forwarded-For` llega con tres entradas (cliente, Cloudflare y proxy interno). Verificado el 1-nov en el primer despliegue: `req.ip` es la del cliente y una `X-Forwarded-For` falsa se ignora. Nunca `true`.
 - **RN-14 Administración:** un admin no puede suspenderse ni quitarse el rol; siempre debe quedar al menos un admin activo.
 - **RN-15 Sesión:** suspender, cambiar rol o cambiar contraseña incrementa `token_version`. Al cambiar la propia contraseña se emite un JWT nuevo en la misma respuesta; las demás sesiones se cierran. El contenido de un suspendido sigue visible.
 - **RN-16 Parámetros:** periodo de espera 1–1440 min (demo: 1), saldo máximo 1–20 (por defecto 5), recarga 1–10 (por defecto 2); fuera de rango → 400.
@@ -596,7 +596,7 @@ Dieciséis tablas en nueve migraciones. La definición exacta (columnas, restric
 | `payment_events` | `id` (del proveedor), `type`, `received_at` | PK `id`: un evento repetido se ignora |
 | `schema_migrations` | `version`, `applied_at` | PK `version` |
 
-**Orden de migraciones:** `001_users` · `002_settings` · `003_audit_log` · `004_comics_tags` · `005_chapters_panels` · `006_comments` · `007_reading` · `008_ads` · `009_billing`. Después del MVP: `010_illustrations` (bloque 6) y `011_authors` (fichas de autor, 1-dic).
+**Orden de migraciones:** `001_users` · `002_settings` · `003_audit_log` · `004_comics_tags` · `005_chapters_panels` · `006_comments` · `007_reading` · `008_ads` · `009_billing`. Después del MVP: `010_illustrations` (bloque 6), `011_authors` (fichas de autor, 1-dic) y `012_favorites` (corazones, 1-dic).
 
 El token de anuncio del invitado y su progreso no usan tablas: van en cookies firmadas (RN-01). Releer un capítulo que reemplazó a otro (nuevo `chapter_id`) vuelve a consumir saldo: riesgo aceptado.
 
@@ -1405,9 +1405,11 @@ interface IllustrationDto {
   tags: string[];           // slugs; el cliente pinta «#slug»
   author: { displayName: string; slug: string | null }; // slug: ficha de autor (1-dic); null sin ficha
   publishedAt: string;      // ISO 8601
+  favorites: number;        // corazones de todas las cuentas (1-dic)
+  favorited: boolean;       // el de quien consulta; false sin sesión
 }
 
-interface OwnIllustrationDto extends Omit<IllustrationDto, 'author' | 'publishedAt'> {
+interface OwnIllustrationDto extends Omit<IllustrationDto, 'author' | 'publishedAt' | 'favorites' | 'favorited'> {
   author: { displayName: string };
   status: 'pending' | 'approved' | 'rejected';
   rejectionReason: string | null;
@@ -1561,6 +1563,23 @@ Aprobadas por el desarrollador el 1-dic, con su tabla (`011_authors`, `docs/mode
 - Cuenta suspendida (RN-15): la ficha se ve con sus obras, con `bio` y `links` en null.
 - Sin cambios, ni se escribe ni se audita.
 - **Cliente:** el nombre del autor enlaza a `/autores/<slug>` en las tarjetas de obra, la ficha, el hero y las ilustraciones (mosaico y detalle); sin ficha, texto. Nunca va dentro de otro enlace o botón: el enlace de la obra (o el botón de la ilustración) cubre la pieza por CSS y el del autor queda encima. En la propia ficha, obras e ilustraciones no repiten el autor. Los enlaces de la ficha, solo `https:`, en otra pestaña y con `rel="noopener noreferrer nofollow ugc"`. `/perfil` (no admin) lleva «Mi ficha de autor»; `/admin`, «Autores», como lista para editar en línea.
+
+### Corazones y favoritos (1-dic)
+
+Aprobados por el desarrollador el 1-dic, con sus tablas (`012_favorites`, `docs/modelo_datos.md`), pese a las funciones congeladas. Un corazón a una obra, una ilustración o un autor, con su número a la vista.
+
+| Método y ruta | Permiso | Éxito | Errores |
+| --- | --- | --- | --- |
+| `PUT` · `DELETE /api/comics/:slug/favorite`, `/api/illustrations/:id/favorite`, `/api/authors/:slug/favorite` | `requireAuth`; limitador de corazones (RN-13) | 200 `{ favorites, favorited }` | 401, 403 `CSRF`, 404, 410 (obra o ilustración retirada), 429 |
+| `GET /api/comics/:slug/favorite`, `/api/authors/:slug/favorite` | — | 200 `{ favorites, favorited }` (`favorited` false sin sesión) | 404, 410 |
+| `GET /api/me/favorites/comics` · `/illustrations` · `/authors` (`page`) | `requireAuth` | 200 `{ comics: ComicCardDto[] \| illustrations: IllustrationDto[] \| authors: { slug, name, kind, comicsTotal, illustrationsTotal }[], page, pageSize: 24, total }` | 400, 401 |
+
+- Da corazón cualquier cuenta activa, también el admin y también a lo propio. Dar y quitar son idempotentes; repetirlo conserva la fecha. Solo a lo público (404, o 410 si se retiró), pero un corazón ya puesto se puede quitar aunque el objetivo haya dejado de ser público.
+- El número cuenta todas las cuentas (también las suspendidas, RN-15). Nunca se expone quién lo ha dado. Sin auditoría ni notificaciones.
+- Listas propias: del corazón más reciente al más antiguo; lo retirado, lo pendiente y las fichas sin nada público no salen ni cuentan en `total` (RN-06).
+- Las ilustraciones llevan `favorites` y `favorited` en `IllustrationDto` (tablero y ficha de autor), sin consultas por elemento; «Mis ilustraciones» y el admin no cambian. `ComicCardDto`, `ComicDto` y el objeto de la ficha de autor tampoco: usan su `GET …/favorite`.
+- `Cache-Control: no-store` en todo lo anterior, en `/api/illustrations`, en `/api/authors/:slug` y en su `/illustrations`.
+- Límite: 60 / min por usuario entre las seis rutas (`FAVORITES_PER_MINUTE`), después de validar; cuenta también un 404 o un 410 del servicio.
 
 ### Reemplazo de capítulos importados (D12, D13)
 
