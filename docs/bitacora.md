@@ -2428,3 +2428,10 @@ Las entradas van en orden y agrupadas por bloque. Para verlas todas con su líne
 - **Fallos:** el pago simulado no tenía fallo de código: el 403 era CSRF, por el origen de la IP del móvil.
 - **Comprobación (IA):** `npm run build` sin errores, `npm test` 443/443 y `npm run test:api` 480/480.
 - **Pendiente (desarrollador):** perfil y cabecera en navegador (360 px, teclado, CSP); demo en Windows con `koma.local` y hotspot; pago simulado desde el móvil.
+
+### 2026-12-02 · Pulido · Importador: capítulos de más de 150 páginas se dividen (RN-10)
+- **Pedido a la IA:** en `tools/import_comics.py`, dividir en ceil(n/150) partes iguales en vez de omitir, renumerar los siguientes y avisar de `--replace`.
+- **Resultado:** `split_sizes` y `split_long_chapters` (títulos «<t> (parte k)» o «Parte k», con los de la ficha reasignados); aviso por cada división.
+- **Tests:** nuevo `tools/test_split_chapters.py` (140, 151 → 76+75, 320 → 107+107+106, renumeración). Excepción aprobada por el usuario el 2-dic: `test_max_panels.py` (`…_151_se_dividen`) y `test_import_comics.py` (`…_divide_el_capitulo`) pasan de esperar el capítulo omitido con error a esperar las partes con aviso, porque cambia la regla del importador.
+- **Comprobación (IA):** `python3 -m unittest discover -s tools -p "test_*.py"`, 164 OK.
+- **Pendiente (desarrollador):** actualizar la línea de imágenes del apartado 3 de `comics-inbox/LEEME.txt` (la IA no tenía permiso de lectura).
