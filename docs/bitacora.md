@@ -2416,3 +2416,15 @@ Las entradas van en orden y agrupadas por bloque. Para verlas todas con su líne
 - **Comprobación (IA):** `npm run typecheck` sin errores, `npm test` 440/440 y `npm run test:api` 473/473.
 - **Comprobación (desarrollador):** el buscador, aprobado.
 - **Pendiente (desarrollador):** los textos de los tutoriales y las etiquetas de Comunidad con ilustraciones etiquetadas.
+
+### 2026-12-02 · Pulido · Modo LAN, koma.local y perfil ampliado
+- **Pedido a la IA:** entrar desde el móvil (LAN y hotspot del portátil, `http://koma.local` en Windows); revisar el pago simulado; corona premium dorada; avatar y menú en la cabecera; foto, «Sobre mí» y redes en `/perfil`, en filas plegables. Orquestado con subagentes `claude1`.
+- **Resultado:**
+  - Modo LAN (`origin.ts`, `env.ts`, `server.ts`, `demo-mdns.ts`): en `development`, con `HOST=0.0.0.0` y `APP_URL` en http, suma a `ALLOWED_ORIGINS` los orígenes exactos de las IPv4 privadas y `koma.local`, y los muestra al arrancar; `npm run abrir-puerto` sugiere las reglas de cortafuegos (Linux y Windows) sin ejecutarlas.
+  - Perfil (migración `013_user_profile`): `GET /api/me/profile`, `PUT`/`DELETE /api/me/avatar` (RN-10) y `PATCH /api/me` con «Sobre mí» y 5 redes, auditado como `user.update_profile`; `demo-profiles.ts` rellena las cuentas demo con datos inventados.
+  - Cliente: corona dorada con halo y destello; avatar (foto o iniciales) y menú Perfil / Datos / Configuración / Salir; `/perfil` en filas plegables.
+- **Tests:** `lan-origins` (unitario, `Seguridad:`) y `user-profile` (API, 7 tests: RN-10, RN-12 y `Seguridad:`), vistos fallar antes según los agentes.
+- **Decisiones del desarrollador:** excepción a la congelación del 25-nov para el perfil ampliado; sin cambio de correo; secciones en anclas de `/perfil`; avatar con el tono de la cabecera, no el degradado de la maqueta.
+- **Fallos:** el pago simulado no tenía fallo de código: el 403 era CSRF, por el origen de la IP del móvil.
+- **Comprobación (IA):** `npm run build` sin errores, `npm test` 443/443 y `npm run test:api` 480/480.
+- **Pendiente (desarrollador):** perfil y cabecera en navegador (360 px, teclado, CSP); demo en Windows con `koma.local` y hotspot; pago simulado desde el móvil.
