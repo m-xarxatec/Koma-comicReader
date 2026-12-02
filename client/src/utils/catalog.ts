@@ -77,3 +77,14 @@ export function catalogQueryString(state: { q: string; tags: readonly string[]; 
   const value = query.toString();
   return value ? `?${value}` : '';
 }
+
+// Géneros visibles con el filtro plegado (pulido, 2-dic).
+export const CATALOG_GENRES_FOLDED = 4;
+
+// Primero los marcados (todos, aunque pasen del límite), luego el resto en el orden de la API hasta `limit`.
+export function foldGenres<T extends { slug: string }>(genres: readonly T[], checked: readonly string[], limit: number): { visible: T[]; hidden: T[] } {
+  const marked = genres.filter((genre) => checked.includes(genre.slug));
+  const rest = genres.filter((genre) => !checked.includes(genre.slug));
+  const free = Math.max(0, limit - marked.length);
+  return { visible: [...marked, ...rest.slice(0, free)], hidden: rest.slice(free) };
+}
