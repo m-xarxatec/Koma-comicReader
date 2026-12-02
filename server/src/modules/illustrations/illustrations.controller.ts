@@ -7,8 +7,9 @@ import * as illustrationsService from './illustrations.service.js';
 
 const context = (req: Request, res: Response) => ({ ip: req.ip ?? null, requestId: res.locals.requestId });
 
+// Con los corazones de quien consulta: no se guarda en caché.
 export async function listBoard(_req: Request, res: Response): Promise<void> {
-  res.json(await illustrationsService.listBoard(res.locals.validated.query as BoardQuery));
+  res.set('Cache-Control', 'no-store').json(await illustrationsService.listBoard(res.locals.validated.query as BoardQuery, res.locals.user));
 }
 
 // requireAuth va antes en la ruta: aquí siempre hay usuario.

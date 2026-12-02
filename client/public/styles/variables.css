@@ -29,11 +29,18 @@
   --color-highlight: #00e5ff;
   --color-success: #61dbaf;
   --color-warning: #ffd47b;
+  --color-gold: #ffc933; /* corona premium de la cabecera */
+  --color-gold-bright: #fff0b3;
+  --color-gold-glow: #ffc933b3;
+  --color-gold-fill: #ffc9332e;
+  --color-gold-shine: #fff8d9cc;
   --color-danger: #ff8b9a;
   --color-focus: #00e5ff;
   --color-shadow: #00000088;
   --color-selection-text: #170019;
   --color-bar: color-mix(in srgb, var(--color-bg) 92%, transparent); /* cabecera y navegación móvil */
+  --color-mobile-nav-hover: color-mix(in srgb, var(--color-secondary) 14%, transparent); /* enlace de la navegación móvil con el ratón encima */
+  --color-mobile-nav-active: color-mix(in srgb, var(--color-accent) 24%, transparent); /* ídem, pulsado */
 
   /* Escena de las páginas de error */
   --color-scene-glow: #35224f;
@@ -140,6 +147,8 @@
   --duration-breathe: 3.8s;
   --duration-sleep: 4s;
   --duration-spark: 3.2s;
+  --duration-crown-halo: 2.8s;
+  --duration-crown-shine: 5s;
   --delay-spark: 0.85s;
   --lift-hover: -1px; /* botón al pasar el puntero */
 
@@ -160,14 +169,29 @@
   --header-search-min-wide: 180px;
   --header-search-max: 330px;
   --header-gap-wide: clamp(0.65rem, 1.3vw, 1.35rem);
-  --header-user-max: 6rem; /* nombre de la sesión en la cabecera (se recorta con …) */
-  --header-user-max-wide: 12rem;
+  /* Avatar de la cuenta (2-dic): seis tonos estables por nombre (components/avatar.ts) y medidas. */
+  --color-avatar-tone-0: #7a3cff;
+  --color-avatar-tone-1: #c2186b;
+  --color-avatar-tone-2: #0f766e;
+  --color-avatar-tone-3: #b45309;
+  --color-avatar-tone-4: #1d4ed8;
+  --color-avatar-tone-5: #9d174d;
+  --color-avatar-text: #ffffff;
+  --header-avatar-size: 2.25rem;
+  --profile-avatar-photo-size: 6rem; /* vista previa de la foto en «Datos» */
+  --settings-row-avatar-size: 2rem; /* miniatura del avatar en la fila «Foto de perfil» */
+  --settings-row-title-width: 13rem; /* columna del título de una fila de ajustes (desde 40rem) */
+  --duration-settings: 240ms; /* apertura de una fila de ajustes */
+  --account-menu-width: 13rem;
+  --account-menu-offset: var(--space-2);
+  --profile-links-gap: var(--space-2);
   --logo-width: 128px;
   --logo-width-wide: 155px;
   --mobile-nav-height: 65px;
   --mobile-nav-item-height: 56px;
   --mobile-nav-clearance: 6rem; /* aire bajo el pie para que la navegación móvil fija no lo tape */
   --scroll-offset: calc(var(--header-height) + var(--control-height) + env(safe-area-inset-top));
+  --scroll-offset-single-row: calc(var(--header-height) + var(--space-4) + env(safe-area-inset-top)); /* móvil, sin buscador en la cabecera */
   --scroll-offset-wide: calc(var(--header-height-wide) + var(--space-4) + env(safe-area-inset-top));
   --scroll-offset-nav-row: calc(var(--header-height-wide) + var(--touch-target) + var(--space-4) + env(safe-area-inset-top)); /* 64–80rem: cabecera con la navegación en su propia fila */
   --scroll-bottom-offset: calc(var(--mobile-nav-height) + var(--space-4) + env(safe-area-inset-bottom));
@@ -228,14 +252,21 @@
   --home-hero-description-width: 32rem;
   --home-hero-actions-gap: 1.45rem;
   --home-hero-min-height: 175px; /* maqueta: .hero__art en móvil */
+  /* Portada de una obra en el hero: aire alrededor y halo que la funde con --gradient-home-hero. En móvil, sin aire a la
+     izquierda (ya lo pone el texto), para que no encoja; hero.css lo iguala desde 40rem. */
+  --home-hero-cover-gap: clamp(1rem, 2.6vw, 2rem);
+  --home-hero-cover-inset: var(--home-hero-cover-gap) var(--home-hero-cover-gap) var(--home-hero-cover-gap) 0;
+  --home-hero-cover-inline: var(--home-hero-cover-gap);
+  --color-home-hero-cover-edge: #ffffff24;
+  --color-home-hero-cover-halo: #bd98ff40;
+  --color-home-hero-cover-halo-warm: #ff2e9338;
+  --shadow-home-hero-cover: 0 14px 34px var(--color-shadow), 0 0 28px var(--color-home-hero-cover-halo), 0 0 80px var(--color-home-hero-cover-halo-warm);
   --image-home-hero: url("/icons/koma-hero.webp"); /* D6: banner; se sustituye el archivo sin tocar código */
   --duration-hero: 0.45s;
   --home-hero-dot-size: 0.6rem;
   --home-hero-dot-size-active: 1.5rem;
   --font-size-home-cover-letter: clamp(5rem, 21vw, 9rem);
-  --font-size-home-cover-letter-compact: clamp(2.3rem, 4.6vw, 4rem);
   --home-feature-columns: minmax(0, 3fr) minmax(0, 2fr);
-  --home-shelf-cover-width: clamp(4.5rem, 10vw, 6rem);
   --home-cover-lines: repeating-radial-gradient(ellipse at 120% 110%, transparent 0 13%, var(--color-home-cover-sheen) 13.2% 14%, transparent 14.3% 17%);
   --home-hero-min-height-medium: 280px;
   --home-hero-min-height-wide: 320px;
@@ -249,34 +280,44 @@
   --line-height-home-heading: 1.25;
   --letter-spacing-home-heading: -0.03em;
   --home-text-link-gap: 0.3rem;
-  --home-card-slide-width-wide: 190px;
   --home-card-gap: 0.8rem;
-  --home-trending-width-wide: 1200px;
+  /* Selección iluminada: tarjeta señalada y género elegido. */
+  --color-glow: color-mix(in srgb, var(--color-accent) 55%, transparent);
+  --color-glow-wide: color-mix(in srgb, var(--color-secondary) 35%, transparent);
+  --color-glow-selected-surface: color-mix(in srgb, var(--color-accent) 24%, var(--color-surface));
+  --shadow-glow-card: 0 0 0 1px var(--color-accent), 0 0 18px var(--color-glow), 0 0 34px var(--color-glow-wide);
+  --shadow-glow-selected: 0 0 0 1px var(--color-accent), 0 0 14px var(--color-glow);
+  --catalog-mark-size: 1.2rem;
+  --catalog-mark-icon-size: 0.8rem;
+  --catalog-mark-stroke: 3.5;
   --home-catalog-columns-wide: 6;
   --font-size-home-card-title: 0.94rem;
   --line-height-home-card-title: 1.35;
   --font-size-home-card-meta: var(--font-size-sm);
-  --font-size-home-genre: 0.76rem;
+  --font-size-home-genre: clamp(1rem, 1.6vw, 1.15rem);
+  --home-genre-min-height: clamp(3.75rem, 7vw, 5.25rem);
+  --home-genre-padding: 0.75rem 1rem;
+  --home-genre-gap: 0.75rem;
+  --home-genre-tint-share: 22%;
+  --home-genre-edge-share: 55%;
+  --color-home-genre-1: var(--color-accent);
+  --color-home-genre-2: var(--color-secondary);
+  --color-home-genre-3: var(--color-highlight);
+  --color-home-genre-4: var(--color-warning);
   --font-weight-home-genre: 750;
+  --genre-grid-columns-medium: 3; /* /generos (genre-grid--all): 2 columnas en móvil y 3 desde 40rem y 64rem */
+  --genre-grid-gap: clamp(1rem, 2.5vw, 1.5rem);
+  --genre-grid-tile-min-height: clamp(7rem, 11vw, 10.5rem);
+  --genre-grid-tile-padding: 1rem 0.5rem; /* poco relleno lateral en móvil: «Supervivencia» cabe a 360 px */
+  --genre-grid-tile-padding-medium: 1.25rem 0.5rem; /* «Supervivencia» cabe a 640 px con 3 columnas */
+  --genre-grid-font-size: clamp(1.05rem, 0.35rem + 2.6vw, 1.75rem); /* 1.05rem a 360 px, ~1.39rem a 640 px, 1.75rem desde ~54rem */
   --home-quick-link-height: 70px;
-  --home-quick-links-gap: 0.6rem;
-  --home-quick-links-padding: 0.65rem;
-  --home-quick-links-gap-medium: 0.9rem;
   --home-quick-link-gap: 0.55rem;
-  --home-quick-link-padding: 0.55rem 0.4rem;
-  --home-quick-link-padding-medium: 0.75rem;
   --home-quick-copy-gap: 0.05rem;
   --line-height-home-quick: 1.3;
-  --font-size-home-quick-title: 0.91rem;
-  --font-size-home-quick-small: var(--font-size-xs);
-  --font-size-home-quick-small-medium: 0.83rem;
-  --icon-size-home-quick: 1.8rem;
-  --icon-size-home-quick-medium: 2.15rem;
+  --font-size-home-quick-small: 0.83rem;
+  --icon-size-home-quick: 2.15rem;
   --home-heading-bar-width: 4px;
-  --home-filters-summary-padding: 0.7rem 1rem;
-  --font-size-home-filters-summary: 0.85rem;
-  --home-filters-form-gap: 0.8rem;
-  --home-filters-form-padding: 0.8rem 1rem 1rem;
 }
 
 /* Ficha de obra (/obra/:slug): valores de la maqueta (obra/obra-demo-01, work-detail.css y chapter-list.css). */
@@ -426,8 +467,8 @@
   --tutorials-play-shape: polygon(15% 0, 100% 50%, 15% 100%); /* triángulo de «Ver tutorial» */
 }
 
-/* Comunidad (/comunidad, bloque 6): tablero de ilustraciones en columnas, filtro por etiqueta, «Mis ilustraciones»,
-   detalle y confirmación en <dialog>, y tarjeta de Discord. */
+/* Comunidad (/comunidad, bloque 6): tablero de ilustraciones en columnas, filtro por etiqueta, detalle y formulario
+   de publicación en <dialog>, tarjeta de Discord y, en /perfil, «Mis ilustraciones». */
 :root {
   --community-padding: var(--space-8) var(--space-10);
   --community-gap: var(--space-8); /* entre las secciones de la página */
@@ -439,11 +480,10 @@
   --community-board-columns-wide: 4;
   --community-board-gap: var(--space-3);
   --community-tile-caption-padding: var(--space-2) var(--space-3);
+  --community-tile-foot-margin: calc(-1 * var(--space-2)); /* sobre el relleno inferior del título */
+  --community-tile-foot-padding: 0 var(--space-1) var(--space-1) var(--space-3);
+  --community-tile-image-radius: calc(var(--radius-md) - var(--border-width)) calc(var(--radius-md) - var(--border-width)) 0 0;
   --community-tag-padding: 0 var(--space-3);
-  --community-own-gap: var(--space-4);
-  --community-own-padding: var(--space-3);
-  --community-own-thumb: 6rem;
-  --community-own-columns-wide: 2;
   --community-discord-padding: var(--space-4);
   --community-discord-text-basis: 16rem; /* por debajo, el botón baja a otra línea */
   --community-detail-width: 64rem;
@@ -451,10 +491,52 @@
   --community-detail-info-width: 20rem;
   --community-intro-surface: radial-gradient(ellipse at top right, color-mix(in srgb, var(--color-secondary) 24%, var(--color-surface)), transparent 65%), var(--color-surface);
   --community-pencil-size: clamp(3rem, 8vw, 7rem);
-  --community-rail-width: clamp(18rem, 27vw, 24rem);
   --community-ease: ease-out;
+  /* Formulario de publicación en su <dialog> (share-dialog.css). */
+  --share-dialog-width: 36rem;
+  --share-dialog-backdrop: var(--color-comments-backdrop);
+  /* «Mis ilustraciones», en /perfil desde el 1-dic (own-illustrations.css). */
+  --own-illustrations-gap: var(--space-4);
+  --own-illustrations-padding: var(--space-3);
+  --own-illustrations-thumb: 6rem;
+  --own-illustrations-columns-medium: 2;
+  --own-illustrations-columns-wide: 3;
+  --own-illustrations-ease: var(--community-ease);
   --illustration-entry-offset: var(--space-2);
   --illustration-entry-range: entry 0% entry 85%;
+}
+
+/* Corazones (favorite-button.css) y «Favoritos» de /perfil (favorites.css), 1-dic. */
+:root {
+  --favorite-padding: 0 var(--space-2);
+  --favorite-outline-padding: 0 var(--space-3);
+  --favorite-gap: 0.3rem;
+  --favorite-count-width: 2ch; /* reserva el hueco del número mientras llega */
+  --favorite-overlay-inset: var(--space-2);
+  --favorite-overlay-bg: color-mix(in srgb, var(--color-bg) 82%, transparent);
+  --favorite-press-scale: 0.92;
+  --favorite-pop-scale: 1.3;
+  --duration-favorite: 260ms;
+  --favorites-columns-medium: 2;
+  --favorites-columns-wide: 3;
+  --favorites-gap: var(--space-3);
+  --favorites-avatar-size: 3rem;
+  --font-size-favorites-avatar: 1.25rem;
+}
+
+/* Ficha de autor (/autores/:slug, 1-dic); el avatar, con los colores del de /perfil. */
+:root {
+  --author-profile-padding: var(--space-4) var(--space-12);
+  --author-profile-gap: var(--space-8); /* entre la cabecera y cada sección */
+  --author-profile-head-gap: var(--space-4);
+  --author-profile-head-padding: var(--space-panel);
+  --author-profile-text-gap: var(--space-3);
+  --author-profile-avatar-size: 84px;
+  --author-profile-avatar-size-medium: 120px;
+  --font-size-author-profile-avatar: 2.4rem;
+  --font-size-author-profile-avatar-medium: 3.4rem;
+  --measure-author-bio: 65ch;
+  --author-profile-link-padding: 0 var(--space-4);
 }
 
 /* Perfil (/perfil, bloque 3): valores de la maqueta (perfil/index.html y account.css), salvo el relleno
@@ -473,7 +555,6 @@
   --profile-head-accent-width: 3px;
   --profile-avatar-size: 70px;
   --profile-avatar-size-medium: 84px;
-  --profile-avatar-radius: 22px;
   --font-size-profile-avatar: 1.65rem;
   --font-weight-profile-avatar: 850;
   --profile-title-margin: 0.3rem 0 0.2rem;

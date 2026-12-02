@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { fillDemoProfile } from './demo-profiles.js';
 import type { PoolClient } from 'pg';
 import { env } from '../config/env.js';
 import { FAKE_PREMIUM_DAYS } from '../config/limits.js';
@@ -145,6 +146,7 @@ export async function seed(requestId: string): Promise<SeedResult> {
         await auditSeed(client, 'users', String(user.id), { id: user.id, email: account.email }, requestId);
         created.users++;
       }
+      await fillDemoProfile(client, account.email);
     }
 
     for (const [key, value] of Object.entries(DEFAULT_SETTINGS)) {

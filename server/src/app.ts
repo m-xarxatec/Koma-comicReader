@@ -14,10 +14,12 @@ import { errorHandler } from './middlewares/error-handler.js';
 import { requestId } from './middlewares/request-id.js';
 import { trailingSlash } from './middlewares/trailing-slash.js';
 import { adminPagesRouter, adminRouter } from './modules/admin/admin.routes.js';
+import { authorsPagesRouter, authorsRouter } from './modules/authors/authors.routes.js';
 import { authPagesRouter, authRouter } from './modules/auth/auth.routes.js';
 import { chaptersRouter } from './modules/chapters/chapters.routes.js';
 import { comicsPagesRouter, comicsRouter } from './modules/comics/comics.routes.js';
 import { commentsRouter } from './modules/comments/comments.routes.js';
+import { favoritesRouter } from './modules/favorites/favorites.routes.js';
 import { illustrationsRouter } from './modules/illustrations/illustrations.routes.js';
 import { paymentsPagesRouter, paymentsRouter, paymentsWebhookRouter } from './modules/payments/payments.routes.js';
 import { readingPagesRouter, readingRouter } from './modules/reading/reading.routes.js';
@@ -37,6 +39,9 @@ const isHttps = new URL(env.APP_URL).protocol === 'https:';
 const AUTH_BODY_LIMIT = '4kb';
 // Respaldo local de Tutoriales (D13): relativa a la raíz del repositorio, como STORAGE_LOCAL_DIR; null = sin respaldo.
 const tutorialVideosDir = env.TUTORIAL_VIDEOS_DIR ? path.resolve(paths.root, env.TUTORIAL_VIDEOS_DIR) : null;
+
+// Parámetros del catálogo en la URL (contrato de GET /api/comics).
+const CATALOG_PARAMS = ['q', 'tags', 'page'] as const;
 
 // Sin `listen` ni migraciones: los tests de API importan `app` y lo levantan con listen(0).
 export const app = express();
@@ -117,17 +122,30 @@ app.use('/api', chaptersRouter);
 app.use('/api', readingRouter);
 app.use('/api', commentsRouter);
 app.use('/api', illustrationsRouter);
+app.use('/api', authorsRouter);
+app.use('/api', favoritesRouter);
 app.use('/api', paymentsRouter);
 app.use('/api/admin', adminRouter);
 
 // Mapa de rutas HTML (docs/plan_mvp.md). Los HTML no se sirven nunca por express.static.
 app.use(trailingSlash);
-app.get('/', (_req, res) => sendPage(res, 'home', homeOpenGraph(env.APP_URL))); // Open Graph de la portada (bloque 5)
+app.get('/', async (req, res) => {
+  // Enlaces antiguos al catálogo de la portada (1-dic): a su página, con la misma query.
+  if (CATALOG_PARAMS.some((name) => Object.hasOwn(req.query, name))) {
+    res.redirect(302, `/catalogo${req.originalUrl.slice(req.originalUrl.indexOf('?'))}`);
+    return;
+  }
+  await sendPage(res, 'home', homeOpenGraph(env.APP_URL)); // Open Graph de la portada (bloque 5)
+});
+app.get('/catalogo', (_req, res) => sendPage(res, 'catalog')); // CU-01: pública; filtra y pinta el cliente
+app.get('/novedades', (_req, res) => sendPage(res, 'new-chapters')); // pública (1-dic); pinta el cliente (GET /api/new-chapters)
+app.get('/generos', (_req, res) => sendPage(res, 'genres')); // pública (1-dic); pinta el cliente (GET /api/tags/with-comics)
 // CU-18: pública; el formulario y «Mis ilustraciones» los resuelve el cliente según la sesión (bloque 6, D7).
 app.get('/comunidad', (_req, res) => sendPage(res, 'community'));
 app.get('/tutoriales', (_req, res) => sendPage(res, 'tutorials')); // CU-42: pública, sin comprobación (bloque 6)
 app.use(authPagesRouter);
 app.use(comicsPagesRouter);
+app.use(authorsPagesRouter);
 app.use(readingPagesRouter);
 app.use(usersPagesRouter);
 app.use(paymentsPagesRouter);

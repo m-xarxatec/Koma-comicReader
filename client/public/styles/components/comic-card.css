@@ -3,40 +3,46 @@
   gap: var(--home-card-gap);
 }
 
-/* «Más para leer»: lista con la portada en miniatura a la izquierda (E4, 18-nov). */
-.comic-grid--trending {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.comic-grid--trending .comic-card__link {
-  display: grid;
-  grid-template-columns: var(--home-shelf-cover-width) minmax(0, 1fr);
-  align-items: center;
-}
-
-.comic-grid--trending .comic-card__cover {
-  align-self: stretch;
-}
-
 .comic-grid--catalog {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .comic-card {
+  position: relative;
   min-width: 0;
   overflow: hidden;
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
+  transition: border-color var(--duration-fast), box-shadow var(--duration-fast);
+}
+
+/* Tarjeta señalada con teclado o con el dedo; con ratón, al final, para que el hover no se quede pegado en táctil. */
+.comic-card:has(.comic-card__link:focus-visible),
+.comic-card:active {
+  border-color: var(--color-accent);
+  box-shadow: var(--shadow-glow-card);
 }
 
 .comic-card__link {
   display: block;
-  height: 100%;
   border-radius: inherit; /* el anillo de foco sigue las esquinas redondeadas de la tarjeta */
 }
 
+/* El enlace a la obra cubre toda la tarjeta; el del autor, posicionado y después en el DOM, queda encima. */
+.comic-card__link::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  content: '';
+}
+
 .comic-card__link:focus-visible {
+  outline: none;
+}
+
+.comic-card__link:focus-visible::after {
+  outline: var(--focus-ring) solid var(--color-focus);
   outline-offset: calc(-1 * var(--focus-ring));
 }
 
@@ -66,10 +72,6 @@
   content: '';
 }
 
-.comic-card__link:hover .comic-card__cover {
-  filter: var(--filter-home-cover-hover);
-}
-
 .comic-card__image {
   width: 100%;
   height: 100%;
@@ -93,13 +95,27 @@
   font-size: var(--font-size-home-card-meta);
 }
 
+/* Fuera del enlace a la obra: ocupa el relleno inferior del cuerpo, así que la tarjeta mide lo mismo. */
+.comic-card__author {
+  margin-top: calc(var(--space-1) - var(--space-3));
+  padding: 0 var(--space-3) var(--space-3);
+  overflow-wrap: anywhere;
+}
+
+@media (hover: hover) {
+  .comic-card:hover {
+    border-color: var(--color-accent);
+    box-shadow: var(--shadow-glow-card);
+  }
+
+  .comic-card__link:hover .comic-card__cover {
+    filter: var(--filter-home-cover-hover);
+  }
+}
+
 @media (min-width: 40rem) {
   .comic-grid {
     gap: var(--space-4);
-  }
-
-  .comic-grid--trending {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .comic-grid--catalog {
@@ -108,12 +124,14 @@
 }
 
 @media (min-width: 64rem) {
-  .comic-grid--trending {
-    grid-template-columns: repeat(auto-fit, minmax(var(--home-card-slide-width-wide), 1fr));
-    max-width: var(--home-trending-width-wide);
-  }
-
   .comic-grid--catalog {
     grid-template-columns: repeat(var(--home-catalog-columns-wide), minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .comic-card,
+  .comic-card__cover {
+    transition: none;
   }
 }

@@ -1,6 +1,6 @@
 # Ideas base · Koma — plataforma de cómics (proyecto final XarxaTec Activa)
 
-Entrega: 30 de noviembre de 2026 (congelación de funciones: 25 de noviembre; fechas nuevas desde el 16 de noviembre).
+Entrega: 3 de diciembre de 2026 (decidido el 1 de diciembre; antes, 30 de noviembre). Congelación de funciones: 25 de noviembre.
 Regla del documento: solo se anotan ideas discutidas y aprobadas.
 Documentos relacionados (en `docs/`): `plan_mvp.md` (alcance, fases, reglas RN, calendario, guía para CLAUDE.md) y `casos_de_uso.md`.
 
@@ -81,6 +81,8 @@ koma/
 ├── docker/initdb/         # 01-test-db.sql: crea koma_test
 ├── content/               # obras para importar (ignorado por git); formato en plan_mvp.md
 ├── storage/               # imágenes del driver local (ignorado por git)
+├── tools/                 # import_comics.py, import_illustrations.py, ilustraciones.mjs y sus tests (Python, solo local, fuera de la app y de Docker)
+├── comics-inbox/          # obras e ilustraciones de entrada (ignorado por git, salvo los dos LEEME)
 ├── docs/                  # plan_mvp.md, modelo_datos.md, ideas_base.md, casos_de_uso.md, bitacora.md,
 │                          # credenciales.local.md (ignorado por git)
 ├── tsconfig.json          # referencias a client y server (tsc -b)
@@ -94,7 +96,7 @@ koma/
 └── README.md
 ```
 
-`.gitignore`: `.env`, `.env.online`, `node_modules/`, `dist/`, `/storage/`, `content/`, `.claude/`, `docs/credenciales.local.md`. `.env.test` sí se versiona: no contiene secretos.
+`.gitignore`: `.env`, `.env.online`, `node_modules/`, `dist/`, `/storage/`, `content/`, `content-adultos/`, `comics-inbox/` (salvo los dos LEEME), `.claude/`, `docs/credenciales.local.md`. `.env.test` sí se versiona: no contiene secretos.
 
 **Arquitectura:** monolito modular por dominios, con arquitectura en capas y patrón Repository.
 
@@ -209,7 +211,7 @@ Entre paréntesis, la fase de cada idea o parte. Sin indicación = MVP. "Bloque 
 - (Bloque 6) Nada se ve hasta que el admin lo aprueba; rechazar exige motivo. La retiran su dueño o el admin, y una retirada no vuelve. Como mucho 5 pendientes por usuario (RN-22).
 - (Bloque 6) «Mis ilustraciones» dentro de `/comunidad`; el admin las revisa en una sección propia de `/admin`.
 - (Bloque 6) Las imágenes siguen las reglas de las demás subidas: firma del archivo, 5 MB y URL firmada.
-- Fuera del bloque 6: «me gusta», comentarios, perfiles públicos y contenido +18.
+- Fuera del bloque 6: «me gusta», comentarios, perfiles públicos y contenido +18. (Desde el 1-dic hay fichas de autor y corazones: `docs/plan_mvp.md`, «Fichas de autor (1-dic)» y «Corazones y favoritos (1-dic)».)
 - (Fase 3) Un reto con temática por semana dentro de la comunidad.
 
 ### 4. Comentarios por viñeta

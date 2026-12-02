@@ -29,12 +29,12 @@ test('Seguridad: (CU-18) /comunidad es pública y sirve community.html con su t�
   assert.ok(html.includes(`<meta name="request-id" content="${res.headers.get('x-request-id')}">`), 'requestId inyectado');
 });
 
-test('Seguridad: (D7) sin JS, /comunidad invita a entrar con next=/comunidad; el formulario y «Mis ilustraciones» llegan ocultos', async () => {
+test('Seguridad: (D7) sin JS, /comunidad invita a entrar con next=/comunidad; el formulario llega oculto y «Mis ilustraciones» está en /perfil', async () => {
   const html = await (await get('/comunidad')).text();
   assert.equal(count(html, 'href="/entrar?next=/comunidad"'), 1, 'Entra para compartir');
   assert.match(html, /<form [^>]*data-share-form[^>]* hidden>/, 'formulario oculto hasta saber la sesión');
   assert.match(html, /<form [^>]*method="post"[^>]*>/, 'nunca GET');
-  assert.match(html, /<section [^>]*id="mis-ilustraciones"[^>]* hidden>/, '«Mis ilustraciones» oculta');
+  assert.equal(count(html, 'id="mis-ilustraciones"'), 0, '«Mis ilustraciones» pasa a /perfil (encargo del 1-dic)');
   assert.match(html, /<input [^>]*name="image"[^>]*type="file"[^>]*accept="image\/png,image\/jpeg,image\/webp"/, 'imagen');
   assert.match(html, /<button [^>]*type="submit"[^>]* disabled data-needs-js>/, 'enviar necesita JS');
   assert.equal(count(html, '<noscript>'), 1, 'aviso sin JavaScript');
@@ -44,7 +44,7 @@ test('Seguridad: (D8) /comunidad llega sin scripts en línea ni imágenes de usu
   const html = await (await get('/comunidad')).text();
   assert.ok(html.includes('<script type="module" src="/js/pages/community.js"></script>'), 'módulo de la página');
   assert.equal([...html.matchAll(/<script(?![^>]*\ssrc=)[^>]*>/g)].length, 0, 'sin scripts en línea');
-  assert.equal(count(html, '<dialog'), 2, 'detalle y confirmación de la retirada');
+  assert.equal(count(html, '<dialog'), 2, 'detalle y formulario de publicación');
   const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
   assert.equal([...main.matchAll(/<img [^>]*src="[^"]/g)].length, 0, 'ninguna imagen con src en el HTML');
   assert.equal((await fetch(`${srv.baseUrl}/js/pages/community.js`)).status, 200, 'el módulo se sirve en /js');

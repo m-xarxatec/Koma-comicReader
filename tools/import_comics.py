@@ -11,7 +11,7 @@ Qué hace, obra por obra (cada carpeta o .cbz/.zip de la entrada es una obra):
      sinopsis.txt, ComicInfo.xml) y pregunta en caliente lo que falte; sin terminal, usa valores por
      defecto y sigue. Las respuestas se guardan en <obra>/koma-ficha.json (o <obra>.koma-ficha.json junto
      a un .cbz) para no repetirlas.
-  5. Comprueba cada imagen con las reglas de RN-10 (JPG, PNG o WebP por firma, 5 MB, 60 por capítulo):
+  5. Comprueba cada imagen con las reglas de RN-10 (JPG, PNG o WebP por firma, 5 MB, 150 por capítulo):
      un capítulo con una imagen mala se omite con su motivo y el resto sigue.
   5b. Obras +18 (por el nombre de la carpeta, por una carpeta «+18» que las agrupa, por la ficha o con
      --adultos): se confirman y se apartan en content-adultos/ con isAdult: true, nunca en content/. No se
@@ -54,7 +54,7 @@ DEFAULT_CONTENT = ROOT / 'content'
 
 # Mismos valores que server/src/config/limits.ts (RN-10) y que los CHECK de la BD.
 MAX_IMAGE_BYTES = 5 * 1024 * 1024
-MAX_PANELS_PER_CHAPTER = 60
+MAX_PANELS_PER_CHAPTER = 150
 PG_MAX_INT = 2_147_483_647
 SLUG_RE = re.compile(r'^[a-z0-9]+(-[a-z0-9]+)*$')
 
@@ -1112,10 +1112,11 @@ def write_comic(scan: ComicScan, meta: Metadata, content_dir: Path, asker: Asker
 
 def run_npm_import(extra: list[str], content_dir: Path) -> int:
     npm = shutil.which('npm') or 'npm'
-    if not (ROOT / 'server' / 'dist' / 'scripts' / 'import-content.js').exists():
-        print('Compilando (npm run build)…', flush=True)
-        if subprocess.run([npm, 'run', 'build'], cwd=ROOT).returncode != 0:
-            return 1
+    # Siempre (es incremental): con un dist viejo, por ejemplo tras un git pull, se importaría con código antiguo.
+    print('Compilando (npm run build)…', flush=True)
+    if subprocess.run([npm, 'run', 'build'], cwd=ROOT).returncode != 0:
+        print('No compila: no se importa nada.', flush=True)
+        return 1
     env = os.environ.copy()
     env['CONTENT_DIR'] = str(content_dir)  # el entorno manda sobre --env-file
     command = [npm, 'run', 'content:import'] + (['--', *extra] if extra else [])

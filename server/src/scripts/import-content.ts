@@ -8,6 +8,7 @@ import { paths } from '../config/paths.js';
 import { databaseTarget, pool, withTransaction } from '../db/pool.js';
 import type { StorageDriver } from '../integrations/storage/driver.js';
 import * as audit from '../modules/audit/audit.service.js';
+import { ensureComicAuthor } from '../modules/authors/authors.repository.js';
 import * as chaptersRepository from '../modules/chapters/chapters.repository.js';
 import * as comicsRepository from '../modules/comics/comics.repository.js';
 import { IMAGE_CONTENT_TYPES, newImageKey, readImageInfo, type ImageType } from '../utils/image.js';
@@ -21,7 +22,7 @@ import { logger } from '../utils/logger.js';
 // - `--replace <slug>:<n>,<n>…` (una vez por obra): en la transacción de la obra se retiran esos capítulos vivos
 //   (chapter.withdraw, actor NULL) y se importan los de content/ con el mismo número. Si alguno no es un capítulo
 //   vivo de la obra o no tiene carpeta, la obra se omite sin retirar ni subir nada.
-// - Imágenes: firma, 5 MB y 60 por capítulo (RN-10); ancho y alto de la cabecera; claves UUID.ext.
+// - Imágenes: firma, 5 MB y 150 por capítulo (RN-10); ancho y alto de la cabecera; claves UUID.ext.
 // - Una transacción por obra, con su entrada content.import (actor NULL = sistema), solo si añade algo.
 // - Ningún enlace simbólico, en ningún nivel: todo lo que se lee está dentro de content/. Los tipos de
 //   readdir({ withFileTypes }) no siguen los enlaces (son los de lstat); los archivos sueltos, con lstat.
@@ -317,6 +318,7 @@ async function applyPlan(plan: Plan, storage: StorageDriver, requestId: string):
       });
       await comicsRepository.addComicTags(client, comicId, comic.tags);
     }
+    await ensureComicAuthor(client, comicId); // ficha de autor de su crédito (idempotente)
     // --replace: primero se retiran los vivos (libera el número del índice único), con su auditoría. Se bloquean
     // y se comprueba que siguen siendo los planeados; si no, se deshace todo.
     const replacedIds = [...plan.replaced.values()];

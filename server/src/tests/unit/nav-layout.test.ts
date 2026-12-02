@@ -23,7 +23,7 @@ test('Seguridad: (D10) «Comunidad» y «Tutoriales» salen en la cabecera y en 
   }
   // El orden de la navegación: Inicio, Explorar, Comunidad, Tutoriales y Crear.
   const order = [...html.matchAll(/<a class="site-nav__link[^"]*" href="([^"]*)"/g)].map((match) => match[1]);
-  assert.deepEqual(order, ['/', '/#catalogo', '/comunidad', '/tutoriales', '/crear']);
+  assert.deepEqual(order, ['/', '/catalogo', '/comunidad', '/tutoriales', '/crear']);
 });
 
 test('Seguridad: (D10) aria-current marca «Comunidad» en /comunidad y «Tutoriales» en /tutoriales, y solo esa', () => {

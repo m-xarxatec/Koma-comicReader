@@ -20,6 +20,7 @@
     "demo:activity": "node --env-file=.env server/dist/scripts/demo-activity.js",
     "demo:activity:online": "node --env-file=.env.online server/dist/scripts/demo-activity.js --online",
     "demo:mdns": "node server/dist/scripts/demo-mdns.js",
+    "abrir-puerto": "node tools/abrir-puerto.mjs",
     "ilustraciones": "node --env-file-if-exists=.env tools/ilustraciones.mjs",
     "seed:online": "node --env-file=.env.online server/dist/scripts/seed.js",
     "content:import:online": "node --env-file=.env.online server/dist/scripts/import-content.js",

@@ -32,6 +32,43 @@ export function readCatalogState(search: URLSearchParams): { q: string; tags: st
   return { q, tags, page };
 }
 
+// Enlace al catálogo con esas etiquetas.
+export function catalogHref(tags: readonly string[]): string {
+  return `/catalogo${catalogQueryString({ q: '', tags, page: 1 })}`;
+}
+
+// ¿Quedan páginas por pedir? Por páginas y no por obras pintadas: si se retira una, no se piden páginas vacías sin fin.
+// También en /novedades, con su tamaño de página.
+export function hasMorePages(page: number, total: number, pageSize: number = CATALOG_PAGE_SIZE): boolean {
+  return page * pageSize < total;
+}
+
+// Añade los elementos nuevos sin repetir ninguno (por su clave): si se publica una obra entre dos páginas, la siguiente
+// trae repetidas. En /novedades la clave es el slug de la obra de cada tarjeta.
+export function mergeBy<T>(shown: readonly T[], incoming: readonly T[], key: (item: T) => string): { all: T[]; added: T[] } {
+  const seen = new Set(shown.map(key));
+  const added: T[] = [];
+  for (const item of incoming) {
+    if (seen.has(key(item))) continue;
+    seen.add(key(item));
+    added.push(item);
+  }
+  return { all: [...shown, ...added], added };
+}
+
+export function mergeBySlug<T extends { slug: string }>(shown: readonly T[], incoming: readonly T[]): { all: T[]; added: T[] } {
+  return mergeBy(shown, incoming, (item) => item.slug);
+}
+
+export function countLabel(total: number): string {
+  return `${total} ${total === 1 ? 'obra' : 'obras'}`;
+}
+
+// El total puede bajar mientras se mira (una obra retirada): nunca dice «60 de 59».
+export function progressLabel(shown: number, total: number): string {
+  return `Mostrando ${shown} de ${Math.max(shown, total)}`;
+}
+
 export function catalogQueryString(state: { q: string; tags: readonly string[]; page: number }): string {
   const query = new URLSearchParams();
   if (state.q) query.set('q', state.q);

@@ -1,0 +1,22 @@
+/* Pie de una cuadrícula de obras (portada y /catalogo): estado («Mostrando 48 de 60», carga, vacío o fallo) y botones. */
+.catalog-more__status {
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.catalog-more__status:not(:empty) {
+  padding-block: var(--space-5) 0;
+}
+
+.catalog-more {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+/* Sin botones a la vista, la fila no deja hueco. */
+.catalog-more:not(:has(> :not([hidden]))) {
+  display: none;
+}

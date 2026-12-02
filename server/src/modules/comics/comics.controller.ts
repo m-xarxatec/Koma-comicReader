@@ -1,13 +1,30 @@
 import type { NextFunction, Request, Response } from 'express';
 import { pool } from '../../db/pool.js';
 import { sendPage } from '../../utils/page.js';
-import type { CatalogQuery, ComicParams, CreateComicInput, UpdateComicInput } from './comics.schema.js';
+import type { CatalogQuery, ComicParams, CreateComicInput, NewChaptersQuery, UpdateComicInput } from './comics.schema.js';
 import * as comicsService from './comics.service.js';
 
 // Traduce HTTP ↔ servicio; sin lógica de negocio.
 
 export async function listTags(_req: Request, res: Response): Promise<void> {
   res.json({ tags: await comicsService.listTags() });
+}
+
+export async function listPopularGenres(_req: Request, res: Response): Promise<void> {
+  res.json({ tags: await comicsService.listPopularGenres() });
+}
+
+export async function listFeaturedComics(_req: Request, res: Response): Promise<void> {
+  res.json({ comics: await comicsService.listFeaturedComics() });
+}
+
+export async function listGenresWithComics(_req: Request, res: Response): Promise<void> {
+  res.json({ tags: await comicsService.listGenresWithComics() });
+}
+
+export async function listNewChapters(_req: Request, res: Response): Promise<void> {
+  const { page } = res.locals.validated.query as NewChaptersQuery;
+  res.json(await comicsService.listNewChapters(page));
 }
 
 export async function listComics(_req: Request, res: Response): Promise<void> {

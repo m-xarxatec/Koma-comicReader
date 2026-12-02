@@ -247,11 +247,11 @@ test('RN-22: el tablero solo trae las aprobadas y no retiradas, de la más recie
   assert.equal(result.page, 1);
   assert.equal(result.pageSize, 24);
   const first = result.illustrations[0]!;
-  assert.deepEqual(Object.keys(first).sort(), ['author', 'description', 'height', 'id', 'publishedAt', 'tags', 'title', 'url', 'width']);
+  assert.deepEqual(Object.keys(first).sort(), ['author', 'description', 'favorited', 'favorites', 'height', 'id', 'publishedAt', 'tags', 'title', 'url', 'width']);
   assert.equal(first.title, 'Reciente');
   assert.equal(first.description, null);
   assert.deepEqual(first.tags, ['boceto', tag].sort());
-  assert.deepEqual(first.author, { displayName: `author ${RUN}` });
+  assert.deepEqual(first.author, { displayName: `author ${RUN}`, slug: null });
   assert.equal(first.publishedAt, '2026-11-05T10:00:00.000Z');
   assert.deepEqual([first.width, first.height], [600, 900]);
   assert.match(first.url, /^\/files\/[0-9a-f-]{36}\.webp\?/);

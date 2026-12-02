@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="/styles/components/site-footer.css">
   <link rel="stylesheet" href="/styles/components/form.css">
   <link rel="stylesheet" href="/styles/components/auth.css">
+  <link rel="stylesheet" href="/styles/components/password-toggle.css">
   <script type="module" src="/js/pages/auth.js"></script>
 </head>
 <body data-mode="{{mode}}">
@@ -41,7 +42,14 @@
           </div>
           <div class="form__field">
             <label class="form__label" for="login-password">Contraseña</label>
-            <input class="form__input" id="login-password" name="password" type="password" placeholder="Escribe tu contraseña" autocomplete="current-password" required aria-describedby="login-password-error">
+            <div class="password-toggle">
+              <input class="form__input password-toggle__input" id="login-password" name="password" type="password" placeholder="Escribe tu contraseña" autocomplete="current-password" required aria-describedby="login-password-error">
+              <!-- Ver u ocultar la contraseña: llega hidden y lo enseña password-toggle.ts (sin JS no se ve). -->
+              <button class="password-toggle__button" type="button" aria-label="Mostrar contraseña" aria-pressed="false" aria-controls="login-password" hidden>
+                <svg class="icon password-toggle__icon password-toggle__icon--show" aria-hidden="true"><use href="/icons/sprite.svg#icon-eye"/></svg>
+                <svg class="icon password-toggle__icon password-toggle__icon--hide" aria-hidden="true"><use href="/icons/sprite.svg#icon-eye-off"/></svg>
+              </button>
+            </div>
             <p class="form__error" id="login-password-error" hidden></p>
           </div>
           <p class="form__error form__error--form" data-form-error role="alert" hidden></p>

@@ -2,29 +2,27 @@
 // catálogo y después el banner, rotando. Funciones puras; el DOM está en components/hero-carousel.ts.
 
 export const HERO_COMICS = 2;
-// «Más para leer»: las 4 obras que siguen a las del hero.
-export const SHELF_SIZE = 4;
-// Cada diapositiva se ve 7 s: más de los 5 s a partir de los que WCAG 2.2.2 pide poder pausar (hay botón de pausa).
+// Cada diapositiva se ve 7 s. Sin botón de pausa (decisión del desarrollador, 1-dic; afecta a WCAG 2.2.2).
 export const HERO_INTERVAL_MS = 7000;
 
 export interface RotationState {
   count: number;
-  paused: boolean;
   hovered: boolean;
   focused: boolean;
   reducedMotion: boolean;
   pageHidden: boolean;
 }
 
-export function splitHome<T>(comics: readonly T[]): { hero: T[]; shelf: T[] } {
-  return { hero: comics.slice(0, HERO_COMICS), shelf: comics.slice(HERO_COMICS, HERO_COMICS + SHELF_SIZE) };
+// Las obras del carrusel: las 2 primeras del catálogo (las más nuevas).
+export function heroComics<T>(comics: readonly T[]): T[] {
+  return comics.slice(0, HERO_COMICS);
 }
 
 export function nextSlide(current: number, count: number): number {
   return count > 0 ? (current + 1) % count : 0;
 }
 
-// Se para con la pausa, con el ratón o el foco dentro, con la pestaña oculta y con movimiento reducido.
+// Se para con el ratón o el foco dentro, con la pestaña oculta y con movimiento reducido.
 export function shouldRotate(state: RotationState): boolean {
-  return state.count > 1 && !state.paused && !state.hovered && !state.focused && !state.reducedMotion && !state.pageHidden;
+  return state.count > 1 && !state.hovered && !state.focused && !state.reducedMotion && !state.pageHidden;
 }

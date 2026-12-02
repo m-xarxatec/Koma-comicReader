@@ -7,7 +7,7 @@ export const PG_MAX_INT = 2_147_483_647;
 
 // RN-10: subidas e importación.
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
-export const MAX_PANELS_PER_CHAPTER = 60;
+export const MAX_PANELS_PER_CHAPTER = 150;
 
 // RN-01: lectura por número de capítulo y token del anuncio del invitado (contrato del bloque 2).
 export const FREE_CHAPTERS = 2; // caps. 1 y 2: libres para todos y sin consumo (RN-01, RN-02)
@@ -26,6 +26,9 @@ export const GUEST_READS_COOKIE_DAYS = 30;
 export const CATALOG_PAGE_SIZE = 24;
 export const CATALOG_QUERY_MAX_LENGTH = 100;
 export const CATALOG_MAX_TAGS = 10;
+export const FEATURED_COMICS = 6; // final de la portada, por lecturas de READS_WINDOW_LONG_DAYS días
+export const POPULAR_GENRES = 4; // portada, por lecturas de READS_WINDOW_LONG_DAYS días
+export const NEW_CHAPTERS_PAGE_SIZE = 24; // novedades (GET /api/new-chapters): una tarjeta por obra
 
 // Textos del bloque 3 (contrato, D5), en puntos de código y sin espacios en los extremos (utils/text.ts).
 export const COMIC_TITLE_MAX = 100;
@@ -76,5 +79,19 @@ export const ILLUSTRATION_TAGS_MAX = 5; // de 0 a 5
 export const ILLUSTRATION_TAG_MIN = 2; // caracteres de cada etiqueta, ya normalizada
 export const ILLUSTRATION_TAG_MAX = 30;
 export const ILLUSTRATION_PENDING_MAX = 5; // pendientes de revisión por usuario
+export const ILLUSTRATION_QUERY_MAX = 100; // búsqueda del tablero, en puntos de código
 export const ILLUSTRATIONS_PAGE_SIZE = 24;
 export const ILLUSTRATION_TOP_TAGS = 30; // etiquetas más usadas que acompañan al tablero
+
+// Fichas de autor (1-dic): bio con la regla común de textos, enlaces https y páginas de la ficha pública.
+export const AUTHOR_BIO_MAX = 500;
+export const AUTHOR_LINK_MAX = 200;
+// Perfil ampliado (2-dic): «Sobre mí» de cada cuenta, con la regla común de textos (varias líneas).
+export const USER_ABOUT_MAX = 500;
+export const AUTHOR_PAGE_SIZE = 24; // obras e ilustraciones de /api/authors/:slug
+// Créditos de las obras de la plataforma: su ficha nace como editorial. La migración 011 repite la lista.
+export const PUBLISHER_CREDITS = ['KOMA Original', 'KOMA Originals'] as const;
+
+// Corazones y favoritos (1-dic): listas propias y límite por usuario de dar y quitar (RN-13).
+export const FAVORITES_PAGE_SIZE = 24;
+export const FAVORITES_PER_MINUTE = 60;

@@ -31,6 +31,25 @@ export const register = ({ email, password, displayName }: RegisterInput) =>
 export const logout = () => api.post<void>('/api/auth/logout');
 
 // Perfil (CU-23, contrato del bloque 3). Cambiar la contraseña trae la cookie nueva en la respuesta (RN-15).
-export const updateProfile = (displayName: string) => api.patch<{ user: UserDto }>('/api/me', { displayName });
+// Perfil ampliado (2-dic): ProfileDto de users.service.ts. avatarUrl es una URL firmada; '' en una red la borra.
+export interface ProfileDto {
+  avatarUrl: string | null;
+  about: string | null;
+  website: string | null;
+  instagram: string | null;
+  x: string | null;
+  youtube: string | null;
+  tiktok: string | null;
+}
+export type ProfileInput = { displayName: string } & Partial<Record<'about' | 'website' | 'instagram' | 'x' | 'youtube' | 'tiktok', string>>;
+
+export const getProfile = () => api.get<{ profile: ProfileDto }>('/api/me/profile');
+export const updateProfile = (input: ProfileInput) => api.patch<{ user: UserDto; profile: ProfileDto }>('/api/me', input);
+export function uploadAvatar(image: File) {
+  const form = new FormData();
+  form.append('image', image);
+  return api.put<{ profile: ProfileDto }>('/api/me/avatar', form);
+}
+export const deleteAvatar = () => api.delete<{ profile: ProfileDto }>('/api/me/avatar');
 export const changePassword = (currentPassword: string, newPassword: string) =>
   api.post<{ user: UserDto }>('/api/auth/password', { currentPassword, newPassword });

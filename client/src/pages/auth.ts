@@ -1,3 +1,4 @@
+import { bindPasswordToggle } from '../components/password-toggle.js';
 import { login, register } from '../services/auth.js';
 import { safeNext } from '../utils/redirect.js';
 import {
@@ -23,6 +24,7 @@ for (const link of document.querySelectorAll<HTMLAnchorElement>('a[data-keep-nex
 
 const loginForm = document.querySelector<HTMLFormElement>('#login-form');
 if (loginForm) {
+  bindPasswordToggle(loginForm);
   bindForm(loginForm, { email: emailProblem, password: currentPasswordProblem }, async (values) => {
     const result = await login({ email: values['email'] ?? '', password: values['password'] ?? '' });
     if (!result.ok) return failureOutcome(result.status, result.error);

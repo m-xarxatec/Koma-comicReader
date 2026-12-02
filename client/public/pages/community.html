@@ -16,18 +16,21 @@
   <link rel="stylesheet" href="/styles/components/mobile-nav.css">
   <link rel="stylesheet" href="/styles/components/site-footer.css">
   <link rel="stylesheet" href="/styles/components/breadcrumb.css">
-  <link rel="stylesheet" href="/styles/components/panel-card.css">
-  <link rel="stylesheet" href="/styles/components/status-badge.css">
   <link rel="stylesheet" href="/styles/components/catalog-pagination.css">
   <link rel="stylesheet" href="/styles/components/community-page.css">
+  <link rel="stylesheet" href="/styles/components/author-link.css">
+  <link rel="stylesheet" href="/styles/components/tag-filter.css">
   <link rel="stylesheet" href="/styles/components/illustration-board.css">
-  <link rel="stylesheet" href="/styles/components/confirm-dialog.css">
+  <link rel="stylesheet" href="/styles/components/favorite-button.css">
+  <link rel="stylesheet" href="/styles/components/floating-notice.css">
+  <link rel="stylesheet" href="/styles/components/share-dialog.css">
 </head>
 <body>
   <!-- @header -->
   <!-- /comunidad (CU-18 sin reto; RN-22): pública. pages/community.ts pinta el tablero con GET /api/illustrations y,
-       según la sesión (GET /api/me), muestra el formulario y «Mis ilustraciones» (D7). Sin JS queda la invitación a
-       entrar. El detalle de una ilustración es un diálogo modal, sin ruta propia (D8). -->
+       según la sesión (GET /api/me), el botón principal del panel de arriba: entrar, compartir (abre el formulario en
+       un diálogo modal) o, para el admin, su panel (D4). Sin JS queda la invitación a entrar. «Mis ilustraciones» está en
+       /perfil (D7, 1-dic). El detalle de una ilustración es un diálogo modal, sin ruta propia (D8). -->
   <main id="contenido" class="community container">
     <nav class="breadcrumb" aria-label="Ruta de navegación">
       <a class="breadcrumb__link" href="/">Inicio</a>
@@ -39,8 +42,16 @@
       <p class="eyebrow">Ilustraciones de los lectores</p>
       <h1 class="community__title">Comunidad</h1>
       <svg class="icon community__pencil" aria-hidden="true"><use href="/icons/sprite.svg#icon-pencil"></use></svg>
-      <p class="community__lead">Comparte tus dibujos y descubre los de otros lectores. Cada ilustración se revisa antes de publicarse.</p>
-      <a class="button button--primary community__board-link" href="#tablero">Ver tablero <svg class="icon icon--small" aria-hidden="true"><use href="/icons/sprite.svg#icon-arrow"></use></svg></a>
+      <p class="community__lead">Comparte tus dibujos y descubre arte que te inspire.</p>
+      <!-- Un solo botón visible: el de entrar (sin sesión, y sin JS) llega puesto; community.ts lo cambia al saber la
+           sesión. -->
+      <div class="community__actions" data-share-actions>
+        <a class="button button--primary button--large community__cta" href="/entrar?next=/comunidad" data-share-guest>Entra para compartir</a>
+        <button class="button button--primary button--large community__cta" type="button" aria-haspopup="dialog" aria-controls="share-dialog" data-share-open hidden><svg class="icon icon--small" aria-hidden="true"><use href="/icons/sprite.svg#icon-pencil"></use></svg> Compartir ilustración</button>
+        <a class="button button--primary button--large community__cta" href="/admin" data-share-admin hidden>Ir al panel de administración</a>
+      </div>
+      <!-- Aviso tras publicar, con el enlace a «Mis ilustraciones» (lo pone community.ts). -->
+      <p class="community__notice" role="status" data-share-status></p>
     </header>
 
     <!-- @discord-card -->
@@ -49,98 +60,22 @@
       <p class="community__message">Para ver las ilustraciones y compartir las tuyas necesitas activar JavaScript en tu navegador.</p>
     </noscript>
 
-    <div class="community__layout">
-      <div class="community__tools">
-        <section class="community__panel" id="compartir" aria-labelledby="share-title">
-          <h2 class="community__heading" id="share-title">Comparte una ilustración</h2>
-          <!-- Sin sesión (y sin JS): invitación a entrar, con vuelta a esta página. -->
-          <div class="community__guest" data-share-guest>
-            <p class="panel-card__text">Con una cuenta puedes publicar tus ilustraciones en el tablero.</p>
-            <div class="panel-card__actions">
-              <a class="button button--primary" href="/entrar?next=/comunidad">Entra para compartir</a>
-            </div>
-          </div>
-
-          <!-- Un administrador no publica (D4): revisa. -->
-          <div class="community__guest" data-share-admin hidden>
-            <p class="panel-card__text">Un administrador no publica ilustraciones: las revisa.</p>
-            <div class="panel-card__actions">
-              <a class="button button--outline" href="/admin">Ir al panel de administración</a>
-            </div>
-          </div>
-
-          <details class="community__fold community__fold--share">
-            <summary class="community__toggle community__toggle--primary">Opciones de publicación</summary>
-            <div class="community__fold-body">
-              <!-- Publicar (D2–D6): nace pendiente de revisión. multipart/form-data por api.ts; method="post" para que sin JS
-                   nada acabe en la URL. -->
-              <form class="form panel-card__form" id="share-form" method="post" enctype="multipart/form-data" data-share-form hidden>
-                <p class="panel-card__text">La revisará un administrador antes de publicarla. Puedes tener hasta 5 pendientes de revisión.</p>
-                <div class="form__field">
-                  <label class="form__label" for="share-image">Imagen</label>
-                  <input class="form__input form__file" id="share-image" name="image" type="file" accept="image/png,image/jpeg,image/webp" required aria-describedby="share-image-hint share-image-error">
-                  <p class="form__hint" id="share-image-hint">JPEG, PNG o WebP, hasta 5 MB.</p>
-                  <p class="form__error" id="share-image-error" hidden></p>
-                </div>
-                <div class="form__field">
-                  <label class="form__label" for="share-title-input">Título</label>
-                  <input class="form__input" id="share-title-input" name="title" type="text" autocomplete="off" required aria-describedby="share-title-hint share-title-input-error">
-                  <p class="form__hint" id="share-title-hint">Hasta 100 caracteres.</p>
-                  <p class="form__error" id="share-title-input-error" hidden></p>
-                </div>
-                <div class="form__field">
-                  <label class="form__label" for="share-description">Descripción (opcional)</label>
-                  <textarea class="form__input form__textarea" id="share-description" name="description" rows="3" aria-describedby="share-description-hint share-description-error"></textarea>
-                  <p class="form__hint" id="share-description-hint">Hasta 500 caracteres.</p>
-                  <p class="form__error" id="share-description-error" hidden></p>
-                </div>
-                <div class="form__field">
-                  <label class="form__label" for="share-tags">Etiquetas (opcional)</label>
-                  <input class="form__input" id="share-tags" name="tags" type="text" autocomplete="off" aria-describedby="share-tags-hint share-tags-error">
-                  <p class="form__hint" id="share-tags-hint">Hasta 5, separadas por comas: acuarela, fan-art, personajes.</p>
-                  <p class="form__error" id="share-tags-error" hidden></p>
-                </div>
-                <p class="form__error form__error--form" data-form-error role="alert" hidden></p>
-                <div class="panel-card__actions">
-                  <button class="button button--primary" type="submit" disabled data-needs-js>Enviar a revisión</button>
-                </div>
-              </form>
-            </div>
-          </details>
-          <p class="form__status community__status" role="status" data-share-status></p>
-        </section>
-
-        <!-- D7: las del usuario, con su estado; sin las retiradas. Solo con sesión. -->
-        <section class="community__panel" id="mis-ilustraciones" aria-labelledby="mine-title" hidden>
-          <h2 class="community__heading" id="mine-title" tabindex="-1">Mis ilustraciones</h2>
-          <details class="community__fold community__fold--mine">
-            <summary class="community__toggle">Ver mis envíos</summary>
-            <div class="community__fold-body">
-              <ul class="own-illustration__list" data-mine-list></ul>
-              <nav class="catalog-pagination" aria-label="Páginas de mis ilustraciones" data-mine-pagination hidden></nav>
-            </div>
-          </details>
-          <p class="form__status community__status" role="status" data-mine-status></p>
-          <p class="community__message" data-mine-message></p>
-        </section>
+    <section class="community__section" id="tablero" aria-labelledby="board-title">
+      <h2 class="community__heading" id="board-title">Tablero</h2>
+      <nav class="tag-filter" aria-label="Etiquetas populares" data-board-tags hidden></nav>
+      <p class="community__count" role="status" data-board-status></p>
+      <p class="community__message" role="status" data-board-message></p>
+      <button class="button button--outline community__retry" type="button" data-board-retry hidden>Reintentar</button>
+      <div class="community__filters">
+        <a class="button button--outline" href="/comunidad#tablero" data-board-clear hidden>Quitar búsqueda</a>
+        <a class="button button--outline" href="/comunidad#tablero" data-board-all hidden>Ver todas</a>
       </div>
+      <ul class="illustration-board" data-board-list></ul>
+      <nav class="catalog-pagination" aria-label="Páginas del tablero" data-board-pagination hidden></nav>
+    </section>
 
-      <section class="community__section" id="tablero" aria-labelledby="board-title">
-        <div class="community__board-head">
-          <h2 class="community__heading" id="board-title">Tablero</h2>
-          <details class="community__fold community__fold--filters">
-            <summary class="community__toggle">Filtrar por etiqueta</summary>
-            <nav class="tag-filter community__fold-body" aria-label="Filtrar por etiqueta" data-board-tags hidden></nav>
-          </details>
-        </div>
-        <p class="community__count" role="status" data-board-status></p>
-        <p class="community__message" data-board-message></p>
-        <ul class="illustration-board" data-board-list></ul>
-        <nav class="catalog-pagination" aria-label="Páginas del tablero" data-board-pagination hidden></nav>
-      </section>
-    </div>
-
-    <!-- Detalle de una ilustración (D8): sin ruta ni Open Graph. La imagen y los textos los pone community.ts. -->
+    <!-- Detalle de una ilustración (D8): sin ruta ni Open Graph. La imagen y los textos los pone
+         components/illustration-detail.ts. -->
     <dialog class="illustration-detail" id="illustration-detail" aria-labelledby="illustration-detail-title">
       <form class="illustration-detail__bar" method="dialog">
         <h2 class="illustration-detail__title" id="illustration-detail-title"></h2>
@@ -150,21 +85,48 @@
         <img class="illustration-detail__image" alt="" data-detail-image>
         <div class="illustration-detail__info">
           <p class="illustration-detail__meta" data-detail-meta></p>
+          <div data-detail-favorite></div>
           <p class="illustration-detail__description" data-detail-description></p>
           <ul class="illustration-detail__tags" aria-label="Etiquetas" data-detail-tags></ul>
         </div>
       </div>
     </dialog>
 
-    <!-- Confirmación de la retirada: el diálogo común (components/confirm-dialog.ts, D2), que pone el título y el
-         texto. method="dialog": no envía nada al servidor. -->
-    <dialog class="confirm-dialog" id="confirm-dialog" aria-labelledby="confirm-dialog-title" aria-describedby="confirm-dialog-text">
-      <form class="form confirm-dialog__form" method="dialog">
-        <h2 class="confirm-dialog__title" id="confirm-dialog-title"></h2>
-        <p class="confirm-dialog__text" id="confirm-dialog-text"></p>
-        <div class="confirm-dialog__actions">
-          <button class="button button--outline" type="button" data-confirm-dialog-cancel>Cancelar</button>
-          <button class="button button--primary" type="submit" value="confirm" data-confirm-dialog-confirm>Confirmar</button>
+    <!-- Publicar (D2–D6), en un diálogo modal que abre «Compartir ilustración»: nace pendiente de revisión.
+         multipart/form-data por api.ts; method="post" para que sin JS nada acabe en la URL. Oculto hasta saber la
+         sesión; Escape y «Cancelar» cierran, salvo durante el envío. -->
+    <dialog class="share-dialog" id="share-dialog" aria-labelledby="share-dialog-title">
+      <form class="form share-dialog__form" id="share-form" method="post" enctype="multipart/form-data" data-share-form hidden>
+        <h2 class="share-dialog__title" id="share-dialog-title">Compartir ilustración</h2>
+        <p class="share-dialog__text">La revisará un administrador antes de publicarla. Puedes tener hasta 5 pendientes de revisión.</p>
+        <div class="form__field">
+          <label class="form__label" for="share-image">Imagen</label>
+          <input class="form__input form__file" id="share-image" name="image" type="file" accept="image/png,image/jpeg,image/webp" required aria-describedby="share-image-hint share-image-error">
+          <p class="form__hint" id="share-image-hint">JPEG, PNG o WebP, hasta 5 MB.</p>
+          <p class="form__error" id="share-image-error" hidden></p>
+        </div>
+        <div class="form__field">
+          <label class="form__label" for="share-title-input">Título</label>
+          <input class="form__input" id="share-title-input" name="title" type="text" autocomplete="off" required aria-describedby="share-title-hint share-title-input-error">
+          <p class="form__hint" id="share-title-hint">Hasta 100 caracteres.</p>
+          <p class="form__error" id="share-title-input-error" hidden></p>
+        </div>
+        <div class="form__field">
+          <label class="form__label" for="share-description">Descripción (opcional)</label>
+          <textarea class="form__input form__textarea" id="share-description" name="description" rows="3" aria-describedby="share-description-hint share-description-error"></textarea>
+          <p class="form__hint" id="share-description-hint">Hasta 500 caracteres.</p>
+          <p class="form__error" id="share-description-error" hidden></p>
+        </div>
+        <div class="form__field">
+          <label class="form__label" for="share-tags">Etiquetas (opcional)</label>
+          <input class="form__input" id="share-tags" name="tags" type="text" autocomplete="off" aria-describedby="share-tags-hint share-tags-error">
+          <p class="form__hint" id="share-tags-hint">Hasta 5, separadas por comas: acuarela, fan-art, personajes.</p>
+          <p class="form__error" id="share-tags-error" hidden></p>
+        </div>
+        <p class="form__error form__error--form" data-form-error role="alert" hidden></p>
+        <div class="share-dialog__actions">
+          <button class="button button--outline" type="button" data-share-cancel>Cancelar</button>
+          <button class="button button--primary" type="submit" disabled data-needs-js>Enviar a revisión</button>
         </div>
       </form>
     </dialog>

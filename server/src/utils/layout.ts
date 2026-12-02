@@ -1,3 +1,4 @@
+import { ILLUSTRATION_QUERY_MAX } from '../config/limits.js';
 import { escapeHtml, fillTemplate } from './html.js';
 
 // Cabecera, pie y navegación comunes, en un solo sitio. Las plantillas de client/public (pages/ y errors/)
@@ -29,12 +30,12 @@ interface NavItem {
   isCurrent: (path: string) => boolean;
 }
 
-// Solo rutas del plan que ya existen. Explorar lleva al catálogo de la portada (no hay /explorar). "Crear" sale para
+// Solo rutas del plan que ya existen. Explorar lleva a /catalogo (1-dic). "Crear" sale para
 // todos y lo resuelve el servidor en /crear: el autor va a /autor, quien no lo es ve "¿Aún no eres creador?" y el
 // invitado pasa antes por el login. Funciona sin JS.
 const NAV: readonly NavItem[] = [
   { href: '/', label: 'Inicio', icon: 'home', isCurrent: (path) => path === '/' },
-  { href: '/#catalogo', label: 'Explorar', icon: 'compass', isCurrent: () => false },
+  { href: '/catalogo', label: 'Explorar', icon: 'compass', isCurrent: (path) => path === '/catalogo' },
   // Bloque 6 (D10): las dos tienen página.
   { href: '/comunidad', label: 'Comunidad', icon: 'users', isCurrent: (path) => path === '/comunidad' },
   { href: '/tutoriales', label: 'Tutoriales', icon: 'cap', isCurrent: (path) => path === '/tutoriales' },
@@ -53,7 +54,37 @@ function navLinks(path: string, linkClass: string, activeClass: string): string 
   }).join('\n        ');
 }
 
-function siteHeader(path: string): string {
+interface SiteSearch {
+  action: string;
+  id: string;
+  label: string;
+  placeholder: string;
+  maxLength?: number; // lo que admite su API: lo que pasa no se puede escribir
+}
+
+// Buscador de la cabecera (2-dic): depende de la página y solo lo llevan estas rutas; envía a `action`.
+const COMIC_SEARCH: SiteSearch = { action: '/catalogo', id: 'buscar-comics', label: 'Buscar cómics, autores o géneros', placeholder: 'Buscar cómics, autores, géneros...' };
+const SEARCHES: ReadonlyMap<string, SiteSearch> = new Map([
+  ['/', COMIC_SEARCH],
+  ['/catalogo', COMIC_SEARCH],
+  ['/comunidad', { action: '/comunidad', id: 'buscar-ilustraciones', label: 'Buscar ilustraciones…', placeholder: 'Buscar ilustraciones…', maxLength: ILLUSTRATION_QUERY_MAX }],
+  ['/tutoriales', { action: '/tutoriales', id: 'buscar-tutoriales', label: 'Buscar tutoriales…', placeholder: 'Buscar tutoriales…' }],
+]);
+
+// Lo buscado nunca se inyecta aquí: en /comunidad y /tutoriales lo pone su módulo desde la URL.
+function siteSearch(path: string): string {
+  const search = SEARCHES.get(path);
+  if (!search) return '';
+  return `
+      <form class="site-search" role="search" action="${search.action}" method="get">
+        <label class="visually-hidden" for="${search.id}">${search.label}</label>
+        ${icon('search', 'icon site-search__icon')}
+        <input class="site-search__input" id="${search.id}" name="q" type="search" placeholder="${search.placeholder}" autocomplete="off"${search.maxLength ? ` maxlength="${search.maxLength}"` : ''}>
+        <button class="site-search__submit" type="submit" aria-label="Buscar">${icon('arrow')}</button>
+      </form>`;
+}
+
+function siteHeader(path: string, withSearch: boolean): string {
   return `<a class="skip-link" href="#contenido">Saltar al contenido</a>
   <header class="site-header">
     <div class="site-header__inner container">
@@ -62,13 +93,7 @@ function siteHeader(path: string): string {
       </a>
       <nav class="site-nav" aria-label="Navegación principal">
         ${navLinks(path, 'site-nav__link', 'site-nav__link--active')}
-      </nav>
-      <form class="site-search" role="search" action="/" method="get">
-        <label class="visually-hidden" for="buscar-comics">Buscar cómics, autores o géneros</label>
-        ${icon('search', 'icon site-search__icon')}
-        <input class="site-search__input" id="buscar-comics" name="q" type="search" placeholder="Buscar cómics, autores, géneros..." autocomplete="off">
-        <button class="site-search__submit" type="submit" aria-label="Buscar">${icon('arrow')}</button>
-      </form>
+      </nav>${withSearch ? siteSearch(path) : ''}
       <div class="site-header__account" data-account>
         <a class="site-header__premium" href="/premium" aria-label="Premium" data-premium-link${path === '/premium' ? ' aria-current="page"' : ''}>${icon('crown')}<span class="site-header__premium-label">Premium</span></a>
         <a class="button button--outline site-header__login" href="/entrar" data-login-link>Entrar</a>
@@ -117,16 +142,17 @@ function discordCard(discordUrl: string | null): string {
 
 // `path` es la ruta de la petición (req.path): marca con aria-current el enlace de la página actual.
 // `discordUrl`: DISCORD_INVITE_URL ya validada, o null sin ella.
-export function applyLayout(template: string, path = '', discordUrl: string | null = null): string {
+// `withSearch`: false en las páginas de error, que no llevan buscador aunque su ruta lo tenga.
+export function applyLayout(template: string, path = '', discordUrl: string | null = null, withSearch = true): string {
   return template
     .replaceAll(HEAD_MARKER, SITE_HEAD)
-    .replaceAll(HEADER_MARKER, siteHeader(path))
+    .replaceAll(HEADER_MARKER, siteHeader(path, withSearch))
     .replaceAll(FOOTER_MARKER, siteFooter(path, discordUrl))
     .replaceAll(COMMUNITY_MARKER, communityLink())
     .replaceAll(DISCORD_CARD_MARKER, discordCard(discordUrl));
 }
 
 // Cabecera, pie y navegación, y después los valores ({{clave}}), siempre escapados.
-export function renderTemplate(template: string, values: Readonly<Record<string, string>>, path = '', discordUrl: string | null = null): string {
-  return fillTemplate(applyLayout(template, path, discordUrl), values);
+export function renderTemplate(template: string, values: Readonly<Record<string, string>>, path = '', discordUrl: string | null = null, withSearch = true): string {
+  return fillTemplate(applyLayout(template, path, discordUrl, withSearch), values);
 }

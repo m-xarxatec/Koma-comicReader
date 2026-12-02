@@ -20,7 +20,8 @@
 <body>
   <!-- @header -->
   <!-- /tutoriales (CU-42): pública. La lista llega de GET /api/tutorials y pages/tutorials.ts crea cada reproductor
-       con la API del DOM (YouTube sin cookies o, en la demo sin internet, el archivo local). -->
+       con la API del DOM (YouTube sin cookies o, en la demo sin internet, el archivo local). El buscador de la
+       cabecera filtra la lista sin recargar. -->
   <main id="contenido" class="tutorials container">
     <nav class="breadcrumb" aria-label="Ruta de navegación">
       <a class="breadcrumb__link" href="/">Inicio</a>
@@ -38,6 +39,7 @@
     <noscript>
       <p class="tutorials__status">Para ver los tutoriales necesitas activar JavaScript en tu navegador.</p>
     </noscript>
+    <button class="button button--outline" type="button" data-tutorials-clear hidden>Ver todos</button>
     <ul class="tutorials__list" data-tutorials-list hidden></ul>
     <!-- Visor modal (tutorials.ts lo abre con showModal y le pone el reproductor; al cerrarse, lo quita). -->
     <dialog class="tutorial-viewer" id="tutorial-viewer" aria-labelledby="tutorial-viewer-title">

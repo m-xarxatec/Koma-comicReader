@@ -3,7 +3,7 @@ COMICS-INBOX · obras para importar a Koma
 
 Copia aquí tus obras: una carpeta (o un .cbz/.zip) por obra. El script tools/import_comics.py las
 revisa, las prepara en content/ y las sube a la web con «npm run content:import».
-Esta carpeta la ignora git (salvo este archivo): tus obras no se suben al repositorio.
+Esta carpeta la ignora git (salvo este archivo y LEEME_ILUSTRACIONES.txt): tus obras no se suben al repositorio.
 
 
 1. DOS EQUIPOS, LOS DOS EN NATIVO (SIN DOCKER)
@@ -24,7 +24,8 @@ Esta carpeta la ignora git (salvo este archivo): tus obras no se suben al reposi
     npm run migrate     (crea las tablas)
     npm run seed        (cuentas demo y etiquetas base)
   Requisito: Python 3.10 o más reciente (no hace falta instalar nada con pip). Para importar no hace
-  falta arrancar la web. Si falta compilar, el script ejecuta «npm run build».
+  falta arrancar la web. El script compila siempre antes de importar («npm run build»).
+  En Linux, «python3» en lugar de «python», y la BD es la de Docker: docs/comandos.md, apartado 2.1.
 
 
 2. USO (siempre desde la raíz del repositorio)
@@ -81,7 +82,7 @@ Esta carpeta la ignora git (salvo este archivo): tus obras no se suben al reposi
         Aviso: violencia leve
     Etiquetas existentes: fantasia, aventura, comedia, drama, horror (Terror), misterio, romance,
     ciencia-ficcion, magia, psicologico, sobrenatural, slice-of-life. Si pones otra, pregunta si crearla.
-  - Imágenes: JPG, PNG o WebP; 5 MB como mucho y 60 por capítulo (RN-10). Un capítulo con un GIF, una
+  - Imágenes: JPG, PNG o WebP; 5 MB como mucho y 150 por capítulo (RN-10). Un capítulo con un GIF, una
     imagen rota o demasiado grande se omite con su motivo, y el resto sigue.
   - Otros archivos (.txt, .psd, Thumbs.db…) se ignoran.
 

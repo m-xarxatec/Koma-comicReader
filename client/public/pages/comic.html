@@ -28,10 +28,13 @@
   <link rel="stylesheet" href="/styles/components/site-footer.css">
   <link rel="stylesheet" href="/styles/components/work-page.css">
   <link rel="stylesheet" href="/styles/components/breadcrumb.css">
+  <link rel="stylesheet" href="/styles/components/author-link.css">
   <link rel="stylesheet" href="/styles/components/work-detail.css">
   <link rel="stylesheet" href="/styles/components/content-warning.css">
   <link rel="stylesheet" href="/styles/components/chapter-list.css">
   <link rel="stylesheet" href="/styles/components/reading-info.css">
+  <link rel="stylesheet" href="/styles/components/favorite-button.css">
+  <link rel="stylesheet" href="/styles/components/floating-notice.css">
   <script type="module" src="/js/pages/comic.js"></script>
 </head>
 <body>
@@ -42,7 +45,7 @@
     <nav class="breadcrumb" aria-label="Ruta de navegación">
       <a class="breadcrumb__link" href="/">Inicio</a>
       <span class="breadcrumb__separator" aria-hidden="true">/</span>
-      <a class="breadcrumb__link" href="/#catalogo">Explorar</a>
+      <a class="breadcrumb__link" href="/catalogo">Explorar</a>
       <span class="breadcrumb__separator" aria-hidden="true">/</span>
       <span class="breadcrumb__current" aria-current="page">{{title}}</span>
     </nav>
@@ -69,7 +72,8 @@
           </div>
         </aside>
 
-        <div class="work-detail__actions">
+        <!-- comic.ts añade el corazón (no en la vista previa de una obra pendiente). -->
+        <div class="work-detail__actions" id="work-actions">
           <a class="button button--primary button--large" id="work-read" href="#capitulos" hidden><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#icon-book"/></svg> <span id="work-read-label">Leer capítulo 1</span></a>
           <a class="button button--outline button--large" href="#capitulos">Ver capítulos</a>
         </div>

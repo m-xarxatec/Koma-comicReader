@@ -63,7 +63,6 @@
 
 .hero__art {
   min-height: var(--home-hero-min-height);
-  background: var(--gradient-home-cover-violet);
 }
 
 /* D6: la imagen la pone el token; se sustituye el archivo sin tocar código. contain: es una ilustración vertical
@@ -72,33 +71,51 @@
   background: var(--image-home-hero) center / contain no-repeat;
 }
 
+/* Portada de una obra: sin caja, como la mascota; entera, flotando sobre el degradado del hero, con su halo. El tamaño
+   sale de la propia imagen (no todas son 2:3) y así el redondeo y la sombra siguen su borde. overflow: la sombra no se
+   corta en la línea de los controles; la recorta el hero. Dos clases: .home-cover (home-cover.css) se carga después. */
+.hero__art.home-cover {
+  container-type: inline-size; /* la reserva se mide con cqi: 2:3 sin salirse ni por ancho ni por alto */
+  overflow: visible;
+}
+
+.hero__art .home-cover__image,
+.hero__art.home-cover::before {
+  position: absolute;
+  inset: var(--home-hero-cover-inset);
+  width: auto;
+  max-width: calc(100% - var(--home-hero-cover-inline));
+  height: auto;
+  max-height: calc(100% - 2 * var(--home-hero-cover-gap));
+  margin: auto;
+  border: var(--border-width) solid var(--color-home-hero-cover-edge);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-home-hero-cover);
+}
+
+/* Reserva (sin portada o con la carga fallida): la inicial impresa en una portada dibujada, con el mismo trato. Con
+   imagen no se pinta, para que no asome detrás. */
+.hero__art.home-cover::before {
+  height: min(100% - 2 * var(--home-hero-cover-gap), (100cqi - var(--home-hero-cover-inline)) / (var(--cover-ratio)));
+  aspect-ratio: var(--cover-ratio);
+  background: var(--home-cover-lines), var(--gradient-home-cover-violet);
+}
+
+.hero__art:has(.home-cover__image)::before {
+  display: none;
+}
+
 .hero__controls {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
+  justify-content: center;
   order: 1; /* en el DOM va antes de las diapositivas, para tabular primero (APG) */
   padding: 0 var(--home-hero-padding) var(--space-2);
 }
 
-.hero__pause {
-  min-height: var(--touch-target);
-  padding: var(--space-1) var(--space-3);
-  border: var(--border-width) solid var(--color-border-strong);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-bold);
-  cursor: pointer;
-}
-
-.hero__pause:hover {
-  border-color: var(--color-secondary);
-}
-
 .hero__dots {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
 }
 
 /* Área táctil de 44 px con un punto pequeño dentro. */
@@ -133,6 +150,11 @@
 }
 
 @media (min-width: 40rem) {
+  .hero {
+    --home-hero-cover-inset: var(--home-hero-cover-gap);
+    --home-hero-cover-inline: calc(2 * var(--home-hero-cover-gap));
+  }
+
   .hero__slide {
     min-height: var(--home-hero-min-height-medium);
   }

@@ -1,5 +1,6 @@
 import dgram from 'node:dgram';
 import os from 'node:os';
+import { DEMO_MDNS_HOST } from '../utils/origin.js';
 
 // Respondedor mDNS de la demo en Windows (docs/comandos.md, apartado 10.12; solo local): anuncia «koma.local» en la
 // red del portátil para que los móviles de la misma wifi entren por http://koma.local. Windows solo anuncia su propio
@@ -152,4 +153,4 @@ function main(name: string): void {
   setInterval(join, 10_000).unref(); // si cambia la red (otra wifi), se une también a ella
 }
 
-if (import.meta.main) main((process.argv[2] ?? 'koma.local').toLowerCase());
+if (import.meta.main) main((process.argv[2] ?? DEMO_MDNS_HOST).toLowerCase());

@@ -1,0 +1,124 @@
+/* Ajustes de /perfil (2-dic): filas plegables como en una red social. Cada fila: botón (icono, título, resumen, flecha) y
+   un panel con su formulario. Sin JS, las filas se ven abiertas; profile.ts pone data-ready y pliega todas. */
+.settings-list {
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.settings-row {
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.settings-row__heading {
+  margin: 0;
+  font-size: inherit;
+}
+
+.settings-row__trigger {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "icon title chevron"
+    "icon summary chevron";
+  align-items: center;
+  column-gap: var(--space-3);
+  width: 100%;
+  min-height: var(--touch-target);
+  padding: var(--space-3) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--duration-fast);
+}
+
+.settings-row__trigger:hover,
+.settings-row__trigger[aria-expanded="true"] {
+  background-color: var(--color-surface-soft);
+}
+
+.settings-row__icon {
+  grid-area: icon;
+  color: var(--color-secondary);
+}
+
+.settings-row__title {
+  grid-area: title;
+  font-weight: var(--font-weight-semibold);
+}
+
+.settings-row__summary {
+  grid-area: summary;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: var(--space-2);
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.settings-row__avatar {
+  width: var(--settings-row-avatar-size);
+  height: var(--settings-row-avatar-size);
+  flex: 0 0 auto;
+}
+
+.settings-row__networks {
+  display: inline-flex;
+  gap: var(--space-2);
+}
+
+.settings-row__chevron {
+  grid-area: chevron;
+  color: var(--color-text-muted);
+  transition: transform var(--duration-settings);
+}
+
+.settings-row__trigger[aria-expanded="true"] .settings-row__chevron {
+  transform: rotate(90deg);
+}
+
+.settings-row__inner {
+  min-height: 0;
+  padding: 0 var(--space-2);
+}
+
+/* El aire de abajo va como margen del formulario: con el panel plegado (0fr) se recorta con el resto. */
+.settings-row__inner > :last-child {
+  margin-bottom: var(--space-4);
+}
+
+/* Plegado y desplegado: la fila de la rejilla pasa de 0fr a 1fr; cerrado, el contenido no se enfoca ni se lee. */
+.settings-list[data-ready] .settings-row__panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows var(--duration-settings), visibility 0s var(--duration-settings);
+}
+
+.settings-list[data-ready] .settings-row__inner {
+  overflow: hidden;
+}
+
+.settings-list[data-ready] .settings-row--open .settings-row__panel {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition: grid-template-rows var(--duration-settings), visibility 0s;
+}
+
+@media (min-width: 40rem) {
+  .settings-row__trigger {
+    grid-template-columns: auto var(--settings-row-title-width) minmax(0, 1fr) auto;
+    grid-template-areas: "icon title summary chevron";
+    padding-inline: var(--space-3);
+  }
+
+  .settings-row__inner {
+    padding-inline: var(--space-3);
+  }
+}

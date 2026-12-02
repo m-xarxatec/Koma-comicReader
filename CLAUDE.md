@@ -2,9 +2,9 @@
 
 ## Proyecto
 
-**Koma**: plataforma de cómics estilo webtoon. MVP de punta a punta: un visitante encuentra una obra, la lee con límites según su rol, comenta una viñeta, paga premium en modo prueba, y un admin aprueba contenido y audita cada acción sensible. Especificaciones completas en `docs/`. Funciones congeladas el 25-nov; entrega el 30-nov (`docs/plan_mvp.md`, «Calendario»).
+**Koma**: plataforma de cómics estilo webtoon. MVP de punta a punta: un visitante encuentra una obra, la lee con límites según su rol, comenta una viñeta, paga premium en modo prueba, y un admin aprueba contenido y audita cada acción sensible. Especificaciones completas en `docs/`. Funciones congeladas el 25-nov; entrega el 3-dic (`docs/plan_mvp.md`, «Calendario»).
 
-- Bloque actual: **Pulido (hasta el 24 nov)**, con el bloque 6 cerrado el 18-nov. De Codex, integrados en `develop`: E3 (estudio del autor) y, de E4, `/comunidad`, portada, perfil, ficha, lector, tutoriales y el admin (18 y 19-nov, revisados con `frontend` y `auditor`); Codex sigue en `diseno-final` (carpeta `../koma-codex`). E2 lo hizo la IA de este repositorio el 20-nov. Quedan de E4 cabecera, pie, auth y errores, hasta el 24, y la actividad simulada (idea 24) antes de la demo. Después, **7 · Pruebas y demo (26 – 30 nov)**, con la congelación el 25. Todo en `docs/plan_mvp.md`, «Pulido» y «Calendario». Actualizar esta línea al cambiar de bloque (calendario en `docs/plan_mvp.md`).
+- Bloque actual: **Pulido visual y contenido (1 – 2 dic)**, con la entrega el jueves 3-dic. Todo **solo en local**, PC y portátil: nada se despliega ni se sube online hasta que el desarrollador lo dé por bueno. E1, E2 y E3 cerrados; de E4, todo menos cabecera, pie, auth y errores, que se quedan como están por falta de tiempo (1-dic). Sin funciones nuevas (congeladas el 25-nov). Todo en `docs/plan_mvp.md`, «Pulido» y «Calendario». Actualizar esta línea al cambiar de bloque.
 - Stack: Node 24 LTS, Express 5, TypeScript estricto sin any (ESM, module: NodeNext), PostgreSQL con SQL a mano (`pg`), zod 4, HTML/CSS/TS sin frameworks. Un solo `package.json` en la raíz (`"type": "module"`, `engines.node: ">=24.2 <25"`: `import.meta.main` exige 24.2).
 - Reglas por carpeta: `client/CLAUDE.md` (HTML, CSS y TS del cliente) y `server/CLAUDE.md` (recorrido de una petición, convenciones y trampas del servidor). Claude Code los carga al leer archivos de su carpeta; antes de tocar una carpeta, lee su `CLAUDE.md`.
 
@@ -17,7 +17,7 @@
 | `npm run build` / `npm run typecheck` | `tsc -b` (raíz con referencias a `server/` y `client/`); compilar es comprobar tipos |
 | `npm start` · `npm run migrate` | `node server/dist/server.js` (online; aplica migraciones al arrancar) · solo las migraciones pendientes |
 | `npm run seed` · `npm run content:import` (y `seed:online` · `content:import:online`) | Cuentas demo, etiquetas base, anuncios y `settings` · importa `content/` (RN-18; requiere `migrate`; `-- --replace <slug>:<n>,…` retira y reimporta capítulos). `:online` se ejecuta desde local hacia Neon + R2 con `--env-file=.env.online` (ignorado por git y Docker) e imprime al empezar el host de la BD y `STORAGE_DRIVER` |
-| `python tools/import_comics.py` (`--simular`, `--sin-importar`, `--si`, `--autor`, `--adultos`; tras `--`, argumentos de `content:import`) | Herramienta local (Python, solo biblioteca estándar): lee `comics-inbox/` (capítulos por patrón, orden natural de páginas, portada, ficha o preguntas), deja cada obra en `content/` con el formato de RN-18 y ejecuta `npm run content:import`. Las +18 (nombre, carpeta `+18`, ficha o `--adultos`, con confirmación) se apartan en `content-adultos/` sin importarse (RN-17, fase 3). Tests: `python -m unittest discover -s tools -p "test_*.py"` |
+| `python tools/import_comics.py` (en Linux, `python3`; `--simular`, `--sin-importar`, `--si`, `--autor`, `--adultos`; tras `--`, argumentos de `content:import`) | Herramienta local (Python, solo biblioteca estándar): lee `comics-inbox/` (capítulos por patrón, orden natural de páginas, portada, ficha o preguntas), deja cada obra en `content/` con el formato de RN-18 y ejecuta `npm run build` y `npm run content:import`. Las +18 (nombre, carpeta `+18`, ficha o `--adultos`, con confirmación) se apartan en `content-adultos/` sin importarse (RN-17, fase 3). Tests: `python -m unittest discover -s tools -p "test_*.py"` |
 | `npm run ilustraciones` (`-- --simular`, `--sin-aprobar`, `--dejar-pendientes N`, `--url`) | Lanza `tools/import_illustrations.py` (Python) con las contraseñas del seed cargadas como en `demo:data`: publica `comics-inbox/ilustraciones/` en el tablero por la API con la app arrancada (RN-22), con las cuentas `ilustrador1…10@demo.test` de `demo:data`: una por autor (del nombre del archivo o de la ficha, con su nombre visible) y el resto repartido; etiquetas preguntadas si faltan; la aprueba el admin (salvo `pendientes/`). Guía paso a paso: `comics-inbox/LEEME_ILUSTRACIONES.txt` |
 | `npm run demo:data` · `npm run demo:activity` (y `demo:activity:online -- --confirm <host>`) | Datos de demostración para el panel del autor (obras, lecturas y comentarios) y las 10 cuentas `ilustrador*@demo.test` de `import_illustrations.py` (solo esas, sin obras: `npm run demo:ilustradores`); solo BD local: aborta si no lo es · una pasada de la actividad simulada (idea 24) por la API, con la app arrancada; `-- --fast` solo en local |
 | `npm run demo:mdns` | Anuncia `koma.local` en la red del portátil (respondedor mDNS, solo local; para la demo en Windows sin Docker, `docs/comandos.md`, apartado 10.12) |
@@ -41,11 +41,11 @@
 ├── CLAUDE.md · client/CLAUDE.md · server/CLAUDE.md   # reglas comunes · del cliente · del servidor (se cargan al leer archivos de su carpeta)
 ├── server/src/
 │   ├── app.ts · server.ts      # server.ts → server/dist/server.js
-│   ├── modules/                # auth, users, comics, chapters, reading (RN-01–03, anuncios), comments, illustrations (RN-22), payments, audit, admin
+│   ├── modules/                # auth, users, comics, chapters, reading (RN-01–03, anuncios), comments, illustrations (RN-22), authors (fichas de autor), favorites (corazones y favoritos), payments, audit, admin
 │   │   └── auth/permissions.ts # ÚNICO archivo con las reglas de permisos
 │   ├── middlewares/            # request-id, trailing-slash, auth, roles, rate-limit, validate, upload, csrf, error-handler
 │   ├── integrations/           # misma interfaz por driver: storage (local | r2), payments (fake | stripe)
-│   ├── db/                     # pool.ts (pool, withTransaction, Queryable), migrations/ (001_users … 010_illustrations)
+│   ├── db/                     # pool.ts (pool, withTransaction, Queryable), migrations/ (001_users … 012_favorites)
 │   ├── scripts/                # migrate.ts, seed.ts, import-content.ts, reset-test-db.ts, demo-data.ts, demo-guard.ts, demo-png.ts y demo-mdns.ts (solo local), demo-activity.ts, demo-activity-guard.ts y demo-activity-plan.ts (actividad simulada, idea 24)
 │   ├── config/                 # env.ts (valida variables con zod al arrancar; si falta una, termina), paths.ts, limits.ts (valores fijos del plan), tutorials.ts (lista de vídeos, CU-42)
 │   ├── utils/                  # logger.ts (una línea JSON por evento), app-error.ts, html.ts (escapeHtml, fillTemplate), origin.ts (CSRF), password.ts (RN-12), page.ts (sendPage), layout.ts (head, cabecera y pie), redirect.ts (next), image.ts (firma y medidas de imagen), signing.ts (HMAC por uso), text.ts (regla común de textos), open-graph.ts (meta Open Graph), tutorials.ts (lista con respaldo local y `/videos`)
@@ -53,12 +53,12 @@
 ├── client/
 │   ├── public/                 # pages/<página>.html, errors/<código>.html, styles/ (variables.css, layers.css, base.css, components/), icons/ (favicon.svg, sprite.svg, logo, ilustraciones de error, mascota de premium, banner del hero (`koma-hero.webp`), imagen Open Graph (`koma-og.png`) y `tutorials/<id>.webp`, la portada de cada vídeo de Tutoriales, 640 × 360, que genera `/anadir-video`)
 │   └── src/                    # TS → client/dist, servido en /js
-│       ├── pages/              # home, comic, reader, auth, profile, premium, fake-checkout, author, admin, tutorials, community
-│       ├── components/         # header, comic-card, comment-panel, ad, timer, confirm-dialog (diálogo y aviso flotante del estudio, D2), hero-carousel y home-cover (carrusel del hero y portada de reserva, D22)
-│       ├── services/           # api.ts (todas las peticiones), auth.ts, admin.ts, payments.ts, illustrations.ts
-│       └── utils/              # validate.ts, redirect.ts, catalog.ts, fullscreen.ts, ratio.ts, admin.ts, tutorials.ts, illustrations.ts, author.ts, hero.ts
+│       ├── pages/              # home, catalog, new-chapters, genres, comic, reader, auth, profile, premium, fake-checkout, author, admin, tutorials, community, author-profile
+│       ├── components/         # header, comic-card, comment-panel, ad, timer, confirm-dialog (diálogo y aviso flotante del estudio, D2), hero-carousel y home-cover (carrusel del hero y portada de reserva, D22), author-link (nombre enlazado a la ficha), illustration-board e illustration-detail (mosaico y detalle), own-author y author-edit-form (fichas en /perfil y /admin), favorite-button y favorites (corazón y «Favoritos» de /perfil), gallery (cuadrícula con «Ver más»), icon
+│       ├── services/           # api.ts (todas las peticiones), auth.ts, admin.ts, payments.ts, illustrations.ts, authors.ts, favorites.ts
+│       └── utils/              # validate.ts, redirect.ts, catalog.ts, fullscreen.ts, ratio.ts, admin.ts, tutorials.ts, illustrations.ts, author.ts, authors.ts, favorites.ts, hero.ts
 ├── content/ · storage/         # obras a importar · imágenes del driver local (ignorados por git)
-├── tools/ · comics-inbox/      # import_comics.py, import_illustrations.py, tools/ilustraciones.mjs (lanzador de npm) y sus tests (Python, fuera de la app y de Docker) · obras de entrada (ignorada por git salvo LEEME.txt)
+├── tools/ · comics-inbox/      # import_comics.py, import_illustrations.py, tools/ilustraciones.mjs (lanzador de npm) y sus tests (Python, fuera de la app y de Docker) · obras e ilustraciones de entrada (ignorada por git salvo `LEEME.txt` y `LEEME_ILUSTRACIONES.txt`)
 └── docs/                       # plan_mvp.md, modelo_datos.md, ideas_base.md, casos_de_uso.md, bitacora.md, comandos.md, harness.md
 ```
 

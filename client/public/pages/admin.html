@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="/styles/components/admin-page.css">
   <link rel="stylesheet" href="/styles/components/panel-card.css">
   <link rel="stylesheet" href="/styles/components/admin-data-panel.css">
+  <link rel="stylesheet" href="/styles/components/admin-authors.css">
   <link rel="stylesheet" href="/styles/components/admin-notes.css">
   <link rel="stylesheet" href="/styles/components/admin-stats.css">
   <link rel="stylesheet" href="/styles/components/admin-dialog.css">
@@ -73,6 +74,7 @@
         <a class="author-page__nav-link" href="#ilustraciones">Ilustraciones</a>
         <a class="author-page__nav-link" href="#comentarios">Comentarios</a>
         <a class="author-page__nav-link" href="#usuarios">Usuarios</a>
+        <a class="author-page__nav-link" href="#autores">Autores</a>
         <a class="author-page__nav-link" href="#parametros">Parámetros</a>
         <a class="author-page__nav-link" href="#auditoria">Auditoría</a>
       </nav>
@@ -269,6 +271,31 @@
           </table>
         </div>
         <nav class="admin-page__pager" aria-label="Páginas de usuarios" data-pager="users" hidden>
+          <button class="button button--outline" type="button" data-page="prev">Anterior</button>
+          <span class="author-page__muted" data-page="label"></span>
+          <button class="button button--outline" type="button" data-page="next">Siguiente</button>
+        </nav>
+      </div>
+    </section>
+
+    <!-- Fichas de autor (1-dic): lista y no tabla, para editar cada ficha en línea también en móvil. -->
+    <section id="autores" class="author-page__section" aria-labelledby="autores-title">
+      <div class="author-page__heading">
+        <div>
+          <p class="eyebrow author-page__heading-eyebrow">Fichas públicas</p>
+          <h2 class="author-page__heading-title" id="autores-title">Autores</h2>
+          <p class="author-page__muted">Biografía y enlaces de cada ficha. El tipo solo se cambia en las importadas; una ficha se ve cuando tiene algo publicado.</p>
+        </div>
+      </div>
+      <div class="admin-data-panel">
+        <div class="admin-data-panel__toolbar">
+          <p class="admin-data-panel__count" data-count="authors"></p>
+        </div>
+        <p class="author-page__message admin-data-panel__message" data-message="authors" role="status" tabindex="-1">Cargando autores…</p>
+        <div role="region" aria-labelledby="autores-title" tabindex="-1" data-table="authors" hidden>
+          <ul class="admin-authors__list" data-rows="authors"></ul>
+        </div>
+        <nav class="admin-page__pager" aria-label="Páginas de autores" data-pager="authors" hidden>
           <button class="button button--outline" type="button" data-page="prev">Anterior</button>
           <span class="author-page__muted" data-page="label"></span>
           <button class="button button--outline" type="button" data-page="next">Siguiente</button>

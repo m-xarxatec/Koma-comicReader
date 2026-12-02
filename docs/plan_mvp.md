@@ -25,7 +25,7 @@ Cada sección (`##`) con su enlace y, tras los dos puntos, sus subsecciones (`##
 17. [Contrato de la API del bloque 4](#contrato-de-la-api-del-bloque-4): Aprobación de contenido; Moderación de comentarios; Usuarios; Parámetros de lectura; Auditoría; Premium: Checkout, portal y pago simulado; Webhook de Stripe y `syncSubscription`; Seed del bloque 4; Páginas
 18. [Contrato de la API del bloque 5](#contrato-de-la-api-del-bloque-5): Estadísticas globales; Exportación: vista de impresión; Punto de abandono; Open Graph; Enlace de Discord; Decisiones aprobadas
 19. [Contrato de la API del bloque 6](#contrato-de-la-api-del-bloque-6): Comunidad; Admin: ilustraciones; Tutoriales; Páginas; Tests existentes que cambian; Decisiones aprobadas
-20. [Pulido (11 – 24 nov)](#pulido-11--24-nov): Pasada de diseño; Reemplazo de capítulos importados; Actividad simulada para la demo; Decisiones aprobadas del pulido
+20. [Pulido (11 – 24 nov)](#pulido-11--24-nov): Pasada de diseño; Fichas de autor; Corazones y favoritos; Reemplazo de capítulos importados; Actividad simulada para la demo; Decisiones aprobadas del pulido
 21. [Convenciones, tests y definición de terminado](#convenciones-tests-y-definición-de-terminado): Convenciones; Tests; Revisión del código generado; Definición de terminado
 22. [Errores: códigos, páginas y depuración](#errores-códigos-páginas-y-depuración): Códigos de estado; Páginas de error; Depuración
 23. [Trampas conocidas (versiones actuales)](#trampas-conocidas-versiones-actuales)
@@ -88,7 +88,7 @@ Entra antes de la pasada de diseño, con el plazo nuevo (entrega el 30-nov y con
 
 | CU / idea | Funcionalidad | Recorte |
 | --- | --- | --- |
-| 18 (sin reto) | Comunidad: tablero público de ilustraciones de usuarios registrados, con etiquetas propias, aprobación del admin (RN-22) y el enlace de Discord dentro de la página | Sin retos semanales (CU-37), «me gusta», comentarios, perfiles públicos ni +18 |
+| 18 (sin reto) | Comunidad: tablero público de ilustraciones de usuarios registrados, con etiquetas propias, aprobación del admin (RN-22) y el enlace de Discord dentro de la página | Sin retos semanales (CU-37), «me gusta», comentarios, perfiles públicos ni +18 (desde el 1-dic, fichas de autor y corazones: «Pulido») |
 | 42 | Tutoriales: vídeos de YouTube incrustados, con respaldo local para la demo sin internet | Lista fija en el código; sin gestión desde `/admin` ni subida de vídeos |
 
 ### Fase 2 — si sobra tiempo antes de la entrega
@@ -184,7 +184,7 @@ Los permisos se calculan en el servidor en cada petición a partir del usuario l
 | Leer caps. 1–2 | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Leer cap. 3 | Tras anuncio | Con límite | ✓ | Según su cuenta | ✓ |
 | Leer cap. 4 en adelante | — | Con límite | ✓ | Según su cuenta | ✓ |
-| Comentar viñeta, editar perfil | — | ✓ | ✓ | ✓ | ✓ |
+| Comentar viñeta, editar perfil, dar corazones (1-dic) | — | ✓ | ✓ | ✓ | ✓ |
 | Hacerse premium | — | ✓ | Portal de Stripe | ✓ | — |
 | Crear obra, subir capítulo | — | — | — | Propias | — |
 | Ver obras y capítulos `draft`/`pending` | — | — | — | Propios | ✓ |
@@ -223,7 +223,7 @@ Cada regla lleva un código RN para citarla en CLAUDE.md, en commits y en tests.
 - **RN-07 Autoría y licencia:** crear obra exige declaración de autoría y licencia. La ficha muestra el autor (`author_credit`, el creador original; desde E4, «Por …» bajo el título), "Publicado por" (usuario autor o "la plataforma" si es importada) y la licencia con su enlace (`license_url`); desde E4 (18-nov, D23), estos dos últimos van en el desplegable «Publicación y licencia», cerrado al cargar.
 - **RN-08 Advertencias:** una obra con advertencia muestra un aviso antes del primer capítulo; la aceptación se recuerda por obra en `localStorage` (una vez por dispositivo, sin tabla).
 - **RN-09 URLs y viñetas:** slug de obra generado al crearla (minúsculas, sin acentos, sufijo `-2` si existe) e inmutable. Capítulo identificado por número; el que reemplaza a uno retirado o rechazado hereda número y URL. Viñeta = cada imagen, en orden. Enlace profundo: `/leer/:slug/:numero#v-:n`.
-- **RN-10 Subidas:** JPEG, PNG o WebP comprobados por firma del archivo. Máximo 5 MB por imagen y 60 por capítulo, subidas de una en una (multer en disco temporal, nunca en memoria). Claves de almacenamiento generadas por el servidor: `UUID.ext`.
+- **RN-10 Subidas:** JPEG, PNG o WebP comprobados por firma del archivo. Máximo 5 MB por imagen y 150 por capítulo (desde el 1-dic; el limitador de 100 imágenes / h de RN-13 no cambia), subidas de una en una (multer en disco temporal, nunca en memoria). Claves de almacenamiento generadas por el servidor: `UUID.ext`.
 - **RN-17 Contenido adulto:** toda obra declara `is_adult`. En el MVP una obra con `is_adult = true` no se puede aprobar ni importar; el admin rechaza con motivo una obra +18 no marcada (CU-32). La zona +18 llega en fase 3.
 - **RN-18 Importación de contenido:** el script `npm run content:import` lee `content/` (formato en "Contenido desde directorios"), valida con zod y con las reglas de RN-10, sube las imágenes con el driver de almacenamiento activo y registra obras, etiquetas, capítulos y viñetas en una transacción por obra. Es idempotente: una obra se identifica por el nombre de su carpeta (= slug) y se omite un capítulo cuyo número ya tiene un capítulo vivo (ni retirado ni rechazado, la condición del índice único); si solo hay retirados o rechazados con ese número, el importado es su reemplazo y hereda número y URL (RN-09). Con `--replace <slug>:<n>,<n>…`, en la misma transacción de la obra, se retiran esos capítulos vivos (`chapter.withdraw`, actor `NULL`) y se importan los de `content/` con el mismo número; si alguno de esos números no es un capítulo vivo de la obra o no tiene carpeta en `content/`, la obra se omite sin retirar nada. Las obras importadas tienen `author_id = NULL` y nacen `approved`. Cada obra importada genera una entrada `content.import` en la auditoría (actor `NULL` = sistema). Si `tags.json` crea o cambia etiquetas, otra entrada `content.import` con `entity_type` `tags` y sin `entity_id`: en `after`, las creadas y los campos cambiados de las actualizadas; en `before`, esos campos antes del cambio.
 
@@ -231,7 +231,7 @@ Cada regla lleva un código RN para citarla en CLAUDE.md, en commits y en tests.
 
 - **RN-11 Comentarios:** 1–500 caracteres, texto plano escapado al mostrarse. Su autor puede borrarlo; el admin puede ocultarlo o eliminarlo. Un comentario oculto no lo ve nadie, tampoco su autor. Borrado siempre lógico; actuar sobre uno ya eliminado → 409.
 - **RN-12 Registro:** correo único sin distinguir mayúsculas; contraseña de 10 caracteres a 72 **bytes** (`Buffer.byteLength`, límite de bcrypt); nombre visible de 3 a 30 caracteres. `EMAIL_TAKEN` revela que el correo existe: riesgo aceptado (registro limitado a 3/h).
-- **RN-13 Límites de peticiones:** login 5 fallos / 15 min por IP y correo (un login correcto pone el contador a cero); registro 3 / h por IP, contando todo intento válido, también los 409 y los que el cliente corta antes de la respuesta (la cuenta se crea igualmente); subidas 100 imágenes / h por usuario (portada e ilustraciones incluidas, RN-22); comentarios 5 / min por usuario; progreso de lectura 60 / min por usuario (RN-21); cambio de contraseña 5 contraseñas actuales incorrectas / 15 min por usuario (acertar pone el contador a cero). Cada limitador va después de la validación con zod: un 400 no cuenta ni crea una clave en memoria, y la clave del login usa el correo ya validado (sin espacios, en minúsculas, 254 caracteres como mucho). Las IPv6 se agrupan por /56. El cuerpo de `/api/auth/*` admite como mucho 4 kB. Online, `trust proxy` = 3, los saltos de Render: `X-Forwarded-For` llega con tres entradas (cliente, Cloudflare y proxy interno). Verificado el 1-nov en el primer despliegue: `req.ip` es la del cliente y una `X-Forwarded-For` falsa se ignora. Nunca `true`.
+- **RN-13 Límites de peticiones:** login 5 fallos / 15 min por IP y correo (un login correcto pone el contador a cero); registro 3 / h por IP, contando todo intento válido, también los 409 y los que el cliente corta antes de la respuesta (la cuenta se crea igualmente); subidas 100 imágenes / h por usuario (portada e ilustraciones incluidas, RN-22); comentarios 5 / min por usuario; progreso de lectura 60 / min por usuario (RN-21); corazones 60 / min por usuario, dar y quitar juntos (1-dic); cambio de contraseña 5 contraseñas actuales incorrectas / 15 min por usuario (acertar pone el contador a cero). Cada limitador va después de la validación con zod: un 400 no cuenta ni crea una clave en memoria, y la clave del login usa el correo ya validado (sin espacios, en minúsculas, 254 caracteres como mucho). Las IPv6 se agrupan por /56. El cuerpo de `/api/auth/*` admite como mucho 4 kB. Online, `trust proxy` = 3, los saltos de Render: `X-Forwarded-For` llega con tres entradas (cliente, Cloudflare y proxy interno). Verificado el 1-nov en el primer despliegue: `req.ip` es la del cliente y una `X-Forwarded-For` falsa se ignora. Nunca `true`.
 - **RN-14 Administración:** un admin no puede suspenderse ni quitarse el rol; siempre debe quedar al menos un admin activo.
 - **RN-15 Sesión:** suspender, cambiar rol o cambiar contraseña incrementa `token_version`. Al cambiar la propia contraseña se emite un JWT nuevo en la misma respuesta; las demás sesiones se cierran. El contenido de un suspendido sigue visible.
 - **RN-16 Parámetros:** periodo de espera 1–1440 min (demo: 1), saldo máximo 1–20 (por defecto 5), recarga 1–10 (por defecto 2); fuera de rango → 400.
@@ -281,6 +281,7 @@ CREATE TABLE audit_log (
 | Capítulo | `chapter.create`, `chapter.submit`, `chapter.approve`, `chapter.reject`, `chapter.withdraw` |
 | Comentario | `comment.delete_own`, `comment.hide`, `comment.delete` |
 | Ilustración | `illustration.create`, `illustration.approve`, `illustration.reject`, `illustration.withdraw` |
+| Autor (fichas, 1-dic) | `author.update` (solo los campos cambiados; el alta al importar, aprobar o editar no tiene acción propia) |
 | Suscripción | `subscription.start`, `subscription.renew`, `subscription.cancel`, `subscription.resume`, `subscription.expire` |
 | Sistema | `settings.update`, `content.import`, `system.seed` |
 
@@ -335,7 +336,7 @@ content/
 - Slug válido: `^[a-z0-9]+(-[a-z0-9]+)*$`.
 - `comic.json` validado con zod; `tags` deben existir en `tags.json`; `isAdult: true` se rechaza (RN-17).
 - Carpetas de capítulo y archivos de viñeta solo con dígitos; se ordenan por valor numérico.
-- Cada imagen cumple RN-10 (firma, 5 MB, 60 por capítulo). El título de capítulo es opcional; por defecto "Capítulo N".
+- Cada imagen cumple RN-10 (firma, 5 MB, 150 por capítulo). El título de capítulo es opcional; por defecto "Capítulo N".
 - Con `--replace <slug>:<n>,…` (se puede repetir, una vez por obra): cada número tiene que ser un capítulo vivo de esa obra importada y tener su carpeta en `content/`. Online: `npm run content:import:online -- --replace …`.
 - Al final se imprime un resumen: obras creadas, capítulos añadidos, reemplazados, omitidos y errores.
 
@@ -347,8 +348,12 @@ Cada página HTML funciona y se entiende sin JavaScript a nivel de estructura; T
 
 | Página | CU | Estructura clave |
 | --- | --- | --- |
-| Catálogo (`home`) | 01 | `<search>` con `<form role="search">`; resultados en `<ul>` de `<article>` |
+| Catálogo (`catalog`) | 01 | `<search>` con `<form role="search">`; resultados en `<ul>` de `<article>` |
+| Nuevos capítulos (`new-chapters`) | — | Migas; `<article>` por obra con `<h3>` y `<time datetime>`; estado con `role="status"` y «Ver más» |
+| Géneros (`genres`) | — | Migas; un enlace por género (`genre-tile`) al catálogo filtrado; estado con `role="status"` |
 | Ficha (`comic`) | 02 | `<article>` con `<h1>`, `<dl>` para autor, publicado por, licencia y etiquetas; capítulos en `<ol>` |
+| Ficha de autor (`author-profile`) | — | Migas; `<h1>` con el nombre (servidor); secciones «Obras» (`<article>`) e «Ilustraciones» (`<ul>`, detalle en `<dialog>`), ocultas si están vacías; estado con `role="status"` y «Ver más» |
+| Perfil, «Favoritos» (`profile`) | — | `tablist` con tres `<button role="tab">` y sus `tabpanel`; listas con estado `role="status"`, vacío con enlace y «Ver más» |
 | Lector (`reader`) | 03, 05, 06, 12 | `<main>` con una `<figure id="v-n">` por viñeta e `<img alt>`; icono de comentarios con contador = `<button aria-label>`; panel = `<dialog>` |
 | Registro / login (`auth`) | 07, 08 | `<form>` con `<label for>`, `autocomplete`, `required`, `minlength` |
 | Premium | 21 | `<section>` con precio y `<form method="post">` hacia la API |
@@ -592,7 +597,7 @@ Dieciséis tablas en nueve migraciones. La definición exacta (columnas, restric
 | `payment_events` | `id` (del proveedor), `type`, `received_at` | PK `id`: un evento repetido se ignora |
 | `schema_migrations` | `version`, `applied_at` | PK `version` |
 
-**Orden de migraciones:** `001_users` · `002_settings` · `003_audit_log` · `004_comics_tags` · `005_chapters_panels` · `006_comments` · `007_reading` · `008_ads` · `009_billing`.
+**Orden de migraciones:** `001_users` · `002_settings` · `003_audit_log` · `004_comics_tags` · `005_chapters_panels` · `006_comments` · `007_reading` · `008_ads` · `009_billing`. Después del MVP: `010_illustrations` (bloque 6), `011_authors` (fichas de autor, 1-dic) y `012_favorites` (corazones, 1-dic).
 
 El token de anuncio del invitado y su progreso no usan tablas: van en cookies firmadas (RN-01). Releer un capítulo que reemplazó a otro (nuevo `chapter_id`) vuelve a consumir saldo: riesgo aceptado.
 
@@ -602,8 +607,12 @@ Cada ruta sirve un HTML estático de `client/public/`; Express comprueba antes l
 
 | Ruta | Página | Comprobación en servidor | Códigos |
 | --- | --- | --- | --- |
-| `/` | `home` | — | 200 |
+| `/` | `home` | Con `q`, `tags` o `page` en la query, 302 a `/catalogo` con la misma query (enlaces antiguos, 1-dic) | 200, 302 |
+| `/catalogo` | `catalog` | — (1-dic) | 200 |
+| `/novedades` | `new-chapters` | — (1-dic) | 200 |
+| `/generos` | `genres` | — (1-dic) | 200 |
 | `/obra/:slug` | `comic` | Obra existe, aprobada y no retirada (autor dueño y admin ven `pending`) | 200, 404, 410 |
+| `/autores/:slug` | `author-profile` | La ficha existe y tiene algo público (fichas de autor, 1-dic) | 200, 404 |
 | `/leer/:slug` | — | Obra existe | 301 a `/leer/:slug/1` |
 | `/leer/:slug/:numero` | `reader` | Obra aprobada y no retirada; capítulo `approved` y no retirado (autor dueño y admin ven `draft`/`pending`) | 200, 404, 410 |
 | `/entrar`, `/registro` | `auth` | Si ya hay sesión, 303 a `next` validado con `safeNext` (si no vale, a `/`) | 200, 303 |
@@ -614,7 +623,7 @@ Cada ruta sirve un HTML estático de `client/public/`; Express comprueba antes l
 | `/autor` | `author` | Sesión y `is_author` | 200, 302, 403 |
 | `/crear` | `become-author` | Sesión; si es autor, 302 a `/autor` | 200, 302 |
 | `/admin` | `admin` | Sesión y `role = admin` | 200, 302, 403 |
-| `/comunidad` | `community` | — (el formulario y «Mis ilustraciones», según la sesión, en el cliente; bloque 6) | 200 |
+| `/comunidad` | `community` | — (el botón principal y el formulario de publicación, según la sesión, en el cliente; bloque 6. «Mis ilustraciones», en `/perfil` desde el 1-dic, D7) | 200 |
 | `/tutoriales` | `tutorials` | — (bloque 6) | 200 |
 | `/videos/:file` | — (vídeo) | Solo con `TUTORIAL_VIDEOS_DIR`; nombre `^[A-Za-z0-9_-]{11}\.mp4$` y archivo existente (bloque 6, D13) | 200, 206, 404 |
 | `/files/:key` | — (imagen) | Solo con `STORAGE_DRIVER=local`; firma y caducidad válidas | 200, 403, 404 |
@@ -661,6 +670,10 @@ Catálogo, ficha y lector (CU-01 a CU-04, CU-12 y CU-24; RN-01 a RN-03 y RN-06 a
 | Método y ruta | Entrada | Éxito | Errores |
 | --- | --- | --- | --- |
 | `GET /api/tags` | — | 200 `{ tags: TagDto[] }` | — |
+| `GET /api/tags/popular` (1-dic) | — | 200 `{ tags: TagDto[] }`: como mucho 4 géneros con lecturas, por las de 30 días (RN-19: invitados y registrados, hoy incluido), después total y después nombre. Solo obras y capítulos `approved` sin retirar; una obra suma a cada uno de sus géneros. Sin cifras | — |
+| `GET /api/featured-comics` (1-dic) | — | 200 `{ comics: ComicCardDto[] }`: 6 obras públicas por lecturas de 30 días (RN-19), después total y después la más nueva; las que no tienen lecturas completan la lista. Sin cifras | — |
+| `GET /api/tags/with-comics` (1-dic) | — | 200 `{ tags: TagDto[] }`: géneros con al menos una obra pública (la condición del catálogo: ninguna baldosa de /generos lleva a una página vacía), por nombre y después slug. Sin cifras | — |
+| `GET /api/new-chapters?page=n` (1-dic) | `page` ≥ 1 (por defecto 1) | 200 `{ chapters: NewChapterDto[], page, pageSize: 24, total }`. `NewChapterDto = { comic: { slug, title, authorCredit, authorSlug, coverUrl }, number, title, publishedAt, moreSameDay }`: una tarjeta por obra con su último capítulo público (`published_at`, después número e id); `moreSameDay`, otros capítulos públicos de la obra del mismo día de Madrid. Solo obras y capítulos `approved` sin retirar (RN-06); `total`, obras con algún capítulo público; orden por ese `published_at` DESC y el id del capítulo. Sin cifras ni permisos de lectura | 400 |
 | `GET /api/comics` | Query: `q` (0–100 caracteres), `tags` (slugs separados por comas, hasta 10), `page` (≥ 1) | 200 `{ comics: ComicCardDto[], page, pageSize, total }`, de la más reciente a la más antigua | 400 |
 | `GET /api/comics/:slug` | — | 200 `{ comic: ComicDto }` | 404 `NOT_FOUND`, 410 `GONE` |
 | `GET /api/comics/:slug/ad` | — | 200 `{ ad: AdDto \| null, adToken, minSeconds }` | 404, 410 |
@@ -678,6 +691,7 @@ interface ComicCardDto {
   slug: string;
   title: string;
   authorCredit: string;
+  authorSlug: string | null; // ficha de autor (1-dic); null sin ficha
   coverUrl: string | null; // firmada; null si no tiene portada
   tags: TagDto[];
 }
@@ -858,7 +872,7 @@ interface AuthorChapterSummaryDto {
 | --- | --- | --- | --- | --- | --- |
 | `POST /api/author/comics/:slug/chapters` | `requireAuthor` + dueño | `number`, `title?` | 201 `{ chapter: AuthorChapterDto }` | 400, 401, 403, 404, 409 `CONFLICT` (número en uso u obra rechazada), 410 | `chapter.create` |
 | `GET /api/author/comics/:slug/chapters/:number` | `requireAuthor` + dueño | — | 200 `{ chapter: AuthorChapterDto }` | 401, 403, 404, 410 | — |
-| `POST /api/author/comics/:slug/chapters/:number/panels` | `requireAuthor` + dueño; limitador de subidas | `multipart/form-data`, campo `image` | 201 `{ panel: AuthorPanelDto }` | 400 (sin archivo; la imagen 61), 401, 403, 404, 409 (no es borrador), 410, 413 `FILE_TOO_LARGE`, 415 `UNSUPPORTED_FILE`, 429 | — |
+| `POST /api/author/comics/:slug/chapters/:number/panels` | `requireAuthor` + dueño; limitador de subidas | `multipart/form-data`, campo `image` | 201 `{ panel: AuthorPanelDto }` | 400 (sin archivo; la imagen 151), 401, 403, 404, 409 (no es borrador), 410, 413 `FILE_TOO_LARGE`, 415 `UNSUPPORTED_FILE`, 429 | — |
 | `DELETE /api/author/comics/:slug/chapters/:number/panels/:position` | `requireAuthor` + dueño | — | 204 | 401, 403, 404, 409 (no es borrador), 410 | — |
 | `PATCH /api/author/comics/:slug/chapters/:number/panels/:position` | `requireAuthor` + dueño | `position` (nueva) | 200 `{ chapter: AuthorChapterDto }` | 400 (posición fuera de 1…n), 401, 403, 404, 409 (no es borrador), 410 | — |
 | `POST /api/author/comics/:slug/chapters/:number/submit` | `requireAuthor` + dueño | — | 200 `{ chapter: AuthorChapterDto }` | 400 `VALIDATION_ERROR` sin `fields` (sin viñetas), 401, 403, 404, 409 (no es borrador), 410 | `chapter.submit` |
@@ -882,7 +896,7 @@ interface AuthorPanelDto {
   - Middlewares en orden: `validate` (params) → `requireAuthor` → limitador de subidas (100 / h por usuario; cuenta cada intento validado, portada incluida, D19) → `upload` → servicio. Excepción a RN-13 (aprobada el 17-nov): el archivo solo se comprueba después de multer, así que un 400 sin archivo cuenta como intento; igual en las ilustraciones («Contrato de la API del bloque 6», «Publicar»).
   - `upload`: multer en disco (`os.tmpdir()`), un solo archivo en el campo `image`, sin campos de texto y 5 MB como mucho (si no, 413 `FILE_TOO_LARGE`).
   - Servicio: la firma de la cabecera debe ser JPEG, PNG o WebP (`utils/image.ts`; si no, 415 `UNSUPPORTED_FILE`), y de ella salen el ancho y el alto. Clave `UUID.ext` del servidor y `storage.put` desde el temporal, que se borra siempre (`finally`).
-  - Con el capítulo bloqueado (`FOR UPDATE`): con 60 viñetas ya, 400; la posición nueva es `max + 1`. Si la transacción falla después de `put`, la imagen queda huérfana (riesgo aceptado de los borradores).
+  - Con el capítulo bloqueado (`FOR UPDATE`): con 150 viñetas ya, 400; la posición nueva es `max + 1`. Si la transacción falla después de `put`, la imagen queda huérfana (riesgo aceptado de los borradores).
 - **Eliminar una viñeta (RN-05):** solo en `draft`. Borrado físico y recompactación con la restricción diferida (`modelo_datos.md`). La imagen se borra del almacenamiento después del `COMMIT`, con un método nuevo del driver, `remove(key)` (local: `unlink`; R2: `DeleteObject`). No hay acción de auditoría para las viñetas: el borrador nunca fue público.
 - **Enviar a revisión (RN-05):** de `draft`, con al menos una viñeta, a `pending`. Sin viñetas, 400 `VALIDATION_ERROR` sin `fields`: el error es del capítulo, no de un campo del cuerpo (no lleva cuerpo). Desde `pending` ya no se edita: se retira y se sube otro.
 - **Retirar (CU-30):** desde `draft`, `pending` o `approved`, `deleted_at = now()`. Si estaba aprobado, el lector responde 410 y deja de salir en la ficha. El número queda libre.
@@ -1115,7 +1129,7 @@ interface AuditEntryDto {
 - **Filtros (D9),** combinables con Y:
   - `actor`: correo exacto, sin distinguir mayúsculas; un correo sin cuenta da la lista vacía.
   - `action`: uno de la tabla de auditoría; si no, 400.
-  - `entityType`: una tabla auditada (`users`, `comics`, `chapters`, `comments`, `subscriptions`, `settings`, `tags`, `ads`); `entityId`, de 1 a 40 caracteres y solo junto a `entityType`.
+  - `entityType`: una tabla auditada (`users`, `comics`, `chapters`, `comments`, `subscriptions`, `settings`, `tags`, `ads`, `illustrations`, `authors`); `entityId`, de 1 a 40 caracteres y solo junto a `entityType`.
   - `from` y `to`: `YYYY-MM-DD`, días de `Europe/Madrid` con los dos extremos incluidos; `from` posterior a `to` → 400.
 - `before` y `after` se pintan con `textContent` (JSON con sangría). Solo lectura: la restauración es de fase 2.
 
@@ -1376,7 +1390,7 @@ Comunidad y Tutoriales (CU-18 sin reto, CU-32 para las ilustraciones y CU-42; RN
 
 | Método y ruta | Permiso | Entrada | Éxito | Errores | Auditoría |
 | --- | --- | --- | --- | --- | --- |
-| `GET /api/illustrations` | — | Query: `tag?`, `page` | 200 `{ illustrations: IllustrationDto[], tags: TagCountDto[], page, pageSize, total }`, de la más reciente a la más antigua | 400 | — |
+| `GET /api/illustrations` | — | Query: `q?` (2-dic; 0–100 puntos de código, regla común de textos; `''` = sin búsqueda), `tag?`, `page`, combinables. `q` busca sin mayúsculas en el título, la descripción, el nombre visible del autor y las etiquetas (estas, con la regla del slug: sin acentos); solo públicas (RN-06); `total` respeta el filtro y `tags` no cambia | 200 `{ illustrations: IllustrationDto[], tags: TagCountDto[], page, pageSize, total }`, de la más reciente a la más antigua | 400 | — |
 | `POST /api/illustrations` | `requireAuth`, no admin; limitador de subidas | `multipart/form-data`: `image`, `title`, `description?`, `tags` (texto, separadas por comas) | 201 `{ illustration: OwnIllustrationDto }` | 400, 401, 403, 409 (5 pendientes), 413 `FILE_TOO_LARGE`, 415 `UNSUPPORTED_FILE`, 429 | `illustration.create` |
 | `GET /api/me/illustrations` | `requireAuth` | Query: `page` | 200 `{ illustrations: OwnIllustrationDto[], page, pageSize, total }` (sin las retiradas) | 401 | — |
 | `POST /api/illustrations/:id/withdraw` | `requireAuth` + dueño, o admin | — | 204 | 401, 403, 404, 409 (ya retirada) | `illustration.withdraw` |
@@ -1390,11 +1404,14 @@ interface IllustrationDto {
   width: number;            // px, para reservar el hueco en el tablero
   height: number;
   tags: string[];           // slugs; el cliente pinta «#slug»
-  author: { displayName: string };
+  author: { displayName: string; slug: string | null }; // slug: ficha de autor (1-dic); null sin ficha
   publishedAt: string;      // ISO 8601
+  favorites: number;        // corazones de todas las cuentas (1-dic)
+  favorited: boolean;       // el de quien consulta; false sin sesión
 }
 
-interface OwnIllustrationDto extends Omit<IllustrationDto, 'publishedAt'> {
+interface OwnIllustrationDto extends Omit<IllustrationDto, 'author' | 'publishedAt' | 'favorites' | 'favorited'> {
+  author: { displayName: string };
   status: 'pending' | 'approved' | 'rejected';
   rejectionReason: string | null;
   publishedAt: string | null;
@@ -1447,8 +1464,9 @@ interface TutorialDto {
 
 | Ruta | Página | Qué cambia |
 | --- | --- | --- |
-| `/comunidad` | `community` (nueva) | Tablero en columnas CSS, con `width` y `height` en cada `<img>`; filtro por etiqueta; detalle en un `<dialog>` (D8); formulario de publicación y «Mis ilustraciones» con sesión (D7); sin ella, «Entra para compartir» con `next=/comunidad`; tarjeta «Únete a nuestro Discord» solo con `DISCORD_INVITE_URL` |
-| `/tutoriales` | `tutorials` (nueva) | Lista de vídeos (D12, D13) |
+| `/comunidad` | `community` (nueva) | Tablero en columnas CSS, a todo el ancho, con `width` y `height` en cada `<img>`; búsqueda desde la cabecera (`q`) y etiquetas populares a la vista (2-dic: fila desplazable en móvil, varias líneas en escritorio; la elegida lleva `aria-current` y su enlace la quita), con el estado en la URL: una etiqueta o una página conservan `q`, una búsqueda nueva empieza sin etiqueta; detalle en un `<dialog>` (D8); tarjeta «Únete a nuestro Discord» solo con `DISCORD_INVITE_URL`. Desde el 1-dic, el panel de arriba lleva un solo botón principal según la sesión: sin ella (y sin JS), «Entra para compartir» con `next=/comunidad`; con ella, «Compartir ilustración», que abre el formulario de publicación en un `<dialog>` modal (al publicar, aviso `role="status"` con enlace a «Mis ilustraciones»); el admin, «Ir al panel de administración» (D4). Los enlaces antiguos `#compartir` abren el diálogo con sesión y `#mis-ilustraciones` lleva a `/perfil#mis-ilustraciones` |
+| `/perfil` | `profile` | Desde el 1-dic, tarjeta «Mis ilustraciones» a lo ancho (`id="mis-ilustraciones"`, D7): estado, motivo del rechazo, paginación y «Retirar» con el diálogo común; oculta sin JS y para el admin (`components/own-illustrations.ts`) |
+| `/tutoriales` | `tutorials` (nueva) | Lista de vídeos (D12, D13). Desde el 2-dic, el buscador de la cabecera filtra en el cliente por título y descripción (`q` en la URL), sin cambios en la API |
 | `/admin` | `admin` | Sección «Ilustraciones» (pendientes y publicadas), con el aviso flotante y el `<dialog>` que ya existen |
 | Cabecera, navegación móvil y portada | `layout.ts`, `home` | «Comunidad» y «Tutoriales» en la cabecera y en la navegación móvil; los accesos rápidos de la portada llevan a `/comunidad` y `/tutoriales`; el enlace de Discord sigue en el pie (D10) |
 
@@ -1475,7 +1493,7 @@ Al construir, cada aserción se entrega con su antes y su después, el desarroll
 | D4 | Publica un registrado activo, autores y premium incluidos; el admin no |
 | D5 | Como mucho 5 pendientes por usuario |
 | D6 | Título obligatorio y descripción opcional |
-| D7 | «Mis ilustraciones», dentro de `/comunidad` |
+| D7 | «Mis ilustraciones», en `/perfil` (hasta el 1-dic, dentro de `/comunidad`) |
 | D8 | Detalle en un `<dialog>`, sin ruta ni Open Graph |
 | D9 | Sección «Ilustraciones» propia en `/admin`; la cola de obras no cambia |
 | D10 | «Comunidad» y «Tutoriales» en la navegación y en los accesos rápidos; Discord dentro de `/comunidad` y en el pie |
@@ -1507,7 +1525,10 @@ El diseño lo escribe Codex en un worktree aparte, un encargo cada vez (`.claude
 - **Antes de E3**, la IA de este repositorio pasa el estudio del autor al aviso flotante y al `<dialog>` de confirmación de `/admin`, en lugar de los mensajes por sección y de `confirm()` (D2), con el agente `frontend`.
 - **Mascota (D9):** la versión con fondo transparente pasa a WebP (`client/public/icons/koma-mascota-premium.webp`) para premium, y con ella se rehace `koma-og.png` con las mismas medidas, 1200 × 630 (el test de medidas sigue igual).
 - **Banner del hero (D6, cambiado por D22 el 18-nov):** imagen temporal en `client/public/icons/koma-hero.webp` (la mascota con fondo transparente, 640 px de alto), pintada como fondo decorativo de `.hero__art--banner` desde el token `--image-home-hero` de `variables.css`, con `contain` (es vertical: `cover` la recortaría). La definitiva sustituye el archivo con el mismo nombre, sin tocar código.
-- **Carrusel del hero (D22):** el hero rota entre las 2 obras más nuevas del catálogo (las 2 primeras de `GET /api/comics`, solo en la primera página sin filtros) y el banner de D6, en ese orden, cada 7 s. Sin cambios en el servidor ni en la API (las «más leídas» serían una función nueva). Sin JS, o sin obras, solo se ve el banner. Patrón de carrusel de la APG: botón de pausa, un botón por diapositiva, `aria-live="off"` mientras rota; se para con el ratón o el foco dentro, con la pestaña oculta y con `prefers-reduced-motion`. El h1 de la portada queda oculto visualmente fuera de las diapositivas. «Más para leer» (antes «Tendencias») sigue con las 4 obras siguientes. Lo construye la IA de este repositorio (cambia el flujo del TS).
+- **Carrusel del hero (D22):** el hero rota entre las 2 obras más nuevas del catálogo (las 2 primeras de `GET /api/comics`, solo en la primera página sin filtros) y el banner de D6, en ese orden, cada 7 s. Sin cambios en el servidor ni en la API (las «más leídas» serían una función nueva). Sin JS, o sin obras, solo se ve el banner. Patrón de carrusel de la APG, sin botón de pausa (1-dic): un botón por diapositiva, `aria-live="off"` mientras rota; se para con el ratón o el foco dentro, con la pestaña oculta y con `prefers-reduced-motion`. El h1 de la portada queda oculto visualmente fuera de las diapositivas. Las obras siguientes ya no se usan («Más para leer» se quitó el 1-dic). Lo construye la IA de este repositorio (cambia el flujo del TS).
+- **Cambios de la portada (1-dic, decisión del desarrollador):** carrusel sin botón de pausa (afecta a WCAG 2.2.2); «Géneros populares» (`GET /api/tags/popular`) en lugar de «Explorar por género»; accesos rápidos solo desde 64rem; portadas del hero sin caja. El catálogo pasa a `/catalogo`: buscador y géneros siempre visibles (estado en la URL, `q` y `tags`), contador, y «Ver más» de 24 en 24 en lugar de la paginación (`page` de la URL se ignora; sin repetir obras, por slug). La portada queda con el hero (`GET /api/comics`, siempre), «Nuevos capítulos» (las 6 primeras tarjetas de `GET /api/new-chapters`, una por obra, al lector; «Ver todos» a `/novedades`, de 24 en 24 con «Ver más»), los géneros («Ver todos» a `/generos`: una baldosa por género de `GET /api/tags/with-comics`) y «Los más leídos» (`GET /api/featured-comics`, 6), con «Ver catálogo completo»; si una petición falla, las otras secciones se ven igual. «Explorar», el buscador de la cabecera, las etiquetas de la ficha y los demás enlaces al catálogo llevan a `/catalogo`. El género elegido (borde, brillo y marca) y la tarjeta señalada con ratón, teclado o dedo (borde y halo) se iluminan. Una temática que llega en la URL sale como casilla marcada, para poder quitarla.
+- **Perfil ampliado (2-dic, excepción a la congelación aprobada por el desarrollador):** foto (`PUT`/`DELETE /api/me/avatar`), «Sobre mí» y redes (website, Instagram, X, YouTube, TikTok) en `PATCH /api/me`, leídos con `GET /api/me/profile` (sin el correo); migración `013_user_profile`, auditado como `user.update_profile`.
+- **Buscador de la cabecera según la página (2-dic, decisión del desarrollador):** en `/` y `/catalogo` busca obras; en `/comunidad`, ilustraciones; en `/tutoriales`, tutoriales; las demás páginas, errores incluidos, no llevan buscador (en móvil, la cabecera se queda en una fila). Lo buscado lo pone el cliente desde la URL, nunca el servidor.
 
 **Desvíos de la maqueta anotados (D4, D5):**
 
@@ -1524,6 +1545,45 @@ El diseño lo escribe Codex en un worktree aparte, un encargo cada vez (`.claude
 | Ficha | Créditos visibles bajo la sinopsis | Autor como «Por …» bajo el título; «Publicado por» y licencia en el desplegable «Publicación y licencia» | Diseño de E4 (Codex), aprobado por el desarrollador (D23) |
 
 Se recuperan de la maqueta: «Descubrir Premium» en «¿Cómo funciona la lectura?» de la ficha, enlazado a `/premium` (D4), y «Premium» en el pie (D5).
+
+### Fichas de autor (1-dic)
+
+Aprobadas por el desarrollador el 1-dic, con su tabla (`011_authors`, `docs/modelo_datos.md`), pese a las funciones congeladas. Página pública `/autores/:slug`.
+
+- **Dos clases de ficha.** De **cuenta**: las obras con su `author_id` y sus ilustraciones; el nombre es siempre `display_name`, en vivo. De **crédito**: las obras importadas (`author_id` NULL) por `author_credit` normalizado (`author_credit_key`). Una obra de una cuenta enlaza siempre a la ficha de la cuenta, aunque `author_credit` diga otra cosa, y nunca se unen por el nombre (suplantación).
+- **Alta:** la migración rellena las existentes; después, en la misma transacción, al importar una obra, al aprobar una obra o una ilustración y al editar la propia ficha. Ningún GET crea filas. Idempotente y a prueba de concurrencia. El slug (regla de RN-09; `autor` si queda vacío; `-2`, `-3`…) no cambia aunque cambie el nombre. `kind` es `publisher` en los créditos de `PUBLISHER_CREDITS` («KOMA Original» y «KOMA Originals»). Sin borrado.
+
+| Método y ruta | Permiso | Entrada | Éxito | Errores | Auditoría |
+| --- | --- | --- | --- | --- | --- |
+| `GET /api/authors/:slug` | — | — | 200 `{ author: { slug, name, kind, bio, links }, comics: ComicCardDto[], comicsTotal, illustrations: IllustrationDto[], illustrationsTotal }` (primera página, 24 de cada; solo lo `approved` sin retirar) | 404 (no existe o nada público) | — |
+| `GET /api/authors/:slug/comics` · `/illustrations` | — | `page` | 200 `{ comics \| illustrations, page, pageSize: 24, total }` | 400, 404 | — |
+| `GET /api/me/author` | `requireAuth`, no admin | — | 200 `{ author: { slug: string \| null, published, bio, links } }` | 401, 403 | — |
+| `PATCH /api/me/author` | `requireAuth`, no admin | `bio` (0–500), `website`, `instagram`, `x`, `youtube`, opcionales; `''` → null | 200, lo mismo; crea la ficha si falta | 400, 401, 403 | `author.update` |
+| `GET /api/admin/authors` | `requireAdmin` | `page` | 200 `{ authors: [{ id, slug, name, kind, isAccount, bio, links }], page, pageSize, total }`, todas, por nombre | 400, 401, 403 | — |
+| `PATCH /api/admin/authors/:id` | `requireAdmin` | Lo de `PATCH /api/me/author` y `kind` (`person` \| `publisher`) | 200 `{ author }` | 400, 401, 403, 404, 409 (`kind` en una ficha de cuenta) | `author.update` |
+
+- `links = { website, instagram, x, youtube }`, cada uno `string | null`. URL absoluta `https:` de 200 caracteres como mucho, sin usuario, contraseña ni puerto; las redes, solo con su dominio exacto (también `www.` y `m.`): instagram.com; x.com o twitter.com; youtube.com o youtu.be. Se guarda normalizada.
+- Cuenta suspendida (RN-15): la ficha se ve con sus obras, con `bio` y `links` en null.
+- Sin cambios, ni se escribe ni se audita.
+- **Cliente:** el nombre del autor enlaza a `/autores/<slug>` en las tarjetas de obra, la ficha, el hero y las ilustraciones (mosaico y detalle); sin ficha, texto. Nunca va dentro de otro enlace o botón: el enlace de la obra (o el botón de la ilustración) cubre la pieza por CSS y el del autor queda encima. En la propia ficha, obras e ilustraciones no repiten el autor. Los enlaces de la ficha, solo `https:`, en otra pestaña y con `rel="noopener noreferrer nofollow ugc"`. `/perfil` (no admin) lleva «Mi ficha de autor»; `/admin`, «Autores», como lista para editar en línea.
+
+### Corazones y favoritos (1-dic)
+
+Aprobados por el desarrollador el 1-dic, con sus tablas (`012_favorites`, `docs/modelo_datos.md`), pese a las funciones congeladas. Un corazón a una obra, una ilustración o un autor, con su número a la vista.
+
+| Método y ruta | Permiso | Éxito | Errores |
+| --- | --- | --- | --- |
+| `PUT` · `DELETE /api/comics/:slug/favorite`, `/api/illustrations/:id/favorite`, `/api/authors/:slug/favorite` | `requireAuth`; limitador de corazones (RN-13) | 200 `{ favorites, favorited }` | 401, 403 `CSRF`, 404, 410 (obra o ilustración retirada), 429 |
+| `GET /api/comics/:slug/favorite`, `/api/authors/:slug/favorite` | — | 200 `{ favorites, favorited }` (`favorited` false sin sesión) | 404, 410 |
+| `GET /api/me/favorites/comics` · `/illustrations` · `/authors` (`page`) | `requireAuth` | 200 `{ comics: ComicCardDto[] \| illustrations: IllustrationDto[] \| authors: { slug, name, kind, comicsTotal, illustrationsTotal }[], page, pageSize: 24, total }` | 400, 401 |
+
+- Da corazón cualquier cuenta activa, también el admin y también a lo propio. Dar y quitar son idempotentes; repetirlo conserva la fecha. Solo a lo público (404, o 410 si se retiró), pero un corazón ya puesto se puede quitar aunque el objetivo haya dejado de ser público.
+- El número cuenta todas las cuentas (también las suspendidas, RN-15). Nunca se expone quién lo ha dado. Sin auditoría ni notificaciones.
+- Listas propias: del corazón más reciente al más antiguo; lo retirado, lo pendiente y las fichas sin nada público no salen ni cuentan en `total` (RN-06).
+- Las ilustraciones llevan `favorites` y `favorited` en `IllustrationDto` (tablero y ficha de autor), sin consultas por elemento; «Mis ilustraciones» y el admin no cambian. `ComicCardDto`, `ComicDto` y el objeto de la ficha de autor tampoco: usan su `GET …/favorite`.
+- `Cache-Control: no-store` en todo lo anterior, en `/api/illustrations`, en `/api/authors/:slug` y en su `/illustrations`.
+- Límite: 60 / min por usuario entre las seis rutas (`FAVORITES_PER_MINUTE`), después de validar; cuenta también un 404 o un 410 del servicio.
+- **Cliente:** corazón (`favorite-button`) en el mosaico y el detalle de ilustraciones (`/comunidad`, `/autores/:slug` y `/perfil`, sincronizados), en la ficha de obra (no en la vista previa de una pendiente) y en la cabecera de `/autores/:slug`; en las tarjetas de obra, no. Nombre fijo («Me gusta: …») con `aria-pressed` y el número como descripción; responde al instante y, si falla, vuelve atrás y lo dice con `role="status"`; una petición a la vez; con 401, a `/entrar?next=` la página actual. `/perfil` lleva «Favoritos» (`#favoritos`, todas las cuentas; sin JS, oculto) con tres pestañas, «Autores», «Ilustraciones» y «Obras», que cargan al abrirse, de 24 en 24 con «Ver más»; al quitar un corazón, su elemento sale de la lista (con el detalle abierto, al cerrarlo). Los corazones de las listas de autores y obras van sin número: no lo traen.
 
 ### Reemplazo de capítulos importados (D12, D13)
 
@@ -1638,7 +1698,7 @@ Todo error tiene un código HTTP correcto, un `code` estable para el cliente y u
 | 200 / 201 / 204 | — | Lectura correcta / recurso creado / borrado o acción sin cuerpo |
 | 301 | — | Ruta con `/` final; `/leer/:slug` sin número → capítulo 1 |
 | 302 / 303 | — | Página privada sin sesión → login; tras enviar un formulario o volver de Stripe |
-| 400 | `VALIDATION_ERROR` | zod rechaza los datos (incluye contraseña actual incorrecta y más de 60 imágenes); incluye `fields`. También cuerpo JSON mal formado o incompleto y firma del webhook de Stripe ausente o no válida (sin `fields`) |
+| 400 | `VALIDATION_ERROR` | zod rechaza los datos (incluye contraseña actual incorrecta y más de 150 imágenes); incluye `fields`. También cuerpo JSON mal formado o incompleto y firma del webhook de Stripe ausente o no válida (sin `fields`) |
 | 401 | `UNAUTHENTICATED` | Sin sesión en la API. Páginas privadas: redirige a `/entrar?next=…`. Lector: muestra la invitación de RN-01 |
 | 401 | `INVALID_CREDENTIALS` | Correo o contraseña incorrectos |
 | 403 | `FORBIDDEN` | Sin permiso para la acción |
@@ -1690,6 +1750,8 @@ La IA tiende a escribir patrones antiguos. Estas reglas se copian a `server/CLAU
 - **Render:** el build debe instalar `devDependencies` (`npm ci --include=dev`) o falta `typescript`.
 
 ## Calendario hasta el 30 de noviembre
+
+**Actualización del 1-dic:** la entrega pasa al jueves 3 de diciembre. El 1 y el 2 se pule lo visual y se carga el contenido; todo en local, sin desplegar nada online hasta que el desarrollador lo dé por bueno. Lo que quedaba de E4 (cabecera, pie, auth y errores) no se hace por falta de tiempo. Las funciones siguen congeladas.
 
 Las funciones se congelan el 25 de noviembre para dejar 5 días a pruebas, documentación y ensayo, y la entrega es el 30 (DL9 de `plan_limpieza.md`, decidida el 16-nov: el plazo oficial se amplió). Hasta el 16-nov valían la congelación el 20 y la entrega el 25. Dentro de cada bloque, lo recortable por la contingencia va al final.
 
@@ -1759,7 +1821,7 @@ Aprobadas el 30 de octubre tras las dos auditorías (la demo en la LAN de confia
 | Entorno técnico | ESM, Node 24 LTS, Express 5, jsonwebtoken, `node:test` sobre JS compilado, un solo `package.json` |
 | Cuentas demo | Contraseñas por variables de entorno, anotadas en `docs/credenciales.local.md` (ignorado por git) |
 | Idioma | Código y API en inglés; interfaz, URLs de páginas y mensajes en español |
-| Riesgos aceptados | `EMAIL_TAKEN` revela cuentas; releer un capítulo reemplazado consume saldo; sin caché de imágenes entre tramos de firma; los comentarios no pasan al capítulo de reemplazo; imágenes huérfanas de borradores, rechazos y obras cuya importación falla dentro de la transacción (RN-18); un invitado que borra cookies vuelve a contar; logout sin revocación del JWT (vale hasta caducar o hasta que cambie `token_version`); el login no tiene tope global por IP: cada correo válido distinto crea una entrada en memoria (de 0,4 a 0,5 kB con la clave y su contador) durante su ventana de 15 min (RN-13); los 5xx gastan intentos: con la BD caída, un 503 cuenta en el registro como uno de los 3 por hora y en el login como uno de los 5 fallos (el contador solo se pone a cero al acertar); un evento de Stripe de más de 100 kB recibe 413 y Stripe lo reintenta: se revisa en el bloque 4 si Workbench muestra entregas fallidas; en el punto de abandono (RN-21), un enlace `#v-n` cuenta como viñeta alcanzada; las lecturas de la actividad simulada (idea 24) no se pueden retirar y se quedan en los totales; sin internet, los vídeos de YouTube de Tutoriales no cargan (el respaldo local solo cubre los archivos que estén en el portátil); las etiquetas libres de las ilustraciones solo se revisan al aprobarlas; las imágenes de ilustraciones rechazadas o retiradas se quedan en el almacenamiento (bloque 6) |
+| Riesgos aceptados | `EMAIL_TAKEN` revela cuentas; releer un capítulo reemplazado consume saldo; sin caché de imágenes entre tramos de firma; los comentarios no pasan al capítulo de reemplazo; imágenes huérfanas de borradores, rechazos y obras cuya importación falla dentro de la transacción (RN-18); un invitado que borra cookies vuelve a contar; logout sin revocación del JWT (vale hasta caducar o hasta que cambie `token_version`); el login no tiene tope global por IP: cada correo válido distinto crea una entrada en memoria (de 0,4 a 0,5 kB con la clave y su contador) durante su ventana de 15 min (RN-13); los 5xx gastan intentos: con la BD caída, un 503 cuenta en el registro como uno de los 3 por hora y en el login como uno de los 5 fallos (el contador solo se pone a cero al acertar); un evento de Stripe de más de 100 kB recibe 413 y Stripe lo reintenta: se revisa en el bloque 4 si Workbench muestra entregas fallidas; en el punto de abandono (RN-21), un enlace `#v-n` cuenta como viñeta alcanzada; las lecturas de la actividad simulada (idea 24) no se pueden retirar y se quedan en los totales; sin internet, los vídeos de YouTube de Tutoriales no cargan (el respaldo local solo cubre los archivos que estén en el portátil); las etiquetas libres de las ilustraciones solo se revisan al aprobarlas; las imágenes de ilustraciones rechazadas o retiradas se quedan en el almacenamiento (bloque 6); una cuenta puede reservar el slug de un nombre ajeno al guardar su ficha sin nada publicado (las obras nunca se mezclan): aceptado por el desarrollador el 2-dic (demo local), lo mismo que «Ver ficha» de `/admin`, que puede dar 404 |
 | Estado en el navegador | Lo que es preferencia o comodidad (advertencias aceptadas, ocultar iconos) vive en `localStorage`; permisos, saldo y límites, siempre en el servidor |
 | Estadísticas | Lecturas de invitados y de registrados por separado (`chapter_read_counts`) desde el MVP; las vistas, en fase 2 |
 | Valores | Los de RN-10, RN-13 y RN-16 y `AD_MIN_SECONDS=5` |

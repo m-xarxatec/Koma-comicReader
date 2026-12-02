@@ -1,7 +1,11 @@
+import { authorLink } from '../components/author-link.js';
 import type { ComicCardDto, TagDto } from '../components/comic-card.js';
+import { createFavorite, favoriteButton, loadFavorite } from '../components/favorite-button.js';
+import { icon } from '../components/icon.js';
 import { api } from '../services/api.js';
 import { getMe } from '../services/auth.js';
-import { catalogQueryString } from '../utils/catalog.js';
+import { comicFavoritePath } from '../services/favorites.js';
+import { catalogHref } from '../utils/catalog.js';
 import { sizeFromRatioToken } from '../utils/ratio.js';
 
 // Ficha de la obra (CU-02, RN-07). La ruta HTML ya comprobó que la obra existe y es pública (404, 410) e
@@ -58,6 +62,7 @@ const synopsis = byId<HTMLElement>('work-synopsis');
 const author = byId<HTMLElement>('work-author');
 const publisher = byId<HTMLElement>('work-publisher');
 const license = byId<HTMLElement>('work-license');
+const actions = byId<HTMLElement>('work-actions');
 const readLink = byId<HTMLAnchorElement>('work-read');
 const readLabel = byId<HTMLElement>('work-read-label');
 const warning = byId<HTMLElement>('work-warning');
@@ -74,16 +79,6 @@ function chapterUrl(number: number): string {
 
 function plural(count: number, one: string, many: string): string {
   return `${count} ${count === 1 ? one : many}`;
-}
-
-function icon(name: string, className = 'icon'): SVGSVGElement {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('class', className);
-  svg.setAttribute('aria-hidden', 'true');
-  const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-  use.setAttribute('href', `/icons/sprite.svg#${name}`);
-  svg.append(use);
-  return svg;
 }
 
 function showMessage(text: string, retry = false): void {
@@ -134,7 +129,7 @@ function renderTags(list: TagDto[]): void {
     const item = document.createElement('dd');
     const link = document.createElement('a');
     link.className = `work-detail__tag work-detail__tag--${tag.type}`;
-    link.href = `/${catalogQueryString({ q: '', tags: [tag.slug], page: 1 })}#catalogo`;
+    link.href = catalogHref([tag.slug]);
     link.textContent = tag.type === 'theme' ? `Temática: ${tag.name}` : tag.name;
     item.append(link);
     return item;
@@ -213,7 +208,8 @@ function renderComic(comic: ComicDto): void {
   }
   if (synopsis) synopsis.textContent = comic.synopsis;
   if (author) {
-    author.textContent = `Por ${comic.authorCredit}`;
+    // Sin enlace en la vista previa: la ficha puede no ser pública todavía.
+    author.replaceChildren('Por ', authorLink(comic.authorCredit, comic.status === 'approved' ? comic.authorSlug : null, true));
     author.hidden = false;
   }
   // RN-07: el nombre del autor que la publicó o, si es importada, la plataforma.
@@ -227,6 +223,12 @@ function renderComic(comic: ComicDto): void {
       readLink.href = chapterUrl(first.number);
       readLabel.textContent = `Leer capítulo ${first.number}`;
     }
+  }
+  // El corazón, solo en lo público: no en la vista previa de una obra pendiente. Su número llega aparte.
+  if (comic.status === 'approved' && actions) {
+    const favorite = createFavorite({ title: comic.title, path: comicFavoritePath(slug), state: null });
+    actions.append(favoriteButton(favorite, 'outline'));
+    void loadFavorite(favorite);
   }
   if (body) body.hidden = false;
   void showWithdraw();

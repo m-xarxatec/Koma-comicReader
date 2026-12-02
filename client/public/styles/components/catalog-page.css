@@ -1,0 +1,30 @@
+/* Páginas de listado: /catalogo (CU-01), /novedades y /generos (1-dic); su cabecera, con el título y, en el catálogo, el
+   contador de obras. */
+.catalog-page {
+  padding-block: var(--space-4) var(--space-12);
+}
+
+.catalog-page__intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+.catalog-page__title {
+  font-size: var(--font-size-author-title);
+  line-height: var(--line-height-author-title);
+  letter-spacing: var(--letter-spacing-title);
+}
+
+.catalog-page__count {
+  padding: var(--space-1) var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-accent-soft);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+}

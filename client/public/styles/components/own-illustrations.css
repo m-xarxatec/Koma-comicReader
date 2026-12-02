@@ -1,0 +1,118 @@
+/* «Mis ilustraciones» de /perfil (D7; components/own-illustrations.ts): miniatura, título, estado y «Retirar». La
+   caja es una tarjeta del perfil (profile-card.css) a lo ancho de la rejilla (profile-page.css). */
+.own-illustrations__status {
+  overflow-wrap: anywhere;
+}
+
+.own-illustrations__status:not(:empty),
+.own-illustrations__message {
+  margin-bottom: var(--own-illustrations-gap);
+}
+
+/* Vacía, cargando o con error: el texto y, debajo, su acción (compartir o reintentar). */
+.own-illustrations__message {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  padding-inline-start: var(--space-3);
+  border-inline-start: var(--border-width-strong) solid var(--color-secondary);
+  color: var(--color-text-muted);
+}
+
+.own-illustrations__message-text {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.own-illustrations__list {
+  display: grid;
+  gap: var(--own-illustrations-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.own-illustrations__item {
+  display: grid;
+  grid-template-columns: var(--own-illustrations-thumb) minmax(0, 1fr);
+  gap: var(--own-illustrations-gap);
+  align-items: start;
+  min-width: 0;
+  padding: var(--own-illustrations-padding);
+  border: var(--border-width) solid var(--color-border);
+  border-inline-start-width: var(--border-width-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+  animation: own-illustrations-enter var(--duration-fast) var(--own-illustrations-ease);
+}
+
+/* El color del borde acompaña al estado, que siempre va también en texto (status-badge). */
+.own-illustrations__item:has(.status-badge--warning) {
+  border-inline-start-color: var(--color-warning);
+}
+
+.own-illustrations__item:has(.status-badge--success) {
+  border-inline-start-color: var(--color-success);
+}
+
+.own-illustrations__item:has(.status-badge--danger) {
+  border-inline-start-color: var(--color-danger);
+}
+
+.own-illustrations__image {
+  width: 100%;
+  height: auto;
+  max-height: calc(var(--own-illustrations-thumb) * 2);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-soft);
+  object-fit: cover;
+}
+
+.own-illustrations__body {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.own-illustrations__title {
+  margin: 0;
+  font-size: var(--font-size-base);
+  overflow-wrap: anywhere;
+}
+
+.own-illustrations__meta,
+.own-illustrations__reason {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.own-illustrations__reason {
+  color: var(--color-danger);
+}
+
+/* La fila ya es legible en el primer fotograma: solo se desplaza un poco. */
+@keyframes own-illustrations-enter {
+  from { transform: translateY(var(--lift-hover)); }
+  to { transform: none; }
+}
+
+@media (min-width: 40rem) {
+  .own-illustrations__list {
+    grid-template-columns: repeat(var(--own-illustrations-columns-medium), minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .own-illustrations__list {
+    grid-template-columns: repeat(var(--own-illustrations-columns-wide), minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .own-illustrations__item {
+    animation: none;
+  }
+}

@@ -4,7 +4,7 @@ import { redirectAuthorToStudio, requireAuth, requireAuthor, requirePageAuth, re
 import { uploadImage } from '../../middlewares/upload.js';
 import { validate } from '../../middlewares/validate.js';
 import * as controller from './comics.controller.js';
-import { catalogQuery, comicParams, createComicBody, updateComicBody } from './comics.schema.js';
+import { catalogQuery, comicParams, createComicBody, newChaptersQuery, updateComicBody } from './comics.schema.js';
 
 // Contrato de la API del bloque 2 (docs/plan_mvp.md). Se monta en /api, después de `auth`.
 // Catálogo, etiquetas y ficha son públicos (también para el invitado): solo leen obras aprobadas y no
@@ -12,6 +12,10 @@ import { catalogQuery, comicParams, createComicBody, updateComicBody } from './c
 export const comicsRouter = Router();
 
 comicsRouter.get('/tags', controller.listTags);
+comicsRouter.get('/tags/popular', controller.listPopularGenres);
+comicsRouter.get('/tags/with-comics', controller.listGenresWithComics);
+comicsRouter.get('/featured-comics', controller.listFeaturedComics);
+comicsRouter.get('/new-chapters', validate({ query: newChaptersQuery }), controller.listNewChapters);
 comicsRouter.get('/comics', validate({ query: catalogQuery }), controller.listComics);
 comicsRouter.get('/comics/:slug', validate({ params: comicParams }, { notFound: ['params'] }), controller.getComic);
 

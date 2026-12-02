@@ -1,0 +1,39 @@
+/* Sección «Autores» de /admin (fichas de autor, 1-dic): lista con la edición en línea debajo de cada fila. */
+.admin-authors__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-authors__item {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--admin-data-toolbar-padding);
+}
+
+.admin-authors__item + .admin-authors__item {
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.admin-authors__info {
+  min-width: 0;
+}
+
+.admin-authors__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+@media (min-width: 40rem) {
+  .admin-authors__item {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: var(--admin-data-toolbar-padding-medium);
+  }
+
+  .admin-authors__form {
+    grid-column: 1 / -1;
+  }
+}

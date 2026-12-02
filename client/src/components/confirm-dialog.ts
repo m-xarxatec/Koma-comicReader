@@ -78,3 +78,18 @@ export function announce(
     region.textContent = message;
   });
 }
+
+// Región del aviso que provoca un botón (role="status"; floating-notice.css), al final de main o, con el detalle
+// abierto, dentro de él: lo de fuera de un diálogo modal ni se ve ni se anuncia. Se crea al pulsar, antes de que haya nada que decir.
+export function noticeRegion(button: Element): HTMLElement | null {
+  const container = button.closest<HTMLElement>('dialog[open]') ?? document.querySelector<HTMLElement>('main');
+  if (!container) return null;
+  let region = container.querySelector<HTMLElement>(':scope > .floating-notice');
+  if (!region) {
+    region = document.createElement('p');
+    region.className = 'floating-notice';
+    region.setAttribute('role', 'status');
+    container.append(region);
+  }
+  return region;
+}

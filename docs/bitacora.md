@@ -2250,3 +2250,181 @@ Las entradas van en orden y agrupadas por bloque. Para verlas todas con su líne
 - **Fallos:** el primer `npm run ilustraciones` coincidió con un reinicio de `node --watch` (`WinError 10054`). No se subió nada y la repetición fue bien.
 - **Comprobación (IA):** `npm test` 323/323, Python 152/152, `GET /api/comics` con 0 obras y `GET /api/illustrations` con 4.
 - **Pendiente (desarrollador):** cargar los cómics reales con `python tools/import_comics.py`.
+
+### 2026-12-01 · Pulido · Integración de `main` en `develop`, importador que compila siempre y comandos de los scripts
+- **Pedido a la IA:** traer los últimos cambios de `main`, compararlos con `develop` y quedarse con lo que permanece; después, arreglar la guía del portátil, los comandos de los scripts de Python y el compilado antiguo.
+- **Resultado:**
+  - Revisados los 5 commits de `main` (`a9b424f..7d4efe5`): avance rápido sin conflictos, se queda todo. El merge lo hizo el desarrollador. `diseno-final` no tiene commits fuera de `develop`.
+  - `tools/import_comics.py` ejecuta `npm run build` siempre antes de `content:import` (antes, solo si faltaba `dist`, y tras un `git pull` importaba con código antiguo). Si no compila, no importa (RN-18).
+  - `docs/comandos.md`: apartado 2.1 nuevo con los comandos de los dos scripts en Linux y en Windows. Los apartados 2, 9, 10.4 y 10.12 usan `demo:ilustradores` en lugar de `demo:data`, que volvería a crear las obras de muestra.
+  - `README.md`, `docs/ideas_base.md`, `comics-inbox/LEEME.txt` y `CLAUDE.md` (bloque, entrega, `python3`, los dos LEEME) al día; nota del 1-dic en el calendario de `docs/plan_mvp.md`.
+- **Tests:** nuevo `tools/test_import_comics_build.py`, 3 tests (`RN-18`). Dos se vieron fallar antes del arreglo; el del código de salida ya pasaba. Ningún test existente cambió.
+- **Decisiones del desarrollador:**
+  - La entrega es el jueves 3-dic. El 1 y el 2 se pule lo visual y se carga el contenido.
+  - Todo solo en local, PC y portátil, hasta que funcione y se vea como quiere: nada online.
+  - `--url` de `import_illustrations.py` se queda sin comprobar el destino, porque solo se usa en local.
+  - Lo que quedaba de E4 (cabecera, pie, auth y errores) no se hace.
+- **Fallos:** `proteger-secretos` paró un `grep` sobre `docs/*.md`, que incluía el archivo de credenciales. No se ejecutó; se repitió con archivos concretos.
+- **Comprobación (IA):** Python 155/155, `npm run typecheck` sin errores y `npm test` 323/323. `test:api`, sin ejecutar.
+- **Pendiente (desarrollador):** cargar obras e ilustraciones en local y, en el portátil, `git pull` y el apartado 10.12.
+
+### 2026-12-01 · Pulido · Portada: carrusel sin caja ni pausa, «Géneros populares» y accesos rápidos solo en escritorio
+- **Pedido a la IA:** en la portada, integrar las portadas del carrusel en el degradado como la mascota, quitar el botón de pausa, cambiar «Explorar por género» por los 3 o 4 géneros más visitados y, en móvil, quitar los accesos del final y dejar la barra de abajo. Lo visual, con subagentes.
+- **Resultado:**
+  - Hero: portada entera, sin caja, con halo y esquinas redondeadas; la inicial de reserva solo sale sin imagen. Los puntos, centrados.
+  - `GET /api/tags/popular` (contrato en `docs/plan_mvp.md`): como mucho 4 géneros por lecturas de 30 días, sin cifras, solo obras y capítulos públicos (RN-06, RN-19). `POPULAR_GENRES` en `limits.ts`. Sin tablas ni migraciones.
+  - Portada: baldosas de «Géneros populares», en una petición aparte que no retrasa el catálogo; con fallo o lista vacía, la sección sigue oculta. El filtro mantiene todos los géneros.
+  - Accesos rápidos solo desde 64rem. Navegación móvil con estados de ratón y pulsado.
+- **Tests:**
+  - Nuevos: `popular-genres.test.ts` (API, 4), `client-home-integration.test.ts` (4) y `client-popular-genres.test.ts` (2). Los dos primeros grupos y la primera versión del tercero se vieron fallar antes; el caso del capítulo pendiente y las aserciones del desplazamiento se añadieron después, sin verlos fallar.
+  - Excepción autorizada por el desarrollador (`.claude/permiso-tests.txt`): `client-home-hero.test.ts`. Fuera las dos aserciones de que existe `#hero-pause` (ahora comprueban que no está) y el caso `paused`, porque el botón se quita; ajustados dos títulos (uno sin «WCAG 2.2.2») y el mensaje de la aserción del orden.
+- **Revisión (agente `frontend`):** apto con observaciones, 0 bloqueantes, 1 medio y 4 menores. Corregidos el salto de `#catalogo` al aparecer los géneros, el parpadeo del hover y el caso del capítulo pendiente. Los dos restantes: esta entrada, y que `client-popular-genres.test.ts` solo mira el código fuente (aceptado).
+- **Decisiones del desarrollador:**
+  - Carrusel sin pausa, aunque incumple WCAG 2.2.2 en táctil; se para con ratón o foco dentro, pestaña oculta y movimiento reducido.
+  - `GET /api/tags/popular`, aprobada con las funciones congeladas.
+  - Las pruebas visuales son solo suyas: la IA y los subagentes no abren navegadores, tampoco sin ventana. Los subagentes, con Opus en esfuerzo `low` o `medium`.
+- **Fallos:**
+  - La IA pidió a un subagente probar con una ventana real de Brave en el equipo del desarrollador. Se paró y se cerró todo.
+  - Al limpiar, la IA borró `~/snap/firefox/common/koma-shots`, capturas del 17-nov que no eran del subagente, sin mirar antes las fechas. El desarrollador no las necesitaba.
+  - Las imágenes de las 4 ilustraciones de prueba locales ya no estaban en `storage/` (siguen en la papelera, en `koma-codex`); hay imágenes de relleno con las mismas claves.
+- **Comprobación (IA):** `npm run typecheck` sin errores, `npm test` 329/329 y `npm run test:api` 374/374. Ensayo de la preparación del portátil en una BD aparte (`koma_laptop`): `migrate`, `seed`, importación, ilustraciones y lecturas, sin errores.
+- **Comprobación (desarrollador):** la portada, en el navegador y en el móvil por la red local; funciona y le gusta. La hizo antes de las tres últimas correcciones.
+- **Pendiente (desarrollador):** mirar el hover de los géneros y «Explorar» tras esas correcciones.
+
+### 2026-12-01 · Pulido · `/catalogo`, «Nuevos capítulos», `/novedades`, `/generos` y «Los más leídos»
+- **Pedido a la IA:** el catálogo en su página, con buscador y géneros; al final de la portada, 6 cómics y «Ver catálogo completo». Después, para que la portada no se repita: «Nuevos capítulos» en lugar de «Más para leer», con su página, y una página con todos los géneros. Todo con agentes.
+- **Resultado:**
+  - `/catalogo`: filtro en la URL (`q`, `tags`), contador y «Ver más» de 24 en 24. Los enlaces antiguos (`/?q=`, `/?tags=`, `/?page=`) redirigen con 302.
+  - Portada: carrusel, «Nuevos capítulos» (6, una tarjeta por obra con su último capítulo), «Géneros populares» y «Los más leídos» (6). Cuatro peticiones independientes.
+  - `/novedades` (24 y «Ver más») y `/generos` (baldosas grandes, solo géneros con obras).
+  - API de solo lectura, sin tablas: `GET /api/featured-comics`, `GET /api/new-chapters` y `GET /api/tags/with-comics` (contrato del bloque 2 en `docs/plan_mvp.md`; RN-06, RN-19). `madridDay` pasa de `admin.repository.ts` a `comics.repository.ts`, sin cambiar lo que hace.
+- **Tests:**
+  - Nuevos de API: `featured-comics`, `catalog-page`, `new-chapters`, `genres-with-comics` y `new-pages`. Unitarios: `client-catalog-page`, `client-new-chapters`, `client-new-chapters-parity` y `client-genres-page`.
+  - Según los informes de los agentes, se vieron fallar los de `new-chapters` y `genres-with-comics` (15), `client-new-chapters`, `client-genres-page` y el 200 de `new-pages`. No fallaron antes la redirección 301, la portada sin parámetros (contrato fijado) ni `client-new-chapters-parity`; `client-catalog-page`, sin verificar.
+  - Excepción autorizada por el desarrollador (`.claude/permiso-tests.txt`): `nav-layout.test.ts` («Explorar» pasa de `/#catalogo` a `/catalogo`); `client-popular-genres.test.ts` (fuera las aserciones del filtro y del desplazamiento en la portada); `client-home-hero.test.ts` (solo el primer caso y su interfaz: fuera la fila de 4 de «Más para leer»).
+- **Revisión (agentes `auditor` y `frontend`):** aptos con observaciones, 0 bloqueantes. Corregidos comentarios y frase del contrato, nombres de dos tests, el destino de la 301, la paridad del tamaño de página y el texto de `/generos` a 640 px. Sin corregir: el plan pide `<search>` y `<ul>` en el catálogo y la página usa `<form>` y `<div>`; el carrusel pide 24 obras para enseñar 2; el filtro de `/catalogo` muestra también géneros sin obras.
+- **Decisiones del desarrollador:**
+  - Estas funciones, aprobadas con las funciones congeladas. Una tarjeta por obra. La publicidad, cuando esté el diseño final.
+  - Un capítulo reemplazado sale como recién publicado.
+  - Los agentes se lanzan con el alias `claude1` (Opus, `medium` o `low`).
+- **Fallos:**
+  - El permiso de `client-home-hero.test.ts` se guardó primero en `.claude/permiso-tests.tx`; el desarrollador lo corrigió.
+  - A los agentes se les denegaron varias órdenes. El del catálogo renombró una variable que paraba `proteger-secretos` en lugar de detenerse; el de las páginas cambió unos `curl` por otros que solo leen cabeceras. No se leyeron secretos, que se sepa.
+  - La cuadrícula de «Nuevos capítulos» conserva el id `trending-grid`, que exige `client-catalog-page.test.ts`.
+- **Comprobación (IA):** `npm run typecheck` sin errores, `npm test` 356/356, `npm run test:api` 400/400 y `/`, `/catalogo`, `/novedades` y `/generos` en 200.
+- **Comprobación (desarrollador):** la portada, las páginas nuevas y los botones de `/generos`, en el navegador; le gustan. Lo hizo antes del último ajuste del texto a 640 px.
+- **Pendiente (desarrollador):** `/generos` en tablet, «Ver más» con 25 obras o más y decidir si el filtro de `/catalogo` enseña solo géneros con obras.
+
+### 2026-12-01 · Pulido · Ver la contraseña al entrar, Comunidad con un solo panel y «Mis ilustraciones» en el perfil
+- **Pedido a la IA:** botón para ver la contraseña al entrar; en `/comunidad`, quitar «Ver tablero», texto nuevo, un solo botón según la sesión y fuera el panel «Comparte una ilustración»; «Mis ilustraciones», a `/perfil`. Con agentes (`claude1`, Opus).
+- **Resultado:**
+  - `/entrar`: `components/password-toggle.ts`, solo en el login (commit `59b7eec`).
+  - `/comunidad`: «Entra para compartir», «Compartir ilustración» (formulario en un `<dialog>`) o «Ir al panel de administración» (D4). La galería no cambia. `#compartir` abre el diálogo y `#mis-ilustraciones` lleva al perfil.
+  - `/perfil`: «Mis ilustraciones» (D7) con estado, motivo, paginación y «Retirar» (`components/own-illustrations.ts`); el admin no la ve. La API no cambia (RN-22).
+- **Tests:**
+  - Nuevos: `client-password-toggle` (7), `client-own-illustrations` (8) y `community-share-page` (API, 4). Según los agentes, se vieron fallar.
+  - Excepción autorizada por el desarrollador (`.claude/permiso-tests.txt`), porque el formulario cambia de sitio y «Mis ilustraciones» de página: `community-page` («Mis ilustraciones» ya no está en `/comunidad`; el segundo diálogo es el formulario), `community-dialog-page` (el diálogo de retirada y el título con foco, en `/perfil`), `client-community-withdraw` (recarga siempre la lista propia, sin tablero), `client-community-review` (el diálogo común, desde `own-illustrations.js`) y `client-community-share` (el formulario va en un diálogo y no en un desplegable).
+- **Decisiones del desarrollador:** el filtro de `/catalogo` sigue con todos los géneros. Se aprueban, con tablas nuevas, fichas de autor (solo con algo publicado) y corazones con número a la vista, pese a las funciones congeladas y a que el bloque 6 los dejó fuera.
+- **Fallos:** al agente de Comunidad se le denegaron 12 órdenes de consola y usó otras permitidas; no se le vio leer secretos. La IA dejó la consola en otra carpeta y un comando del desarrollador falló; se repitió con la ruta completa.
+- **Comprobación (IA):** `npm run typecheck` sin errores, `npm test` 371/371, `npm run test:api` 404/404, `/comunidad` en 200 y `/perfil` sin sesión en 302.
+- **Pendiente (desarrollador):** `/comunidad` sin sesión, con sesión y como admin, el diálogo en móvil y con teclado, y «Mis ilustraciones» en `/perfil`.
+
+### 2026-12-01 · Pulido · Fichas de autor: servidor
+- **Pedido a la IA:** fichas de autor con sus obras e ilustraciones, también para editoriales (KOMA Original), y datos y redes si los publican. Esta entrada es el servidor; la parte visible va después.
+- **Resultado:**
+  - Migración `011_authors`, con relleno de lo que ya existe, y módulo `authors` (contrato en `docs/plan_mvp.md`, «Fichas de autor (1-dic)»).
+  - Ficha de cuenta (sus obras e ilustraciones, nombre en vivo) o de crédito importado (RN-07, RN-18). Nunca se unen por el nombre: una obra subida por una cuenta enlaza siempre a la ficha de la cuenta.
+  - API pública, `/api/me/author` y `/api/admin/authors`, con `author.update` en la auditoría. Enlaces solo `https` y con el dominio exacto de cada red.
+  - La ficha se asegura al importar, al aprobar y al editar la propia; ningún GET crea filas. `authorSlug` en las obras, las novedades y las ilustraciones.
+  - `GET /autores/:slug` con una plantilla mínima.
+  - Único cambio en el cliente: `utils/admin.ts`, por la paridad de las listas de auditoría.
+- **Tests:**
+  - Nuevos: `authors`, `authors-import` y `schema-authors` (API) y `authors` (unitario). Con el proyecto compilando y sin servicio ni rutas fallaron 22: 3 eran las aserciones autorizadas y 1 un test mal escrito. No se vieron fallar las reglas puras, la concurrencia, los 404, el CSRF, los permisos del admin ni el de que no quede nada si falla la auditoría.
+  - Excepción autorizada por el desarrollador: `catalog`, `featured-comics`, `new-chapters`, `comic` (se añade `authorSlug` a la lista exacta de campos) e `illustrations` (se añade `slug` al autor).
+- **Decisiones del desarrollador:** al agotarse la cuota de `claude1`, esta parte la terminó un agente de la cuenta 2.
+- **Fallos:** el agente de `claude1` se paró a medias (límite de 5 horas). El siguiente corrigió lo heredado: marcas combinantes y espacios Unicode de la migración, distintos de los de JS, y cuatro tests mal escritos o inestables. `featured-comics.test.ts` («si no llegan a 6…») falló una vez en unas 14 pasadas del agente; sin diagnosticar.
+- **Comprobación (IA):** `npm run typecheck` sin errores, `npm test` 377/377 y `npm run test:api` 432/432.
+- **Pendiente (desarrollador):** `npm run migrate` en local y en el portátil.
+
+### 2026-12-01 · Pulido · Fichas de autor: parte visible
+- **Pedido a la IA:** la página de cada autor, sencilla; que cada nombre de autor sea un enlace a su ficha; y editar los datos en `/perfil` y en `/admin`. Con un agente (cuenta 2, Opus).
+- **Resultado:**
+  - `/autores/:slug`: inicial, tipo, biografía, enlaces, obras e ilustraciones con «Ver más».
+  - Autor enlazado en tarjetas, carrusel, ficha de obra y mosaico y detalle de ilustraciones. En «Nuevos capítulos» no, porque esas tarjetas no muestran el autor.
+  - «Mi ficha de autor» en `/perfil` y «Autores» en `/admin`. Enlaces solo `https`, con `noopener noreferrer nofollow ugc`.
+  - El mosaico, el detalle y las etiquetas salen de `community.ts` a componentes compartidos. La API no cambia.
+- **Tests:** nuevos `client-authors` (unitario, 17) y `authors-pages` (API, 4); según el agente, se vieron fallar. Ningún test existente cambia.
+- **Decisiones del desarrollador:** los agentes, de momento, con la cuenta 2.
+- **Fallos:** el servidor de desarrollo aplicó la migración 011 a medias de escribir, al reiniciarse solo. La base local quedó con una versión antigua de `author_credit_key`; el desarrollador la sustituyó por la del archivo y rehízo su índice. `proteger-secretos` bloqueó a la IA una consulta a la base local y la hizo el desarrollador.
+- **Aprendizaje:** con `npm run dev` en marcha, una migración se aplica en cuanto entra en `server/src/db/migrations/`: se escribe fuera y se copia terminada.
+- **Comprobación (IA):** `npm run typecheck` sin errores, `npm test` 394/394 y `npm run test:api` 436/436.
+- **Comprobación (desarrollador):** las fichas, en el navegador; aprobadas.
+
+### 2026-12-01 · Pulido · Corazones y favoritos: servidor
+- **Pedido a la IA:** corazones en ilustraciones, obras y autores, con el número a la vista, y favoritos por cuenta. Esta entrada es el servidor. Con un agente (cuenta 2, Opus).
+- **Resultado:**
+  - Migración `012_favorites` (tres tablas) y módulo `favorites` (contrato en `docs/plan_mvp.md`, «Corazones y favoritos (1-dic)»).
+  - `PUT` y `DELETE` idempotentes, con limitador de 60 / min por usuario (RN-13). Las listas propias solo enseñan lo público (RN-06). Nunca sale quién ha dado un corazón.
+  - `IllustrationDto` gana `favorites` y `favorited`; esas respuestas pasan a `no-store`. Obras y autores usan su `GET …/favorite`.
+- **Tests:** nuevos `schema-favorites`, `favorites` y `favorites-rate-limit` (18 de API); 16 se vieron fallar. No fallaron antes el de «Mis ilustraciones sin corazones» (regresión) ni el de auditoría y privacidad. Excepción autorizada por el desarrollador: `illustrations.test.ts`, los dos campos nuevos en la lista exacta de la ilustración.
+- **Decisiones del desarrollador:** número a la vista; «me gusta» y fichas públicas, que el bloque 6 dejó fuera, se aprueban.
+- **Fallos:** `proteger-secretos` paró un `grep` del agente sobre `docs/*.md`; siguió con archivos concretos.
+- **Comprobación (IA):** `npm run typecheck` sin errores, `npm test` 394/394 y `npm run test:api` 454/454. La migración es igual que la copia escrita fuera y `GET /api/authors/koma-original/favorite` responde en local.
+
+### 2026-12-01 · Pulido · Hasta 150 imágenes por capítulo
+- **Pedido a la IA:** el script que mete los cómics omite los capítulos de más de 60 imágenes; subir el límite a 150. Con un agente (cuenta 2, Opus).
+- **Resultado:** RN-10 pasa de 60 a 150 en `tools/import_comics.py`, `limits.ts` (importador, estudio y avance de lectura, RN-21), el cliente, `LEEME.txt`, `README.md` y `docs/plan_mvp.md`. Sin migración: la base no limita las viñetas. El limitador de subidas sigue en 100 imágenes / h (RN-13), así que un autor no completa 150 en una hora; la importación no pasa por él.
+- **Tests:** nuevos `unit/panels-limit`, `api/panels-limit` y `tools/test_max_panels.py`; vistos fallar (2, 1 y 1, más los 3 existentes actualizados). Excepción autorizada por el desarrollador: solo los números de 60 y 61 a 150 y 151 en `author-chapters.test.ts`, `import-content.test.ts` y `tools/test_import_comics.py`.
+- **Comprobación (IA):** `npm run typecheck` sin errores, `npm test` 396/396, `npm run test:api` 455/455 y Python 156/156.
+- **Pendiente (desarrollador):** importar un capítulo de más de 60 imágenes y leerlo.
+
+### 2026-12-01 · Pulido · Corazones y favoritos: parte visible
+- **Pedido a la IA:** el corazón con su número en ilustraciones, obras y autores, y «Favoritos» en el perfil con Autores, Ilustraciones y Obras. Con un agente (cuenta 2, Opus).
+- **Resultado:**
+  - `components/favorite-button.ts` en el mosaico, el detalle, la ficha de obra y `/autores/:slug`. Responde al instante y vuelve atrás si falla; sin sesión, lleva a entrar y vuelve.
+  - `/perfil#favoritos`: tres pestañas (patrón de la APG), «Ver más» de 24 en 24 y quitar desde la lista. En Autores y Obras, sin número.
+  - Extraídos `gallery.ts` e `icon.ts`. Sin cambios en API ni migraciones.
+- **Tests:** nuevos `client-favorites` (unitario, 20) y `favorites-pages` (API, 4). Se vieron fallar 19 y 3; no, el de `gallery` (escrito después) ni `/perfil` sin sesión (ya se cumplía). Ningún test existente cambia.
+- **Comprobación (IA):** `npm run typecheck` sin errores, `npm test` 416/416 y `npm run test:api` 459/459.
+- **Comprobación (desarrollador):** corazones y favoritos, en el navegador; aprobados.
+- **Pendiente:** revisión de las fichas y los corazones con los agentes `auditor` y `frontend`.
+
+### 2026-12-02 · Pulido · Correcciones de la revisión de fichas, corazones y Comunidad
+- **Pedido a la IA:** revisar la tanda del 1-dic y corregir lo que saliera. Con agentes (cuenta 2, Opus).
+- **Revisión (agentes `auditor` y `frontend`):** aptos con observaciones, 0 bloqueantes, 2 medios y 13 menores. Los cambios de tests anotados coinciden con el código.
+- **Resultado:**
+  - Cliente: autor sin enlace en la vista previa; «Ver más» de Favoritos no pierde elementos al quitar a la vez; «Mis ilustraciones» sin páginas cruzadas y con aviso flotante; «Mi ficha» desactivada hasta cargar; compartir se reabre si falla con el diálogo cerrado; la etiqueta del detalle lo cierra; tablero con `role="status"` y «Reintentar»; hora de reintento en el 429 del corazón.
+  - Servidor y cliente: los sustitutos UTF-16 sueltos se rechazan con 400 (antes, 500 en la biografía).
+  - `docs/plan_mvp.md`: `entityType` y riesgos aceptados.
+- **Tests:** nuevos `client-review-fixes` (14) y `review-fixes` (API, 3). Se vieron fallar 12 y 2; dos de «Mis ilustraciones» se comprobaron quitando el arreglo. No fallaron antes «ningún GET crea fichas» ni el del DELETE que falla. Tres puntos se prueban leyendo el código. Ningún test existente cambia.
+- **Decisiones del desarrollador:** se acepta que una cuenta reserve el slug de un nombre ajeno (las obras nunca se mezclan) y que «Ver ficha» de `/admin` pueda dar 404.
+- **Fallos:** el agente ejecutó una vez `reset-test-db.js` directamente con `--env-file`, fuera de `npm run test:api`; solo reinició `koma_test`.
+- **Sin corregir:** `favorites.ts` gana tests de comportamiento, pero el foco y el detalle abierto siguen siendo comprobación manual.
+- **Comprobación (IA):** `npm run typecheck` sin errores, `npm test` 430/430 y `npm run test:api` 462/462.
+- **Pendiente (desarrollador):** vaciar `.claude/permiso-tests.txt` al terminar.
+
+### 2026-12-02 · Pulido · Buscador según la página y tutoriales en español
+- **Pedido a la IA:** que el buscador de cómics salga solo en Inicio y Explorar; en Comunidad, uno de ilustraciones; en Tutoriales, uno de tutoriales. Después, traducir los tutoriales. Con agentes (cuenta 2, Opus).
+- **Resultado:**
+  - `layout.ts`: buscador en `/`, `/catalogo`, `/comunidad` y `/tutoriales`; ninguna otra página ni error lo lleva.
+  - `GET /api/illustrations` gana `q` (título, descripción, autor y etiquetas; RN-22), sin tablas. En `/comunidad` vive en la URL, y las etiquetas populares salen como botones.
+  - `/tutoriales` filtra en la página. Títulos y descripciones de los 3 vídeos, en español; el final de la primera descripción («pero yo aprendí de otra manera…») es una lectura de un texto cortado.
+- **Tests:**
+  - Nuevos: `illustrations-search` y `site-search-page` (API), `client-page-search` y `tutorials-spanish`. Según los agentes, se vieron fallar 8 unitarios y 12 de API (2, los existentes autorizados), más los 2 de `tutorials-spanish`.
+  - Excepción autorizada por el desarrollador, porque esas páginas ya no llevan buscador: `catalog-page.test.ts` (`/premium` y `/no-existe`, de 1 a 0) y `pages.test.ts` (`/crear`, sin formularios; `/pago-simulado`, de 1 a 0 campos). La de `/pago-simulado` no estaba en el primer permiso: el agente se paró y se pidió aparte.
+- **Fallos:** el agente de los tutoriales editó `pages.test.ts` con un script de Python y no con Edit; su diff se revisó y solo cambia lo autorizado.
+- **Comprobación (IA):** `npm run typecheck` sin errores, `npm test` 440/440 y `npm run test:api` 473/473.
+- **Comprobación (desarrollador):** el buscador, aprobado.
+- **Pendiente (desarrollador):** los textos de los tutoriales y las etiquetas de Comunidad con ilustraciones etiquetadas.
+
+### 2026-12-02 · Pulido · Modo LAN, koma.local y perfil ampliado
+- **Pedido a la IA:** entrar desde el móvil (LAN y hotspot del portátil, `http://koma.local` en Windows); revisar el pago simulado; corona premium dorada; avatar y menú en la cabecera; foto, «Sobre mí» y redes en `/perfil`, en filas plegables. Orquestado con subagentes `claude1`.
+- **Resultado:**
+  - Modo LAN (`origin.ts`, `env.ts`, `server.ts`, `demo-mdns.ts`): en `development`, con `HOST=0.0.0.0` y `APP_URL` en http, suma a `ALLOWED_ORIGINS` los orígenes exactos de las IPv4 privadas y `koma.local`, y los muestra al arrancar; `npm run abrir-puerto` sugiere las reglas de cortafuegos (Linux y Windows) sin ejecutarlas.
+  - Perfil (migración `013_user_profile`): `GET /api/me/profile`, `PUT`/`DELETE /api/me/avatar` (RN-10) y `PATCH /api/me` con «Sobre mí» y 5 redes, auditado como `user.update_profile`; `demo-profiles.ts` rellena las cuentas demo con datos inventados.
+  - Cliente: corona dorada con halo y destello; avatar (foto o iniciales) y menú Perfil / Datos / Configuración / Salir; `/perfil` en filas plegables.
+- **Tests:** `lan-origins` (unitario, `Seguridad:`) y `user-profile` (API, 7 tests: RN-10, RN-12 y `Seguridad:`), vistos fallar antes según los agentes.
+- **Decisiones del desarrollador:** excepción a la congelación del 25-nov para el perfil ampliado; sin cambio de correo; secciones en anclas de `/perfil`; avatar con el tono de la cabecera, no el degradado de la maqueta.
+- **Fallos:** el pago simulado no tenía fallo de código: el 403 era CSRF, por el origen de la IP del móvil.
+- **Comprobación (IA):** `npm run build` sin errores, `npm test` 443/443 y `npm run test:api` 480/480.
+- **Pendiente (desarrollador):** perfil y cabecera en navegador (360 px, teclado, CSP); demo en Windows con `koma.local` y hotspot; pago simulado desde el móvil.

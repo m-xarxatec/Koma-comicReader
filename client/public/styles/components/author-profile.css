@@ -1,0 +1,127 @@
+/* Ficha de autor (/autores/:slug, 1-dic): cabecera con el avatar de inicial, la biografía y los enlaces, y debajo las
+   obras (comic-card.css) y las ilustraciones (illustration-board.css). */
+.author-profile {
+  padding-block: var(--author-profile-padding);
+}
+
+.author-profile__head {
+  display: grid;
+  justify-items: center;
+  gap: var(--author-profile-head-gap);
+  padding: var(--author-profile-head-padding);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--community-intro-surface);
+  text-align: center;
+}
+
+.author-profile__avatar {
+  display: grid;
+  place-items: center;
+  width: var(--author-profile-avatar-size);
+  height: var(--author-profile-avatar-size);
+  border-radius: var(--radius-circle);
+  background: var(--gradient-profile-avatar);
+  color: var(--color-profile-avatar-text);
+  font-size: var(--font-size-author-profile-avatar);
+  font-weight: var(--font-weight-profile-avatar);
+}
+
+.author-profile__identity {
+  display: grid;
+  justify-items: center;
+  gap: var(--author-profile-text-gap);
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.author-profile__name {
+  font-size: var(--font-size-author-title);
+  line-height: var(--line-height-author-title);
+  letter-spacing: var(--letter-spacing-title);
+}
+
+/* La biografía conserva sus saltos de línea. */
+.author-profile__bio {
+  max-width: var(--measure-author-bio);
+  color: var(--color-text-muted);
+  line-height: var(--line-height-relaxed);
+  white-space: pre-line;
+}
+
+.author-profile__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.author-profile__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+  padding: var(--author-profile-link-padding);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  transition: border-color var(--duration-fast), color var(--duration-fast);
+}
+
+.author-profile__link:focus-visible,
+.author-profile__link:active {
+  border-color: var(--color-accent);
+  color: var(--color-accent-soft);
+}
+
+.author-profile__section {
+  margin-top: var(--author-profile-gap);
+}
+
+.author-profile__count {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+@media (hover: hover) {
+  .author-profile__link:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent-soft);
+  }
+}
+
+@media (min-width: 40rem) {
+  .author-profile__head {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    justify-items: start;
+    text-align: start;
+  }
+
+  .author-profile__avatar {
+    width: var(--author-profile-avatar-size-medium);
+    height: var(--author-profile-avatar-size-medium);
+    font-size: var(--font-size-author-profile-avatar-medium);
+  }
+
+  .author-profile__identity {
+    justify-items: start;
+  }
+
+  .author-profile__links {
+    justify-content: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .author-profile__link {
+    transition: none;
+  }
+}

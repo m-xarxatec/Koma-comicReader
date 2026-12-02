@@ -113,7 +113,7 @@ const GENERIC_PAGE = `<!doctype html>
         <h1 class="error-copy__title" id="error-title">{{message}}</h1>
         <div class="error-copy__actions">
           <a class="button button--primary" href="/">Ir al inicio</a>
-          <a class="button button--outline" href="/#catalogo">Explorar el catálogo</a>
+          <a class="button button--outline" href="/catalogo">Explorar el catálogo</a>
         </div>
         <p class="error-copy__reference">Código de referencia: <code class="error-copy__reference-code">{{requestId}}</code></p>
       </div>
@@ -125,7 +125,7 @@ const GENERIC_PAGE = `<!doctype html>
 `;
 
 function genericPage(error: AppError, requestId: string, requestPath: string): string {
-  return renderTemplate(GENERIC_PAGE, { status: String(error.status), message: error.message, requestId }, requestPath, env.DISCORD_INVITE_URL ?? null);
+  return renderTemplate(GENERIC_PAGE, { status: String(error.status), message: error.message, requestId }, requestPath, env.DISCORD_INVITE_URL ?? null, false);
 }
 
 // Página del código (o 500.html para otros 5xx), con cabecera, pie y {{requestId}} escapado; si no
@@ -135,7 +135,7 @@ async function renderErrorPage(error: AppError, requestId: string, requestPath: 
   if (page !== null) {
     try {
       const template = await readFile(path.join(paths.publicDir, 'errors', `${page}.html`), 'utf8');
-      return renderTemplate(template, { requestId }, requestPath, env.DISCORD_INVITE_URL ?? null);
+      return renderTemplate(template, { requestId }, requestPath, env.DISCORD_INVITE_URL ?? null, false);
     } catch (err) {
       if ((err as { code?: unknown }).code !== 'ENOENT') logger.warn('Plantilla de error ilegible', { requestId, page, err });
     }

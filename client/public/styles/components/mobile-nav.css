@@ -29,6 +29,12 @@
   color: var(--color-text-muted);
   font-size: var(--font-size-2xs);
   font-weight: var(--font-weight-semibold);
+  transition: color var(--duration-fast), background-color var(--duration-fast);
+}
+
+.mobile-nav__link:active {
+  background: var(--color-mobile-nav-active);
+  color: var(--color-text);
 }
 
 .mobile-nav__link[aria-current="page"] {
@@ -48,6 +54,14 @@
 
 .mobile-nav__link:focus-visible {
   outline-offset: calc(-1 * var(--focus-ring));
+}
+
+/* Salvo en táctil, donde el hover se quedaría pegado al enlace tras tocarlo. :active y la página actual van antes. */
+@media not all and (pointer: coarse) {
+  .mobile-nav__link:hover:not(:active, [aria-current="page"]) {
+    background: var(--color-mobile-nav-hover);
+    color: var(--color-text);
+  }
 }
 
 @media (min-width: 64rem) {

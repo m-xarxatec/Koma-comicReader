@@ -1,0 +1,56 @@
+/* Etiquetas en forma de píldora; la activa, con texto, borde y su × (no solo color). En móvil, una fila desplazable, con
+   aire para el foco (el desplazamiento lo recortaría); desde 40rem, en varias líneas. */
+.tag-filter {
+  display: flex;
+  gap: var(--space-2);
+  margin: calc(-1 * var(--space-2));
+  padding: var(--space-2);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.tag-filter > .tag-filter__link {
+  flex: none;
+}
+
+.tag-filter__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: var(--touch-target);
+  max-width: 100%;
+  min-height: var(--touch-target);
+  padding: var(--community-tag-padding);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.tag-filter__link:hover {
+  border-color: var(--color-secondary);
+  color: var(--color-text);
+}
+
+.tag-filter__link--active {
+  border-color: var(--color-accent);
+  border-width: var(--border-width-strong);
+  color: var(--color-text);
+  font-weight: var(--font-weight-bold);
+}
+
+@media (min-width: 40rem) {
+  .tag-filter {
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    overflow-x: visible;
+  }
+
+  .tag-filter > .tag-filter__link {
+    flex: initial;
+  }
+}

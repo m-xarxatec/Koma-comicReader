@@ -1,4 +1,5 @@
 import type { Queryable } from '../../db/pool.js';
+import { COMIC_AUTHOR_SLUG, madridDay } from '../comics/comics.repository.js';
 
 // Único lugar con SQL de `chapters` y `panels`. snake_case en la BD, camelCase hacia fuera.
 
@@ -70,6 +71,61 @@ export async function listPublicChapters(db: Queryable, comicId: number): Promis
     [comicId],
   );
   return rows.map((row) => ({ id: row.id, number: row.number, title: row.title, publishedAt: row.published_at }));
+}
+
+// Capítulos públicos de obras públicas (RN-06), con su día de Madrid. Fragmento fijo, sin datos.
+const PUBLIC_CHAPTERS_OF_PUBLIC_COMICS = `
+  SELECT ch.id, ch.comic_id, ch.number, ch.title, ch.published_at, ${madridDay('ch.published_at')} AS day
+  FROM (SELECT * FROM chapters WHERE ${PUBLIC_CHAPTER}) ch
+  JOIN comics c ON c.id = ch.comic_id AND c.status = 'approved' AND c.deleted_at IS NULL`;
+
+export interface NewChapterRow {
+  comic: { slug: string; title: string; authorCredit: string; authorSlug: string | null; coverKey: string | null };
+  number: number;
+  title: string;
+  publishedAt: Date;
+  moreSameDay: number; // otros capítulos públicos de la obra del mismo día de Madrid
+}
+
+// Novedades: el último capítulo público de cada obra (published_at, después número e id), de la más reciente a la más
+// antigua (el id del capítulo desempata: la paginación es estable). `total` = obras con algún capítulo público.
+export async function listNewChapters(db: Queryable, limit: number, offset: number): Promise<{ total: number; chapters: NewChapterRow[] }> {
+  // Una tras otra: con un PoolClient (transacción) no se lanzan dos consultas a la vez.
+  const count = await db.query<{ total: number }>(
+    `SELECT count(DISTINCT comic_id)::int AS total FROM (${PUBLIC_CHAPTERS_OF_PUBLIC_COMICS}) pub`,
+  );
+  const page = await db.query<{
+    slug: string;
+    comic_title: string;
+    author_credit: string;
+    author_slug: string | null;
+    cover_key: string | null;
+    number: number;
+    title: string;
+    published_at: Date;
+    more_same_day: number;
+  }>(
+    `WITH pub AS (${PUBLIC_CHAPTERS_OF_PUBLIC_COMICS}),
+          latest AS (
+            SELECT DISTINCT ON (comic_id) * FROM pub ORDER BY comic_id, published_at DESC, number DESC, id DESC
+          )
+     SELECT c.slug, c.title AS comic_title, c.author_credit, ${COMIC_AUTHOR_SLUG} AS author_slug, c.cover_key, l.number, l.title, l.published_at,
+            (SELECT count(*) FROM pub p WHERE p.comic_id = l.comic_id AND p.day = l.day AND p.id <> l.id)::int AS more_same_day
+     FROM latest l JOIN comics c ON c.id = l.comic_id
+     ORDER BY l.published_at DESC, l.id DESC
+     LIMIT $1 OFFSET $2`,
+    [limit, offset],
+  );
+  return {
+    total: count.rows[0]?.total ?? 0,
+    chapters: page.rows.map((row) => ({
+      comic: { slug: row.slug, title: row.comic_title, authorCredit: row.author_credit, authorSlug: row.author_slug, coverKey: row.cover_key },
+      number: row.number,
+      title: row.title,
+      publishedAt: row.published_at,
+      moreSameDay: row.more_same_day,
+    })),
+  };
 }
 
 export interface ChapterRow {

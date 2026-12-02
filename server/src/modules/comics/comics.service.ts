@@ -1,7 +1,15 @@
 import { readFile, rm } from 'node:fs/promises';
 import pg from 'pg';
 import { env } from '../../config/env.js';
-import { AUTHOR_RECENT_COMMENTS, CATALOG_PAGE_SIZE, READS_WINDOW_LONG_DAYS, READS_WINDOW_SHORT_DAYS } from '../../config/limits.js';
+import {
+  AUTHOR_RECENT_COMMENTS,
+  CATALOG_PAGE_SIZE,
+  FEATURED_COMICS,
+  NEW_CHAPTERS_PAGE_SIZE,
+  POPULAR_GENRES,
+  READS_WINDOW_LONG_DAYS,
+  READS_WINDOW_SHORT_DAYS,
+} from '../../config/limits.js';
 import { pool, withTransaction, type Queryable } from '../../db/pool.js';
 import { storage } from '../../integrations/storage/index.js';
 import { AppError, INTERNAL_ERROR_MESSAGE } from '../../utils/app-error.js';
@@ -44,6 +52,7 @@ export interface ComicCardDto {
   slug: string;
   title: string;
   authorCredit: string;
+  authorSlug: string | null; // ficha de autor (/autores/:slug); null si aún no la tiene
   coverUrl: string | null; // firmada; null si no tiene portada
   tags: TagDto[];
 }
@@ -58,11 +67,12 @@ export interface CatalogPageDto {
 // Campos explícitos: nunca sale de la API algo que no esté en el contrato.
 const toTagDto = (tag: comicsRepository.TagInput): TagDto => ({ slug: tag.slug, name: tag.name, type: tag.type });
 
-async function toComicCardDto(row: comicsRepository.ComicCardRow): Promise<ComicCardDto> {
+export async function toComicCardDto(row: comicsRepository.ComicCardRow): Promise<ComicCardDto> {
   return {
     slug: row.slug,
     title: row.title,
     authorCredit: row.authorCredit,
+    authorSlug: row.authorSlug,
     coverUrl: row.coverKey ? await storage.signedUrl(row.coverKey) : null,
     tags: row.tags.map(toTagDto),
   };
@@ -70,6 +80,60 @@ async function toComicCardDto(row: comicsRepository.ComicCardRow): Promise<Comic
 
 export async function listTags(): Promise<TagDto[]> {
   return (await comicsRepository.listTags(pool)).map(toTagDto);
+}
+
+// «Géneros populares» de la portada: solo lectura y sin cifras. `db` permite a los tests leerlos en su transacción.
+export async function listPopularGenres(db: Queryable = pool): Promise<TagDto[]> {
+  return (await comicsRepository.listPopularGenres(db, READS_WINDOW_LONG_DAYS, POPULAR_GENRES)).map(toTagDto);
+}
+
+// Los cómics del final de la portada: los más leídos y, si faltan, los más nuevos. `db`, como en listPopularGenres.
+export async function listFeaturedComics(db: Queryable = pool): Promise<ComicCardDto[]> {
+  return Promise.all((await comicsRepository.listFeaturedComics(db, READS_WINDOW_LONG_DAYS, FEATURED_COMICS)).map(toComicCardDto));
+}
+
+// Novedades: una tarjeta por obra con su último capítulo público. Sin lecturas ni permisos (los decide el lector).
+export interface NewChapterDto {
+  comic: { slug: string; title: string; authorCredit: string; authorSlug: string | null; coverUrl: string | null }; // coverUrl firmada o null
+  number: number; // del capítulo
+  title: string; // del capítulo
+  publishedAt: string; // ISO 8601
+  moreSameDay: number; // otros capítulos públicos de la obra del mismo día de Madrid
+}
+
+export interface NewChaptersPageDto {
+  chapters: NewChapterDto[];
+  page: number;
+  pageSize: number;
+  total: number;
+}
+
+// `db`, como en listPopularGenres.
+export async function listNewChapters(page: number, db: Queryable = pool): Promise<NewChaptersPageDto> {
+  const { total, chapters } = await chaptersRepository.listNewChapters(db, NEW_CHAPTERS_PAGE_SIZE, (page - 1) * NEW_CHAPTERS_PAGE_SIZE);
+  const cards = await Promise.all(
+    chapters.map(
+      async (row): Promise<NewChapterDto> => ({
+        comic: {
+          slug: row.comic.slug,
+          title: row.comic.title,
+          authorCredit: row.comic.authorCredit,
+          authorSlug: row.comic.authorSlug,
+          coverUrl: row.comic.coverKey ? await storage.signedUrl(row.comic.coverKey) : null,
+        },
+        number: row.number,
+        title: row.title,
+        publishedAt: row.publishedAt.toISOString(),
+        moreSameDay: row.moreSameDay,
+      }),
+    ),
+  );
+  return { chapters: cards, page, pageSize: NEW_CHAPTERS_PAGE_SIZE, total };
+}
+
+// Géneros de /generos (una baldosa por género; el filtro de /catalogo sigue con GET /api/tags): solo los que tienen alguna obra pública. `db`, como en listPopularGenres.
+export async function listGenresWithComics(db: Queryable = pool): Promise<TagDto[]> {
+  return (await comicsRepository.listGenresWithComics(db)).map(toTagDto);
 }
 
 export async function searchCatalog(query: CatalogQuery): Promise<CatalogPageDto> {

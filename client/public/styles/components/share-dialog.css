@@ -1,0 +1,62 @@
+/* Formulario de publicación de /comunidad en un <dialog> modal (RN-22; pages/community.ts). La caja es la de los
+   diálogos de Koma (confirm-dialog.css), más ancha y con su propio desplazamiento si no cabe en pantalla. */
+.share-dialog {
+  width: min(100% - var(--space-4), var(--share-dialog-width));
+  max-height: calc(100% - var(--space-4));
+  margin: auto;
+  padding: var(--space-panel);
+  overflow-y: auto;
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-panel);
+  overscroll-behavior: contain;
+}
+
+.share-dialog[open] {
+  animation: share-dialog-enter var(--duration-fast) var(--community-ease);
+}
+
+.share-dialog::backdrop {
+  background: var(--share-dialog-backdrop);
+}
+
+.share-dialog__title {
+  margin: 0;
+  font-size: var(--font-size-xl);
+}
+
+.share-dialog__text {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* Cancelar y Enviar: en móvil, a todo el ancho y Enviar arriba (el primero que encuentra el pulgar); desde 40rem,
+   en fila y alineados a la derecha. */
+.share-dialog__actions {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--space-3);
+}
+
+/* El contenido ya es legible en el primer fotograma. */
+@keyframes share-dialog-enter {
+  from { transform: translateY(var(--lift-hover)); }
+  to { transform: none; }
+}
+
+@media (min-width: 40rem) {
+  .share-dialog__actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .share-dialog[open] {
+    animation: none;
+  }
+}

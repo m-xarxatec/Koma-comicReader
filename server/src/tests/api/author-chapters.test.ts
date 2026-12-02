@@ -267,11 +267,11 @@ test('Seguridad: un multipart cortado o sin boundary da 400 (no 500) y no deja e
   assert.deepEqual(tmpFiles(), []);
 });
 
-test('RN-10: la viñeta 61 de un capítulo da 400 sin escribir en disco', async () => {
-  const { author, comic } = await authorWithComic([{ number: 1, status: 'draft', panels: 60 }]);
+test('RN-10: la viñeta 151 de un capítulo da 400 sin escribir en disco', async () => {
+  const { author, comic } = await authorWithComic([{ number: 1, status: 'draft', panels: 150 }]);
   const body = await assertError(await uploadPanel(comic.slug, 1, author), 400, 'VALIDATION_ERROR', 'image');
-  assert.equal(body.fields?.['image'], 'Un capítulo admite como mucho 60 viñetas');
-  assert.equal((await panelKeys(comic, 1)).length, 60);
+  assert.equal(body.fields?.['image'], 'Un capítulo admite como mucho 150 viñetas');
+  assert.equal((await panelKeys(comic, 1)).length, 150);
   assert.deepEqual(tmpFiles(), []);
 });
 

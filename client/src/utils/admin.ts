@@ -71,6 +71,7 @@ export const AUDIT_ACTIONS = [
   'illustration.approve',
   'illustration.reject',
   'illustration.withdraw',
+  'author.update',
   'subscription.start',
   'subscription.renew',
   'subscription.cancel',
@@ -91,6 +92,7 @@ export const AUDIT_ENTITY_TYPES = {
   tags: 'Etiquetas',
   ads: 'Anuncios',
   illustrations: 'Ilustraciones',
+  authors: 'Autores',
 } as const;
 type AuditEntityType = keyof typeof AUDIT_ENTITY_TYPES;
 

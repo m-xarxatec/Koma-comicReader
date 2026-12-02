@@ -94,7 +94,7 @@ content/
 - **Portada:** se llama `cover` y puede ser `.webp`, `.jpg` o `.png`. Portada recomendada en 2:3 (por ejemplo, 1024 × 1536): las tarjetas y la ficha la muestran en esa proporción y recortan lo que sobre.
 - **Capítulos:** una carpeta por capítulo, con su número (`001`, `002`…). Solo números.
 - **Viñetas:** cada imagen es una viñeta y se muestran en el orden de sus números (`001`, `002`…). Solo números en el nombre. Los comentarios y los enlaces para compartir van por viñeta: si una imagen es una página entera, se comenta la página entera.
-- **Límites de cada imagen:** formato JPG, PNG o WebP (se comprueba el contenido, no basta con la extensión), 5 MB como máximo y 60 imágenes por capítulo como máximo.
+- **Límites de cada imagen:** formato JPG, PNG o WebP (se comprueba el contenido, no basta con la extensión), 5 MB como máximo y 150 imágenes por capítulo como máximo.
 
 ### 2. Escribe los datos de la obra (`comic.json`)
 
@@ -237,7 +237,7 @@ Si una obra tiene un error, se omite con un mensaje y las demás se cargan igual
 | Etiqueta que no existe | Una etiqueta de `comic.json` no está en `tags.json` | Añádela a `tags.json` o corrígela |
 | Obra para adultos rechazada | `isAdult` está en `true` | Ponlo en `false`; de momento no se cargan obras +18 |
 | Imagen rechazada | Pasa de 5 MB, no es JPG, PNG ni WebP, o su nombre no es solo un número | Redúcela, conviértela o renómbrala (`001.webp`) |
-| Capítulo rechazado | La carpeta no es un número o tiene más de 60 imágenes | Renómbrala (`001`) o divide el capítulo |
+| Capítulo rechazado | La carpeta no es un número o tiene más de 150 imágenes | Renómbrala (`001`) o divide el capítulo |
 | Error al leer `comic.json` | Falta una coma o unas comillas, o sobra una coma al final | Revisa el formato con el ejemplo de arriba |
 | `comic.json` no válido | Falta un campo, sobra uno (p. ej. mal escrito) o `licenseUrl` no empieza por `http://` o `https://` | Corrige el campo que nombra el mensaje |
 | Archivo no esperado | En la carpeta de la obra hay algo que no es `comic.json`, `cover.*` ni una carpeta de capítulo | Quítalo de la carpeta |
@@ -259,6 +259,8 @@ Si una obra tiene un error, se omite con un mensaje y las demás se cargan igual
 | `npm run seed:online` · `npm run content:import:online` (desde el bloque 2) | Lo mismo, hacia la versión online |
 | `npm run content:import -- --replace <obra>:<n>,…` (y `:online`) | Sustituye capítulos ya cargados por los de `content/` (ver «Sustituir capítulos ya cargados») |
 | `npm run demo:data` | Solo en tu ordenador: la autora demo con 4 obras de 4 capítulos (aprobadas, en revisión, rechazada y borradores), 6 lectores (`lector1…6@demo.test`, con la contraseña de `SEED_READER_PASSWORD`), lecturas de los últimos 14 días y 30 comentarios, para ver el panel del autor. Necesita `migrate` y `seed`. Se puede repetir sin duplicar nada. Se niega a ejecutarse si la base de datos no es local, si es `koma_test`, con `NODE_ENV=production` o sin los drivers locales |
+| `python tools/import_comics.py` (en Linux, `python3`) | Solo en tu ordenador: prepara en `content/` las obras de `comics-inbox/`, compila y las importa. `--simular` para ver antes qué haría. Todas las opciones, en `docs/comandos.md`, apartado 2.1 |
+| `npm run demo:ilustradores` · `npm run ilustraciones` | Solo en tu ordenador: crea las 10 cuentas de ilustradores · con la app arrancada, publica las imágenes de `comics-inbox/ilustraciones/` en Comunidad (necesita Python) |
 | `npm run demo:activity` | Una pasada de la actividad simulada, con la app arrancada: las cuentas `actividad1…6@demo.test` (con la contraseña de `SEED_READER_PASSWORD`) y tres invitados leen, avanzan y comentan por la API, con pausas de persona; dura unos 15–20 minutos. Registra como mucho 3 cuentas por pasada: las otras, al menos 1 h después. Solo actúa con `APP_URL` en `http` y en `localhost`, `127.0.0.1` o `koma.local`. `-- --fast` reduce las pausas para probar |
 | `npm run demo:activity:online -- --confirm <host>` | La misma pasada contra la web desplegada, desde tu ordenador y con las variables de `.env.online` (necesita `APP_URL` y `SEED_READER_PASSWORD`). Exige `https` y que `<host>` sea el de `APP_URL`. Después de la demo, las cuentas se suspenden y sus comentarios se eliminan desde `/admin` |
 
@@ -279,6 +281,8 @@ Todas están en `.env.example`, con una nota cada una. Estas son las que cambian
 | `PAYMENTS_DRIVER` | `fake` | `fake` | `stripe` |
 | `DISCORD_INVITE_URL` (opcional) | vacía: sin enlace | vacía o la invitación (sin internet no abre) | la invitación (`https://discord.gg/…`) |
 | `TUTORIAL_VIDEOS_DIR` (opcional) | vacía, o la carpeta con los `<id>.mp4` de Tutoriales | la carpeta con los `<id>.mp4` (respaldo sin internet) | vacía: con HTTPS la app no arranca |
+
+Desde el móvil en la misma LAN con `npm run dev`: pon `HOST=0.0.0.0` (con `NODE_ENV=development` y `APP_URL` en http). Al arrancar, el log imprime `http://<ip-lan>:<PORT>` y esos orígenes exactos (IPv4 privadas de ese arranque) se suman a `ALLOWED_ORIGINS`; si cambia la IP, reinicia. Nunca en producción ni con https. `npm run abrir-puerto` sugiere (sin ejecutar) la regla del cortafuegos. En modo LAN también se acepta `http://koma.local` (con `:PORT` si no es 80). Demo en Windows: `HOST=0.0.0.0`, `PORT=80`, `APP_URL=http://koma.local`; `npm run abrir-puerto -- 80` (TCP del puerto y UDP 5353, red «Privada»), `npm run demo:mdns` y `npm start` (`docs/comandos.md`, 10.12).
 
 - `JWT_SECRET` y `COOKIE_SECRET`: al menos 32 caracteres aleatorios, distintos en cada entorno.
 - `SEED_*_PASSWORD`: contraseñas de las cuentas demo, de 10 caracteres a 72 bytes. Las locales están en `docs/credenciales.local.md`.

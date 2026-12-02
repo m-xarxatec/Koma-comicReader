@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- @head -->
+  <meta name="request-id" content="{{requestId}}">
+  <title>Catálogo · Koma</title>
+  <meta name="description" content="Todo el catálogo de Koma: busca cómics por título, autor o género.">
+  <link rel="icon" href="/icons/favicon.svg">
+  <link rel="stylesheet" href="/styles/variables.css">
+  <link rel="stylesheet" href="/styles/layers.css">
+  <link rel="stylesheet" href="/styles/base.css">
+  <link rel="stylesheet" href="/styles/components/button.css">
+  <link rel="stylesheet" href="/styles/components/form.css">
+  <link rel="stylesheet" href="/styles/components/site-header.css">
+  <link rel="stylesheet" href="/styles/components/mobile-nav.css">
+  <link rel="stylesheet" href="/styles/components/site-footer.css">
+  <link rel="stylesheet" href="/styles/components/breadcrumb.css">
+  <link rel="stylesheet" href="/styles/components/text-link.css">
+  <link rel="stylesheet" href="/styles/components/author-link.css">
+  <link rel="stylesheet" href="/styles/components/comic-card.css">
+  <link rel="stylesheet" href="/styles/components/home-cover.css">
+  <link rel="stylesheet" href="/styles/components/catalog-filters.css">
+  <link rel="stylesheet" href="/styles/components/catalog-more.css">
+  <link rel="stylesheet" href="/styles/components/catalog-page.css">
+  <script type="module" src="/js/pages/catalog.js"></script>
+</head>
+<body>
+  <!-- @header -->
+  <!-- /catalogo (CU-01): pública. El estado del filtro vive en la URL (q y tags); pages/catalog.ts pinta los géneros
+       (GET /api/tags) y las obras (GET /api/comics), de 24 en 24 con «Ver más». -->
+  <main id="contenido" class="catalog-page container">
+    <nav class="breadcrumb breadcrumb--compact" aria-label="Ruta de navegación">
+      <a class="breadcrumb__link" href="/">Inicio</a>
+      <span class="breadcrumb__separator" aria-hidden="true">/</span>
+      <span class="breadcrumb__current" aria-current="page">Catálogo</span>
+    </nav>
+
+    <header class="catalog-page__intro">
+      <h1 class="catalog-page__title">Catálogo</h1>
+      <p class="catalog-page__count" id="catalog-count" hidden></p>
+    </header>
+
+    <form class="catalog-filters" action="/catalogo" method="get" role="search" aria-label="Buscar en el catálogo">
+      <div class="form__field">
+        <label class="form__label" for="filtro-titulo">Título o autor</label>
+        <div class="catalog-filters__search">
+          <svg class="icon catalog-filters__search-icon" aria-hidden="true"><use href="/icons/sprite.svg#icon-search"/></svg>
+          <input class="form__input catalog-filters__input" id="filtro-titulo" name="q" type="search" autocomplete="off" placeholder="Buscar cómics o autores...">
+        </div>
+      </div>
+      <!-- Oculto hasta tener los géneros: sin JS no se ve vacío. -->
+      <fieldset class="catalog-filters__group" id="genre-group" hidden>
+        <legend class="catalog-filters__legend">Géneros</legend>
+        <div class="catalog-filters__choices" id="genre-filters"></div>
+      </fieldset>
+      <p class="catalog-filters__notice" id="genre-notice" hidden>No se pudieron cargar los géneros. <button class="button button--outline" id="genre-retry" type="button">Reintentar</button></p>
+      <div class="catalog-filters__actions">
+        <button class="button button--primary" type="submit">Aplicar filtros</button>
+        <a class="text-link" id="catalog-clear" href="/catalogo" hidden>Ver todo el catálogo</a>
+      </div>
+    </form>
+
+    <section id="catalog-results" aria-labelledby="catalog-results-title">
+      <h2 class="visually-hidden" id="catalog-results-title">Obras</h2>
+      <div class="comic-grid comic-grid--catalog" id="catalog-grid"></div>
+      <!-- Lo único que anuncian los lectores de pantalla: una frase, no las tarjetas. -->
+      <p class="catalog-more__status" id="catalog-status" role="status" tabindex="-1"></p>
+      <noscript><p class="catalog-more__status">Activa JavaScript para consultar el catálogo.</p></noscript>
+      <div class="catalog-more">
+        <button class="button button--outline" id="catalog-retry" type="button" hidden>Reintentar</button>
+        <button class="button button--outline button--large" id="catalog-more" type="button" hidden>Ver más</button>
+      </div>
+    </section>
+  </main>
+  <!-- @footer -->
+</body>
+</html>
