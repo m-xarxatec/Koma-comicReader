@@ -92,13 +92,13 @@ async function toAdminDto(row: IllustrationRow): Promise<AdminIllustrationDto> {
 
 const pageOf = (page: number, pageSize: number) => ({ limit: pageSize, offset: (page - 1) * pageSize });
 
-// GET /api/illustrations: el tablero público, con las etiquetas más usadas.
+// GET /api/illustrations: el tablero público, con las etiquetas más usadas (no dependen de la búsqueda ni del filtro).
 export async function listBoard(
-  query: { tag?: string | undefined; page: number },
+  query: { q: string; tag?: string | undefined; page: number },
   viewer: User | null,
 ): Promise<{ illustrations: IllustrationDto[]; tags: TagCountDto[] } & Paged> {
   const [list, tags] = await Promise.all([
-    illustrationsRepository.listPublic(pool, query.tag ?? null, viewer?.id ?? null, pageOf(query.page, ILLUSTRATIONS_PAGE_SIZE)),
+    illustrationsRepository.listPublic(pool, { q: query.q, tag: query.tag ?? null }, viewer?.id ?? null, pageOf(query.page, ILLUSTRATIONS_PAGE_SIZE)),
     illustrationsRepository.listTopTags(pool, ILLUSTRATION_TOP_TAGS),
   ]);
   return {

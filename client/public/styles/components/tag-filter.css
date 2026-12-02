@@ -1,14 +1,23 @@
-/* Filtro por etiqueta: enlaces en forma de píldora; la activa, con texto y borde (no solo color). */
+/* Etiquetas en forma de píldora; la activa, con texto, borde y su × (no solo color). En móvil, una fila desplazable, con
+   aire para el foco (el desplazamiento lo recortaría); desde 40rem, en varias líneas. */
 .tag-filter {
   display: flex;
-  flex-wrap: wrap;
   gap: var(--space-2);
+  margin: calc(-1 * var(--space-2));
+  padding: var(--space-2);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.tag-filter > .tag-filter__link {
+  flex: none;
 }
 
 .tag-filter__link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: var(--space-1);
   min-width: var(--touch-target);
   max-width: 100%;
   min-height: var(--touch-target);
@@ -31,4 +40,17 @@
   border-width: var(--border-width-strong);
   color: var(--color-text);
   font-weight: var(--font-weight-bold);
+}
+
+@media (min-width: 40rem) {
+  .tag-filter {
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    overflow-x: visible;
+  }
+
+  .tag-filter > .tag-filter__link {
+    flex: initial;
+  }
 }

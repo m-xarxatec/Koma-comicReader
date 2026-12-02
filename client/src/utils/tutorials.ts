@@ -1,5 +1,5 @@
-// Direcciones de los reproductores de /tutoriales (CU-42; contrato del bloque 6, D12 y D13). Funciones puras: las
-// prueba tests/unit/client-tutorials.test.ts.
+// Direcciones de los reproductores de /tutoriales (CU-42; contrato del bloque 6, D12 y D13) y búsqueda de la página
+// (2-dic). Funciones puras: las prueban tests/unit/client-tutorials.test.ts y client-page-search.test.ts.
 
 // Id de un vídeo de YouTube. Repite YOUTUBE_ID_PATTERN de server/src/config/tutorials.ts (el test compara los dos).
 export const YOUTUBE_ID_PATTERN = /^[A-Za-z0-9_-]{11}$/;
@@ -32,3 +32,27 @@ export function coverUrl(id: string): string | null {
 
 // Solo la primera portada cae siempre en la primera pantalla (client/CLAUDE.md): las demás, con carga diferida.
 export const coverLoading = (index: number): 'eager' | 'lazy' => (index === 0 ? 'eager' : 'lazy');
+
+// --- Búsqueda (buscador de la cabecera): su estado vive en la URL (/tutoriales?q=…) y filtra en la propia página ---
+
+export const readTutorialsQuery = (search: URLSearchParams) => (search.get('q') ?? '').trim();
+
+export function tutorialsHref(q: string): string {
+  const value = q.trim();
+  return value === '' ? '/tutoriales' : `/tutoriales?${new URLSearchParams({ q: value }).toString()}`;
+}
+
+const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
+// Todas las palabras, en el título o en la descripción; sin ninguna, coincide siempre.
+export function tutorialMatches(tutorial: { title: string; description: string }, q: string): boolean {
+  const text = plain(`${tutorial.title} ${tutorial.description}`);
+  return plain(q).split(/\s+/u).every((word) => text.includes(word));
+}
+
+export function tutorialsStatus(shown: number, total: number, q: string): string {
+  if (total === 0) return 'Todavía no hay tutoriales. Vuelve pronto.';
+  if (q === '') return '';
+  if (shown === 0) return `No hay tutoriales para «${q}».`;
+  return `${shown} ${shown === 1 ? 'tutorial' : 'tutoriales'} para «${q}».`;
+}

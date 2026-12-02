@@ -46,9 +46,10 @@ test('Seguridad: (CU-01) / sin q, tags ni page es la portada, también con otros
 });
 
 test('Seguridad: (CU-01) el buscador de la cabecera envía a /catalogo y ninguna página servida enlaza al catálogo de la portada', async () => {
-  for (const path of ['/', '/catalogo', '/premium', '/no-existe']) {
+  for (const [path, searches] of [['/', 1], ['/catalogo', 1], ['/premium', 0], ['/no-existe', 0]] as const) {
     const html = await (await get(path)).text();
-    assert.equal(count(html, '<form class="site-search" role="search" action="/catalogo" method="get">'), 1, path);
+    assert.equal(count(html, '<form class="site-search" role="search" action="/catalogo" method="get">'), searches, path);
+    assert.equal(count(html, 'site-search"'), searches, path);
     assert.equal(count(html, '#catalogo'), 0, path);
   }
 });

@@ -1,5 +1,5 @@
 /* Cabecera del sitio (server/src/utils/layout.ts): logotipo, navegación, búsqueda y cuenta. Fija arriba y
-   translúcida. Móvil: logotipo y cuenta, con la búsqueda debajo; 40rem: en una fila; 64rem: con la
+   translúcida. Móvil: logotipo y cuenta, con la búsqueda debajo si la página la lleva; 40rem: en una fila; 64rem: con la
    navegación en su propia fila; 80rem: todo en una fila (en móvil la navegación va abajo, en mobile-nav.css).
    80rem es una excepción, solo de la cabecera: con cinco enlaces, la navegación no cabe en la fila hasta ~1280 px. */
 
@@ -19,13 +19,16 @@
 .site-header__inner {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    "brand account"
-    "search search";
+  grid-template-areas: "brand account";
   align-items: center;
   gap: var(--space-1) var(--space-4);
   min-height: var(--header-height);
   padding-block: var(--space-1) var(--space-3);
+}
+
+/* Sin buscador, la fila única va centrada. */
+.site-header__inner:not(:has(.site-search)) {
+  padding-block: var(--space-2);
 }
 
 .site-header__brand {
@@ -114,7 +117,7 @@
 }
 
 .site-search {
-  grid-area: search;
+  grid-column: 1 / -1; /* en su propia fila, que solo existe si está */
   display: flex;
   align-items: center;
   height: calc(var(--touch-target) + 2 * var(--border-width)); /* 44 px útiles dentro del borde */
@@ -176,6 +179,10 @@
     gap: var(--space-4);
     min-height: var(--header-height-wide);
     padding-block: var(--space-2);
+  }
+
+  .site-search {
+    grid-area: search;
   }
 
   .site-header__logo {
@@ -265,6 +272,11 @@
     grid-template-columns: auto minmax(0, max-content) minmax(var(--header-search-min-wide), 1fr) auto;
     grid-template-areas: "brand nav search account";
     gap: var(--header-gap-wide);
+  }
+
+  /* Sin buscador no se le reserva su ancho mínimo: todo el sitio libre es para la navegación. */
+  .site-header__inner:not(:has(.site-search)) {
+    grid-template-columns: auto minmax(0, max-content) minmax(0, 1fr) auto;
   }
 
   .site-header__user {

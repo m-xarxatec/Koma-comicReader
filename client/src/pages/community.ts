@@ -7,6 +7,9 @@ import { getMe, type UserDto } from '../services/auth.js';
 import { getBoard, publishIllustration, type TagCountDto } from '../services/illustrations.js';
 import {
   OWN_ILLUSTRATIONS_URL,
+  boardActions,
+  boardCountText,
+  boardEmptyText,
   boardHref,
   illustrationDescriptionProblem,
   illustrationTagsProblem,
@@ -23,7 +26,8 @@ import { bindForm, failureOutcome } from '../utils/validate.js';
 // /comunidad (CU-18 sin reto; contrato del bloque 6, «Comunidad» y «Páginas»; RN-22).
 // - Panel de arriba con un botón principal según la sesión: entrar, «Compartir ilustración» (abre el formulario en un
 //   <dialog>) o, para el admin, su panel (D4). «Mis ilustraciones» está en /perfil (D7, 1-dic).
-// - Tablero público en columnas, con filtro por etiqueta y páginas: su estado vive en la URL (enlaces normales).
+// - Tablero público en columnas, con la búsqueda de la cabecera, filtro por etiqueta y páginas: su estado vive en la URL
+//   (enlaces y formulario normales).
 // - Cada ilustración y su detalle en un <dialog> (D8): components/illustration-board.ts e illustration-detail.ts.
 // Todo dato de usuario se pinta con textContent; las imágenes llevan la URL firmada que da la API.
 
@@ -80,22 +84,40 @@ function renderPagination(nav: HTMLElement | null, page: number, pages: number, 
 
 // --- Tablero ---
 
+// Buscador de la cabecera: conserva lo buscado y lleva al tablero. Una búsqueda nueva empieza sin etiqueta ni página.
+const searchForm = find<HTMLFormElement>('.site-search');
+const searchInput = find<HTMLInputElement>('.site-search__input');
+if (searchForm) searchForm.action = boardHref({ tag: null, page: 1 });
+if (searchInput) searchInput.value = store.board.q ?? '';
+
+function showActions(total: number): void {
+  const actions = boardActions(total, store.board);
+  const clear = find<HTMLAnchorElement>('[data-board-clear]');
+  const all = find('[data-board-all]');
+  if (clear) {
+    clear.href = boardHref({ tag: store.board.tag, page: 1 });
+    clear.hidden = !actions.clear;
+  }
+  if (all) all.hidden = !actions.all;
+}
+
 const openDetail = setUpIllustrationDetail();
 
 function renderTags(tags: readonly TagCountDto[]): void {
   const nav = find('[data-board-tags]');
   if (!nav) return;
   nav.replaceChildren();
-  // La etiqueta del filtro siempre aparece, aunque no esté entre las más usadas.
-  const shown = store.board.tag && !tags.some((item) => item.tag === store.board.tag) ? [{ tag: store.board.tag, count: 0 }, ...tags] : tags;
+  const { tag: chosen, q = '' } = store.board;
+  // La elegida va la primera, a la vista en la fila desplazable del móvil, aunque no esté entre las más usadas.
+  const shown = chosen ? [tags.find(({ tag }) => tag === chosen) ?? { tag: chosen, count: 0 }, ...tags.filter(({ tag }) => tag !== chosen)] : tags;
   nav.hidden = shown.length === 0;
   if (nav.hidden) return;
-  const all = element('a', store.board.tag ? 'tag-filter__link' : 'tag-filter__link tag-filter__link--active', 'Todas');
-  all.href = boardHref({ tag: null, page: 1 });
-  if (!store.board.tag) all.setAttribute('aria-current', 'true');
+  const all = element('a', chosen ? 'tag-filter__link' : 'tag-filter__link tag-filter__link--active', 'Todas');
+  all.href = boardHref({ q, tag: null, page: 1 });
+  if (!chosen) all.setAttribute('aria-current', 'true');
   nav.append(all);
   for (const { tag, count } of shown) {
-    nav.append(tagLink(tag, count > 0 ? `#${tag} (${count})` : `#${tag}`, tag === store.board.tag));
+    nav.append(tagLink(tag, count > 0 ? `#${tag} (${count})` : `#${tag}`, tag === chosen, q));
   }
 }
 
@@ -128,15 +150,10 @@ async function loadBoard(): Promise<void> {
       illustrationTile(illustration, () => openDetail(illustration), { heart: favoriteButton(illustrationFavorite(illustration)) }),
     ),
   );
-  const filter = store.board.tag ? ` con la etiqueta #${store.board.tag}` : '';
-  if (illustrations.length === 0) {
-    message.textContent =
-      total > 0 ? 'Esta página no tiene ilustraciones.' : store.board.tag ? `Todavía no hay ilustraciones${filter}.` : 'Todavía no hay ilustraciones. ¡Comparte la primera!';
-  } else {
-    message.textContent = '';
-  }
+  message.textContent = illustrations.length === 0 ? boardEmptyText(total, store.board) : '';
   message.hidden = message.textContent === '';
-  if (status) status.textContent = total === 1 ? `1 ilustración${filter}.` : `${total} ilustraciones${filter}.`;
+  if (status) status.textContent = boardCountText(total, store.board);
+  showActions(total);
   renderPagination(find('[data-board-pagination]'), store.board.page, pageCount(total, pageSize), (page) => boardHref({ ...store.board, page }));
   // El botón que tenía el foco se ha ocultado: pasa a lo primero del tablero o, si está vacío, a su aviso.
   if (focused) {

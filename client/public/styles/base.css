@@ -182,6 +182,11 @@ code {
   text-transform: var(--text-transform-label);
 }
 
+/* Cabecera sin buscador: en móvil, una sola fila. Con :where pesa como :root y mandan los @media de abajo. */
+:root:where(:not(:has(.site-search))) {
+  --scroll-offset: var(--scroll-offset-single-row);
+}
+
 @media (min-width: 40rem) {
   :root {
     --scroll-offset: var(--scroll-offset-wide);

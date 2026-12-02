@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { ILLUSTRATION_DESCRIPTION_MAX, ILLUSTRATION_TAG_MAX, ILLUSTRATION_TAG_MIN, ILLUSTRATION_TITLE_MAX } from '../../config/limits.js';
-import { textField } from '../../utils/text.js';
+import { ILLUSTRATION_DESCRIPTION_MAX, ILLUSTRATION_QUERY_MAX, ILLUSTRATION_TAG_MAX, ILLUSTRATION_TAG_MIN, ILLUSTRATION_TITLE_MAX } from '../../config/limits.js';
+import { normalizeText, textField, textProblem } from '../../utils/text.js';
 import { pageQuery } from '../admin/admin.schema.js';
 import { SLUG_PATTERN } from '../comics/comics.schema.js';
 import { routeInteger } from '../reading/reading.schema.js';
@@ -10,7 +10,8 @@ import { parseTags, tagsProblem } from './illustrations.rules.js';
 // las constantes de forma explícita.
 
 // GET /api/illustrations: `tag` filtra por una sola etiqueta, ya normalizada (un parámetro repetido llega como array
-// y da 400; el patrón del slug deja fuera el carácter nulo, que PostgreSQL no admite).
+// y da 400; el patrón del slug deja fuera el carácter nulo, que PostgreSQL no admite). `q` busca, con la regla común de
+// textos; '' = sin filtro.
 export const boardQuery = z.object({
   tag: z
     .string({ error: 'La etiqueta debe ser un único texto' })
@@ -18,6 +19,14 @@ export const boardQuery = z.object({
     .min(ILLUSTRATION_TAG_MIN, { error: 'Etiqueta no válida' })
     .max(ILLUSTRATION_TAG_MAX, { error: 'Etiqueta no válida' })
     .optional(),
+  q: z
+    .string({ error: 'La búsqueda debe ser un único texto' })
+    .transform((value) => normalizeText(value))
+    .superRefine((value, ctx) => {
+      const problem = textProblem(value, { min: 0, max: ILLUSTRATION_QUERY_MAX });
+      if (problem) ctx.addIssue({ code: 'custom', message: problem });
+    })
+    .default(''),
   page: pageQuery,
 });
 export type BoardQuery = z.infer<typeof boardQuery>;

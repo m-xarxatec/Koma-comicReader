@@ -49,12 +49,22 @@ export function illustrationTile(illustration: IllustrationDto, onOpen: () => vo
   return item;
 }
 
-// Etiqueta: enlace al tablero de /comunidad filtrado por ella.
-export function tagLink(tag: string, text: string, current: boolean): HTMLAnchorElement {
+// Etiqueta: enlace al tablero de /comunidad filtrado por ella (conserva la búsqueda `q` si se le da). La elegida lleva
+// aria-current y su enlace la quita.
+export function tagLink(tag: string, text: string, current: boolean, q = ''): HTMLAnchorElement {
   const link = document.createElement('a');
   link.className = current ? 'tag-filter__link tag-filter__link--active' : 'tag-filter__link';
-  link.href = boardHref({ tag, page: 1 });
+  link.href = boardHref({ q, tag: current ? null : tag, page: 1 });
   link.textContent = text;
-  if (current) link.setAttribute('aria-current', 'true');
+  if (current) {
+    link.setAttribute('aria-current', 'true');
+    const cross = document.createElement('span');
+    cross.setAttribute('aria-hidden', 'true');
+    cross.textContent = '×';
+    const note = document.createElement('span');
+    note.className = 'visually-hidden';
+    note.textContent = ' (quitar el filtro)';
+    link.append(cross, note);
+  }
   return link;
 }

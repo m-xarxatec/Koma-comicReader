@@ -79,6 +79,7 @@ export const ILLUSTRATION_TAGS_MAX = 5; // de 0 a 5
 export const ILLUSTRATION_TAG_MIN = 2; // caracteres de cada etiqueta, ya normalizada
 export const ILLUSTRATION_TAG_MAX = 30;
 export const ILLUSTRATION_PENDING_MAX = 5; // pendientes de revisión por usuario
+export const ILLUSTRATION_QUERY_MAX = 100; // búsqueda del tablero, en puntos de código
 export const ILLUSTRATIONS_PAGE_SIZE = 24;
 export const ILLUSTRATION_TOP_TAGS = 30; // etiquetas más usadas que acompañan al tablero
 

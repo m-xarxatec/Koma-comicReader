@@ -1,5 +1,5 @@
-/* Comunidad (pages/community.html, CU-18): panel de arriba con el botón principal, tablero, tarjeta de Discord y
-   desplegable del filtro. El tablero y el detalle van en illustration-board.css; las etiquetas, en tag-filter.css; el formulario, en share-dialog.css. */
+/* Comunidad (pages/community.html, CU-18): panel de arriba con el botón principal, tablero y tarjeta de
+   Discord. El tablero y el detalle van en illustration-board.css; las etiquetas, en tag-filter.css; el formulario, en share-dialog.css. */
 .community {
   display: grid;
   align-content: start;
@@ -99,56 +99,6 @@
   gap: var(--community-section-gap);
 }
 
-.community__fold-body {
-  margin-block-start: var(--space-3);
-}
-
-.community__toggle {
-  width: fit-content;
-  max-width: 100%;
-  min-height: var(--touch-target);
-  padding: var(--space-2) var(--space-4);
-  align-content: center;
-  border: var(--border-width) solid var(--color-border-strong);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface-raised);
-  color: var(--color-text);
-  font-weight: var(--font-weight-semibold);
-  cursor: pointer;
-  transition: background-color var(--duration-fast) var(--community-ease), border-color var(--duration-fast) var(--community-ease);
-}
-
-.community__toggle::marker {
-  color: var(--color-secondary);
-}
-
-.community__toggle:hover,
-.community__toggle:focus-visible,
-.community__fold[open] > .community__toggle {
-  border-color: var(--color-secondary);
-  background-color: var(--color-surface-soft);
-}
-
-.community__toggle:active {
-  border-color: var(--color-highlight);
-}
-
-.community__board-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--community-section-gap);
-}
-
-.community__fold--filters[open] {
-  flex-basis: 100%;
-}
-
-.community__fold--filters:has(.tag-filter:empty) {
-  display: none;
-}
-
 .community__count {
   color: var(--color-secondary);
   font-size: var(--font-size-sm);
@@ -175,6 +125,17 @@
 
 .community__retry {
   justify-self: start;
+}
+
+/* «Quitar búsqueda» y «Ver todas»: sin ninguno a la vista, no ocupa sitio. */
+.community__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.community__filters:not(:has(.button:not([hidden]))) {
+  display: none;
 }
 
 /* Tarjeta «Únete a nuestro Discord» (layout.ts, solo con DISCORD_INVITE_URL). */
@@ -204,16 +165,6 @@
   color: var(--color-text);
 }
 
-.community__fold[open] > .community__fold-body {
-  animation: community-unfold var(--duration-fast) var(--community-ease);
-}
-
-/* El contenido ya es legible en el primer fotograma. */
-@keyframes community-unfold {
-  from { transform: translateY(var(--lift-hover)); }
-  to { transform: none; }
-}
-
 @media (min-width: 40rem) {
   .community__pencil {
     grid-row: 1 / 5;
@@ -232,10 +183,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .community__fold[open] > .community__fold-body {
-    animation: none;
-  }
-
   .community .button:hover:not(:disabled) {
     transform: none;
   }

@@ -10,6 +10,7 @@ export const ILLUSTRATION_TAGS_MAX = 5; // de 0 a 5
 export const ILLUSTRATION_TAG_MIN = 2; // caracteres de cada etiqueta, ya normalizada
 export const ILLUSTRATION_TAG_MAX = 30;
 export const ILLUSTRATION_PENDING_MAX = 5; // pendientes de revisión por usuario (D5)
+export const ILLUSTRATION_QUERY_MAX = 100; // búsqueda del tablero
 export const ILLUSTRATIONS_PAGE_SIZE = 24;
 
 // RN-10: los tres formatos que admite el servidor (él los comprueba por la firma del archivo, no por este tipo).
@@ -54,9 +55,10 @@ export function imageProblem(file: { size: number; type: string } | null): strin
   return null;
 }
 
-// --- Tablero: su estado vive en la URL (/comunidad?tag=…&page=…) ---
+// --- Tablero: su estado vive en la URL (/comunidad?q=…&tag=…&page=…) ---
 
 export interface BoardState {
+  q?: string; // sin búsqueda, no está
   tag: string | null;
   page: number;
 }
@@ -67,23 +69,43 @@ const PAGE_PATTERN = /^[1-9]\d{0,8}$/;
 
 // Lo que el servidor rechazaría con 400 se descarta aquí: el tablero se abre sin filtro o en la primera página.
 export function readBoardState(search: URLSearchParams): BoardState {
+  const q = (search.get('q') ?? '').trim();
   const tag = search.get('tag') ?? '';
   const page = search.get('page') ?? '';
   const validTag = TAG_PATTERN.test(tag) && tag.length >= ILLUSTRATION_TAG_MIN && tag.length <= ILLUSTRATION_TAG_MAX;
-  return { tag: validTag ? tag : null, page: PAGE_PATTERN.test(page) ? Number(page) : 1 };
+  const state: BoardState = { tag: validTag ? tag : null, page: PAGE_PATTERN.test(page) ? Number(page) : 1 };
+  return q !== '' && textProblem(q, { min: 0, max: ILLUSTRATION_QUERY_MAX }) === null ? { q, ...state } : state;
 }
 
 // Consulta del tablero, para la API y para los enlaces de la página: sin los valores por defecto.
 export function boardQueryString(state: BoardState): string {
   const params = new URLSearchParams();
+  if (state.q) params.set('q', state.q);
   if (state.tag) params.set('tag', state.tag);
   if (state.page > 1) params.set('page', String(state.page));
   const query = params.toString();
   return query === '' ? '' : `?${query}`;
 }
 
-// Enlace al tablero de /comunidad con ese filtro y esa página.
+// Enlace al tablero de /comunidad con esa búsqueda, ese filtro y esa página.
 export const boardHref = (state: BoardState) => `/comunidad${boardQueryString(state)}#tablero`;
+
+const filterText = ({ q, tag }: BoardState) => `${q ? ` para «${q}»` : ''}${tag ? ` con la etiqueta #${tag}` : ''}`;
+
+export const boardCountText = (total: number, state: BoardState) => `${total} ${total === 1 ? 'ilustración' : 'ilustraciones'}${filterText(state)}.`;
+
+// Aviso de un tablero sin ilustraciones en esa página.
+export function boardEmptyText(total: number, state: BoardState): string {
+  if (total > 0) return 'Esta página no tiene ilustraciones.';
+  if (state.q) return `No hay ilustraciones${filterText(state)}.`;
+  return state.tag ? `Todavía no hay ilustraciones${filterText(state)}.` : 'Todavía no hay ilustraciones. ¡Comparte la primera!';
+}
+
+// «Quitar búsqueda» (conserva la etiqueta) y, sin resultados, «Ver todas»; nunca los dos con el mismo destino.
+export function boardActions(total: number, { q, tag }: BoardState): { clear: boolean; all: boolean } {
+  const all = total === 0 && Boolean(q || tag);
+  return { clear: Boolean(q) && !(all && !tag), all };
+}
 
 export const pageCount = (total: number, pageSize: number) => Math.ceil(total / pageSize);
 

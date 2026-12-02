@@ -329,7 +329,7 @@ test('Seguridad: /crear sirve "¿Aún no eres creador?" a quien no es autor (un 
     assert.equal(title(html), '¿Aún no eres creador? · Koma', kind);
     assert.deepEqual(h1s(html), ['¿Aún no eres creador?'], kind);
     assert.ok(!html.includes('{{'), `${kind}: sin marcadores sin rellenar`);
-    assert.deepEqual(html.match(/<form class="[^"]*"/g), ['<form class="site-search"'], `${kind}: solo informa; el único formulario es el buscador de la cabecera`);
+    assert.equal(html.match(/<form/g), null, `${kind}: solo informa; ningún formulario, tampoco el buscador de la cabecera`);
     assert.ok(!html.includes('id="comic-form"'), `${kind}: no recibe el estudio`);
     assert.ok(html.includes('lo activa un administrador'), kind);
     // Un admin nunca es autor: a él no se le promete que «Crear» le llevará al estudio.
@@ -387,7 +387,7 @@ test('RN-04: /pago-simulado sirve fake-checkout.html con sesión, sin campos de 
   assert.equal(res.status, 200);
   assert.equal(title(html), 'Pago simulado · Koma');
   assert.deepEqual(h1s(html), ['Finaliza tu prueba.']);
-  assert.equal((html.match(/<input/g) ?? []).length, 1, 'solo el buscador de la cabecera');
+  assert.equal((html.match(/<input/g) ?? []).length, 0, 'ningún campo: tampoco el buscador de la cabecera');
   assert.ok(html.includes('data-pay') && html.includes('data-cancel') && html.includes('href="/premium"'));
 });
 

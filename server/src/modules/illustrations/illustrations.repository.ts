@@ -1,4 +1,6 @@
 import type { Queryable } from '../../db/pool.js';
+import { toSlug } from '../comics/comics.rules.js';
+import { escapeLike } from '../comics/comics.repository.js';
 
 // Único lugar con SQL de `illustrations` e `illustration_tags` (migración 010). snake_case en la BD, camelCase
 // hacia fuera. "Pública" = aprobada y no retirada (RN-22).
@@ -108,13 +110,24 @@ async function listWithFavorites(db: Queryable, where: string, params: unknown[]
   return { total: count.rows[0]?.total ?? 0, illustrations: rows.map((row) => ({ ...toRow(row), favorites: row.favorites, favorited: row.favorited })) };
 }
 
-// Tablero público: de la más reciente a la más antigua; `tag` filtra por una sola etiqueta. La cuenta de quien la
+export interface BoardFilter {
+  q: string; // '' = sin búsqueda
+  tag: string | null;
+}
+
+// Tablero público: de la más reciente a la más antigua; `tag` filtra por una sola etiqueta y `q` busca en el título, la
+// descripción, el nombre visible del autor y las etiquetas (con la regla del slug: sin acentos ni mayúsculas). La cuenta de quien la
 // publicó no se mira: la de un suspendido sigue visible (RN-15).
-export function listPublic(db: Queryable, tag: string | null, viewerId: number | null, page: Page): Promise<PublicIllustrationList> {
+export function listPublic(db: Queryable, { q, tag }: BoardFilter, viewerId: number | null, page: Page): Promise<PublicIllustrationList> {
   return listWithFavorites(
     db,
-    `($1::text IS NULL OR EXISTS (SELECT 1 FROM illustration_tags t WHERE t.illustration_id = i.id AND t.tag = $1::text))`,
-    [tag],
+    `($1::text IS NULL OR EXISTS (SELECT 1 FROM illustration_tags t WHERE t.illustration_id = i.id AND t.tag = $1::text))
+     AND ($2::text = ''
+          OR i.title ILIKE '%' || $2::text || '%'
+          OR i.description ILIKE '%' || $2::text || '%'
+          OR EXISTS (SELECT 1 FROM users su WHERE su.id = i.user_id AND su.display_name ILIKE '%' || $2::text || '%')
+          OR ($3::text <> '' AND EXISTS (SELECT 1 FROM illustration_tags t WHERE t.illustration_id = i.id AND t.tag LIKE '%' || $3::text || '%')))`,
+    [tag, escapeLike(q), toSlug(q)], // el slug solo lleva a-z, 0-9 y guiones: sin comodines
     'i.published_at DESC, i.id DESC',
     viewerId,
     page,

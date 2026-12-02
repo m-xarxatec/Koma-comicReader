@@ -61,16 +61,15 @@
     </noscript>
 
     <section class="community__section" id="tablero" aria-labelledby="board-title">
-      <div class="community__board-head">
-        <h2 class="community__heading" id="board-title">Tablero</h2>
-        <details class="community__fold community__fold--filters">
-          <summary class="community__toggle">Filtrar por etiqueta</summary>
-          <nav class="tag-filter community__fold-body" aria-label="Filtrar por etiqueta" data-board-tags hidden></nav>
-        </details>
-      </div>
+      <h2 class="community__heading" id="board-title">Tablero</h2>
+      <nav class="tag-filter" aria-label="Etiquetas populares" data-board-tags hidden></nav>
       <p class="community__count" role="status" data-board-status></p>
       <p class="community__message" role="status" data-board-message></p>
       <button class="button button--outline community__retry" type="button" data-board-retry hidden>Reintentar</button>
+      <div class="community__filters">
+        <a class="button button--outline" href="/comunidad#tablero" data-board-clear hidden>Quitar búsqueda</a>
+        <a class="button button--outline" href="/comunidad#tablero" data-board-all hidden>Ver todas</a>
+      </div>
       <ul class="illustration-board" data-board-list></ul>
       <nav class="catalog-pagination" aria-label="Páginas del tablero" data-board-pagination hidden></nav>
     </section>
