@@ -2402,3 +2402,17 @@ Las entradas van en orden y agrupadas por bloque. Para verlas todas con su líne
 - **Sin corregir:** `favorites.ts` gana tests de comportamiento, pero el foco y el detalle abierto siguen siendo comprobación manual.
 - **Comprobación (IA):** `npm run typecheck` sin errores, `npm test` 430/430 y `npm run test:api` 462/462.
 - **Pendiente (desarrollador):** vaciar `.claude/permiso-tests.txt` al terminar.
+
+### 2026-12-02 · Pulido · Buscador según la página y tutoriales en español
+- **Pedido a la IA:** que el buscador de cómics salga solo en Inicio y Explorar; en Comunidad, uno de ilustraciones; en Tutoriales, uno de tutoriales. Después, traducir los tutoriales. Con agentes (cuenta 2, Opus).
+- **Resultado:**
+  - `layout.ts`: buscador en `/`, `/catalogo`, `/comunidad` y `/tutoriales`; ninguna otra página ni error lo lleva.
+  - `GET /api/illustrations` gana `q` (título, descripción, autor y etiquetas; RN-22), sin tablas. En `/comunidad` vive en la URL, y las etiquetas populares salen como botones.
+  - `/tutoriales` filtra en la página. Títulos y descripciones de los 3 vídeos, en español; el final de la primera descripción («pero yo aprendí de otra manera…») es una lectura de un texto cortado.
+- **Tests:**
+  - Nuevos: `illustrations-search` y `site-search-page` (API), `client-page-search` y `tutorials-spanish`. Según los agentes, se vieron fallar 8 unitarios y 12 de API (2, los existentes autorizados), más los 2 de `tutorials-spanish`.
+  - Excepción autorizada por el desarrollador, porque esas páginas ya no llevan buscador: `catalog-page.test.ts` (`/premium` y `/no-existe`, de 1 a 0) y `pages.test.ts` (`/crear`, sin formularios; `/pago-simulado`, de 1 a 0 campos). La de `/pago-simulado` no estaba en el primer permiso: el agente se paró y se pidió aparte.
+- **Fallos:** el agente de los tutoriales editó `pages.test.ts` con un script de Python y no con Edit; su diff se revisó y solo cambia lo autorizado.
+- **Comprobación (IA):** `npm run typecheck` sin errores, `npm test` 440/440 y `npm run test:api` 473/473.
+- **Comprobación (desarrollador):** el buscador, aprobado.
+- **Pendiente (desarrollador):** los textos de los tutoriales y las etiquetas de Comunidad con ilustraciones etiquetadas.

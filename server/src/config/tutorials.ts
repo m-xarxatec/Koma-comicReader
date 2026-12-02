@@ -13,20 +13,21 @@ export const VIDEO_FILE_PATTERN = /^[A-Za-z0-9_-]{11}\.mp4$/;
 
 // Se añaden con la skill `/anadir-video <enlace>` (.claude/skills/anadir-video/), que saca el título y la descripción
 // de YouTube; el orden de la lista es el de la página.
+// Los textos que no están en español se traducen al añadir el vídeo (CLAUDE.md: textos de interfaz en español).
 export const TUTORIALS: readonly Tutorial[] = [
   {
     id: 'XeIR7P82aPU',
-    title: 'How to start drawing (for beginners)',
-    description: 'I\'m often asked how someone can start learning to draw from the very beginning, so this video is those people! There are certainly fundamentals and techniques you can learn, but I learnt with a much…',
+    title: 'Cómo empezar a dibujar (para principiantes)',
+    description: 'Me preguntan a menudo cómo se puede empezar a aprender a dibujar desde cero, así que este vídeo es para esas personas. Desde luego, hay fundamentos y técnicas que se pueden aprender, pero yo aprendí de otra manera…',
   },
   {
     id: 'AmoW_LqwQ40',
-    title: 'How to Draw Basic Anatomy',
-    description: 'How to draw anatomy as a beginner! This is my first of a new series I\'m starting of art tutorials! Hope you enjoy, leave a comment on any art tutorials you\'d like me to make in the future!',
+    title: 'Cómo dibujar anatomía básica',
+    description: '¡Cómo dibujar anatomía si eres principiante! Es el primer vídeo de una nueva serie de tutoriales de arte. Espero que lo disfrutes. ¡Deja un comentario con los tutoriales de arte que te gustaría que hiciera en el futuro!',
   },
   {
     id: 't-8FuHla3H0',
-    title: 'How to draw ANY pose from ANY angle',
-    description: 'Being able to draw poses from imagination has always been a lifelong artist dream of mine, so I did my best to FINALLY learn how to do that. It was a lot harder than I expected, though...',
+    title: 'Cómo dibujar CUALQUIER pose desde CUALQUIER ángulo',
+    description: 'Ser capaz de dibujar poses de imaginación ha sido siempre uno de mis grandes sueños como artista, así que hice todo lo posible por aprender POR FIN a hacerlo. Aunque fue mucho más difícil de lo que esperaba…',
   },
 ];
