@@ -1,4 +1,4 @@
-/* Página /perfil (CU-23): cabecera con el avatar de iniciales y rejilla de tarjetas (maqueta perfil/index.html). */
+/* Página /perfil (CU-23): cabecera tipo red social (avatar, nombre, «Sobre mí» y redes) y rejilla de tarjetas (maqueta perfil/index.html). */
 .profile-page {
   padding-block: var(--profile-page-padding);
 }
@@ -26,11 +26,38 @@
   place-items: center;
   width: var(--profile-avatar-size);
   height: var(--profile-avatar-size);
-  border-radius: var(--profile-avatar-radius);
-  background: var(--gradient-profile-avatar);
-  color: var(--color-profile-avatar-text);
+  /* 2-dic: círculo con el tono del nombre o la foto (.avatar de base.css). */
   font-size: var(--font-size-profile-avatar);
   font-weight: var(--font-weight-profile-avatar);
+}
+
+.profile-page__about {
+  margin: var(--space-3) 0 0;
+  white-space: pre-line;
+}
+
+.profile-page__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--profile-links-gap);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.profile-page__link {
+  display: grid;
+  place-items: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: 50%;
+  color: var(--color-text);
+}
+
+.profile-page__link:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent-soft);
 }
 
 .profile-page__eyebrow {

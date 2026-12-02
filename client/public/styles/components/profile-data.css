@@ -1,0 +1,37 @@
+/* «Datos» de /perfil (2-dic): foto con vista previa en círculo, nombre, «Sobre mí» y redes con su icono. */
+.profile-data {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.profile-data__photo {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.profile-data__preview {
+  width: var(--profile-avatar-photo-size);
+  height: var(--profile-avatar-photo-size);
+  border-radius: 50%;
+}
+
+.profile-data__network {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+@media (min-width: 40rem) {
+  .profile-data__photo {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .profile-data__photo > :not(.profile-data__preview) {
+    grid-column: 2;
+  }
+
+  .profile-data__preview {
+    grid-row: 1 / span 4;
+  }
+}

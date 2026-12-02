@@ -19,6 +19,8 @@
   <link rel="stylesheet" href="/styles/components/text-link.css">
   <link rel="stylesheet" href="/styles/components/profile-page.css">
   <link rel="stylesheet" href="/styles/components/profile-card.css">
+  <link rel="stylesheet" href="/styles/components/profile-data.css">
+  <link rel="stylesheet" href="/styles/components/settings-row.css">
   <link rel="stylesheet" href="/styles/components/status-badge.css">
   <link rel="stylesheet" href="/styles/components/catalog-pagination.css">
   <link rel="stylesheet" href="/styles/components/own-illustrations.css">
@@ -43,15 +45,21 @@
       <span class="breadcrumb__current" aria-current="page">Mi perfil</span>
     </nav>
 
-    <!-- CU-23. Los datos los pone el servidor (escapados); el avatar son iniciales decorativas (D17). -->
+    <!-- CU-23. Los datos los pone el servidor (escapados); el avatar son iniciales (D17) y, desde el 2-dic, la foto, «Sobre
+         mí» y las redes, que pinta profile.ts con textContent (GET /api/me/profile). -->
     <header class="profile-page__head">
-      <div class="profile-page__avatar" aria-hidden="true" data-initials>{{initials}}</div>
+      <div class="avatar profile-page__avatar" aria-hidden="true" data-profile-avatar>
+        <div class="avatar__initials" data-avatar-initials data-initials>{{initials}}</div>
+        <img class="avatar__photo" alt="" width="96" height="96" hidden data-avatar-photo>
+      </div>
       <div class="profile-page__identity">
         <p class="eyebrow profile-page__eyebrow">Mi espacio en Koma</p>
         <h1 class="profile-page__title">Mi perfil</h1>
         <p class="profile-page__meta"><span data-display-name>{{displayName}}</span> · {{accountLabel}}</p>
         <p class="profile-page__email" id="profile-email" aria-describedby="profile-email-hint"><span class="visually-hidden">Correo electrónico: </span>{{email}}</p>
         <span class="visually-hidden" id="profile-email-hint">El correo no se puede cambiar.</span>
+        <p class="profile-page__about" hidden data-profile-about></p>
+        <ul class="profile-page__links" aria-label="Mis redes" hidden data-profile-links></ul>
       </div>
     </header>
 
@@ -84,76 +92,228 @@
         </ul>
       </aside>
 
-      <section class="profile-card" aria-labelledby="personal-title">
+      <!-- «Datos» (2-dic): lista de filas plegables (profile.ts, una abierta a la vez; sin JS se ven todas abiertas), destino de /perfil#datos desde el menú de la cuenta: foto, nombre, «Sobre mí» y redes. -->
+      <section class="profile-card profile-card--wide profile-data" id="datos" aria-labelledby="personal-title" tabindex="-1">
         <div class="profile-card__header">
-          <h2 class="profile-card__title" id="personal-title">Datos personales</h2>
-          <p class="profile-card__text">El nombre que verá la comunidad en tus comentarios.</p>
+          <h2 class="profile-card__title" id="personal-title">Datos</h2>
+          <p class="profile-card__text">Lo que verá la comunidad: tu foto, tu nombre en los comentarios, «Sobre mí» y tus redes.</p>
         </div>
-        <details class="profile-card__edit">
-          <summary class="profile-card__toggle">Editar nombre</summary>
-          <!-- PATCH /api/me (RN-12): la misma regla que el registro. Sin maxlength: cuenta unidades UTF-16 y no
-               dejaría escribir 30 emojis, que valen (bindForm cuenta puntos de código). Un formulario no puede enviar
-               PATCH: sin action ni method, y el botón llega desactivado (profile.ts lo activa). Sin JS no se envía
-               nada (con el botón por defecto desactivado, Intro tampoco envía) y se ve el aviso de noscript. -->
-          <form class="form profile-card__form" id="profile-form">
-            <div class="form__field">
-              <label class="form__label" for="profile-display-name">Nombre de usuario</label>
-              <input class="form__input" id="profile-display-name" name="displayName" type="text" value="{{displayName}}" autocomplete="nickname" required minlength="3" aria-describedby="profile-display-name-hint profile-display-name-error">
-              <p class="form__hint" id="profile-display-name-hint">De 3 a 30 caracteres.</p>
-              <p class="form__error" id="profile-display-name-error" hidden></p>
+
+        <div class="settings-list" data-settings-list>
+        <div class="settings-row" data-settings-row>
+          <h3 class="settings-row__heading">
+            <button class="settings-row__trigger" type="button" id="row-photo-trigger" aria-expanded="true" aria-controls="row-photo-panel" data-settings-trigger>
+              <svg class="icon settings-row__icon" aria-hidden="true"><use href="/icons/sprite.svg#icon-camera"/></svg>
+              <span class="settings-row__title">Foto de perfil</span>
+              <span class="settings-row__summary" data-summary="photo"><span class="avatar settings-row__avatar" aria-hidden="true" data-profile-avatar><span class="avatar__initials" data-avatar-initials>{{initials}}</span><img class="avatar__photo" alt="" width="32" height="32" hidden data-avatar-photo></span></span>
+              <svg class="icon icon--small settings-row__chevron" aria-hidden="true"><use href="/icons/sprite.svg#icon-chevron"/></svg>
+            </button>
+          </h3>
+          <div class="settings-row__panel" id="row-photo-panel" role="region" aria-labelledby="row-photo-trigger">
+            <div class="settings-row__inner">
+              <!-- PUT /api/me/avatar (multipart, campo image) y DELETE /api/me/avatar. La vista previa se dibuja en un canvas: la
+                   CSP solo deja imágenes de 'self'. -->
+              <form class="form profile-card__form profile-data__photo" id="avatar-form">
+                <canvas class="profile-data__preview" width="192" height="192" hidden data-avatar-preview aria-hidden="true"></canvas>
+                <div class="form__field">
+                  <label class="form__label" for="avatar-image">Foto de perfil</label>
+                  <input class="form__input" id="avatar-image" name="image" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="avatar-image-hint avatar-image-error">
+                  <p class="form__hint" id="avatar-image-hint">JPG, PNG o WebP, de hasta 5 MB.</p>
+                  <p class="form__error" id="avatar-image-error" hidden></p>
+                </div>
+                <noscript>
+                  <p class="form__notice">Para cambiar la foto hace falta JavaScript.</p>
+                </noscript>
+                <p class="form__error form__error--form" data-form-error role="alert" hidden></p>
+                <div class="profile-card__actions">
+                  <button class="button button--primary" type="submit" disabled data-needs-js>Subir foto</button>
+                  <button class="button button--outline" type="button" hidden data-avatar-remove>Quitar foto</button>
+                  <button class="button button--outline" type="button" data-settings-cancel>Cancelar</button>
+                  <p class="form__status" data-form-status role="status"></p>
+                </div>
+              </form>
             </div>
-            <noscript>
-              <p class="form__notice">Para guardar el nombre hace falta JavaScript.</p>
-            </noscript>
-            <p class="form__error form__error--form" data-form-error role="alert" hidden></p>
-            <div class="profile-card__actions">
-              <button class="button button--primary" type="submit" disabled data-needs-js>Guardar nombre</button>
-              <p class="form__status" data-form-status role="status"></p>
+          </div>
+        </div>
+        <div class="settings-row" data-settings-row>
+          <h3 class="settings-row__heading">
+            <button class="settings-row__trigger" type="button" id="row-name-trigger" aria-expanded="true" aria-controls="row-name-panel" data-settings-trigger>
+              <svg class="icon settings-row__icon" aria-hidden="true"><use href="/icons/sprite.svg#icon-users"/></svg>
+              <span class="settings-row__title">Nombre visible</span>
+              <span class="settings-row__summary" data-summary="name"><span data-display-name>{{displayName}}</span></span>
+              <svg class="icon icon--small settings-row__chevron" aria-hidden="true"><use href="/icons/sprite.svg#icon-chevron"/></svg>
+            </button>
+          </h3>
+          <div class="settings-row__panel" id="row-name-panel" role="region" aria-labelledby="row-name-trigger">
+            <div class="settings-row__inner">
+              <!-- PATCH /api/me (RN-12): la misma regla que el registro. Sin maxlength: cuenta unidades UTF-16 y no
+                   dejaría escribir 30 emojis, que valen (bindForm cuenta puntos de código). Un formulario no puede enviar
+                   PATCH: sin action ni method, y el botón llega desactivado (profile.ts lo activa). Sin JS no se envía
+                   nada (con el botón por defecto desactivado, Intro tampoco envía) y se ve el aviso de noscript. -->
+              <form class="form profile-card__form" id="profile-form">
+                <div class="form__field">
+                  <label class="form__label" for="profile-display-name">Nombre de usuario</label>
+                  <input class="form__input" id="profile-display-name" name="displayName" type="text" value="{{displayName}}" autocomplete="nickname" required minlength="3" aria-describedby="profile-display-name-hint profile-display-name-error">
+                  <p class="form__hint" id="profile-display-name-hint">De 3 a 30 caracteres.</p>
+                  <p class="form__error" id="profile-display-name-error" hidden></p>
+                </div>
+                <noscript>
+                  <p class="form__notice">Para guardar el nombre hace falta JavaScript.</p>
+                </noscript>
+                <p class="form__error form__error--form" data-form-error role="alert" hidden></p>
+                <div class="profile-card__actions">
+                  <button class="button button--primary" type="submit" disabled data-needs-js>Guardar nombre</button>
+                  <button class="button button--outline" type="button" data-settings-cancel>Cancelar</button>
+                  <p class="form__status" data-form-status role="status"></p>
+                </div>
+              </form>
             </div>
-          </form>
-        </details>
+          </div>
+        </div>
+        <div class="settings-row" data-settings-row>
+          <h3 class="settings-row__heading">
+            <button class="settings-row__trigger" type="button" id="row-about-trigger" aria-expanded="true" aria-controls="row-about-panel" data-settings-trigger>
+              <svg class="icon settings-row__icon" aria-hidden="true"><use href="/icons/sprite.svg#icon-pencil"/></svg>
+              <span class="settings-row__title">Sobre mí</span>
+              <span class="settings-row__summary" data-summary="about">Sin escribir</span>
+              <svg class="icon icon--small settings-row__chevron" aria-hidden="true"><use href="/icons/sprite.svg#icon-chevron"/></svg>
+            </button>
+          </h3>
+          <div class="settings-row__panel" id="row-about-panel" role="region" aria-labelledby="row-about-trigger">
+            <div class="settings-row__inner">
+              <!-- PATCH /api/me con el nombre guardado y «Sobre mí» ('' lo borra). Sin maxlength: el contador y bindForm
+                   cuentan como el servidor. -->
+              <form class="form profile-card__form" id="about-form">
+                <div class="form__field">
+                  <label class="form__label" for="profile-about">Sobre mí (opcional)</label>
+                  <textarea class="form__input form__textarea" id="profile-about" name="about" rows="4" aria-describedby="profile-about-hint profile-about-error"></textarea>
+                  <p class="form__hint" id="profile-about-hint"><span data-about-count>0</span> de 500 caracteres.</p>
+                  <p class="form__error" id="profile-about-error" hidden></p>
+                </div>
+                <noscript>
+                  <p class="form__notice">Para guardar «Sobre mí» hace falta JavaScript.</p>
+                </noscript>
+                <p class="form__error form__error--form" data-form-error role="alert" hidden></p>
+                <div class="profile-card__actions">
+                  <button class="button button--primary" type="submit" disabled data-needs-js>Guardar «Sobre mí»</button>
+                  <button class="button button--outline" type="button" data-settings-cancel>Cancelar</button>
+                  <p class="form__status" data-form-status role="status"></p>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+        <div class="settings-row" data-settings-row>
+          <h3 class="settings-row__heading">
+            <button class="settings-row__trigger" type="button" id="row-networks-trigger" aria-expanded="true" aria-controls="row-networks-panel" data-settings-trigger>
+              <svg class="icon settings-row__icon" aria-hidden="true"><use href="/icons/sprite.svg#icon-link"/></svg>
+              <span class="settings-row__title">Redes sociales</span>
+              <span class="settings-row__summary" data-summary="networks">Ninguna</span>
+              <svg class="icon icon--small settings-row__chevron" aria-hidden="true"><use href="/icons/sprite.svg#icon-chevron"/></svg>
+            </button>
+          </h3>
+          <div class="settings-row__panel" id="row-networks-panel" role="region" aria-labelledby="row-networks-trigger">
+            <div class="settings-row__inner">
+              <!-- PATCH /api/me con el nombre guardado y las redes ('' borra; una red acepta su enlace https o el handle). -->
+              <form class="form profile-card__form" id="networks-form">
+                <p class="form__hint" id="profile-links-hint">Enlace completo con https:// o, en las redes, tu usuario (@nombre). Vacío lo quita.</p>
+                <div class="form__row">
+                  <div class="form__field">
+                    <label class="form__label profile-data__network" for="profile-website"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#icon-web"/></svg>Web</label>
+                    <input class="form__input" id="profile-website" name="website" type="url" inputmode="url" autocomplete="url" aria-describedby="profile-links-hint profile-website-error">
+                    <p class="form__error" id="profile-website-error" hidden></p>
+                  </div>
+                  <div class="form__field">
+                    <label class="form__label profile-data__network" for="profile-instagram"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#icon-instagram"/></svg>Instagram</label>
+                    <input class="form__input" id="profile-instagram" name="instagram" type="text" autocomplete="off" aria-describedby="profile-links-hint profile-instagram-error">
+                    <p class="form__error" id="profile-instagram-error" hidden></p>
+                  </div>
+                  <div class="form__field">
+                    <label class="form__label profile-data__network" for="profile-x"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#icon-x"/></svg>X</label>
+                    <input class="form__input" id="profile-x" name="x" type="text" autocomplete="off" aria-describedby="profile-links-hint profile-x-error">
+                    <p class="form__error" id="profile-x-error" hidden></p>
+                  </div>
+                  <div class="form__field">
+                    <label class="form__label profile-data__network" for="profile-youtube"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#icon-youtube"/></svg>YouTube</label>
+                    <input class="form__input" id="profile-youtube" name="youtube" type="text" autocomplete="off" aria-describedby="profile-links-hint profile-youtube-error">
+                    <p class="form__error" id="profile-youtube-error" hidden></p>
+                  </div>
+                  <div class="form__field">
+                    <label class="form__label profile-data__network" for="profile-tiktok"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#icon-tiktok"/></svg>TikTok</label>
+                    <input class="form__input" id="profile-tiktok" name="tiktok" type="text" autocomplete="off" aria-describedby="profile-links-hint profile-tiktok-error">
+                    <p class="form__error" id="profile-tiktok-error" hidden></p>
+                  </div>
+                </div>
+                <noscript>
+                  <p class="form__notice">Para guardar las redes hace falta JavaScript.</p>
+                </noscript>
+                <p class="form__error form__error--form" data-form-error role="alert" hidden></p>
+                <div class="profile-card__actions">
+                  <button class="button button--primary" type="submit" disabled data-needs-js>Guardar redes</button>
+                  <button class="button button--outline" type="button" data-settings-cancel>Cancelar</button>
+                  <p class="form__status" data-form-status role="status"></p>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+        </div>
       </section>
 
-      <section class="profile-card" aria-labelledby="password-title">
+      <section class="profile-card" id="configuracion" aria-labelledby="password-title" tabindex="-1">
         <div class="profile-card__header">
-          <h2 class="profile-card__title" id="password-title">Seguridad</h2>
+          <h2 class="profile-card__title" id="password-title">Configuración</h2>
           <p class="profile-card__text">Al cambiar la contraseña se cierra la sesión en los demás dispositivos.</p>
         </div>
-        <details class="profile-card__edit">
-          <summary class="profile-card__toggle">Cambiar contraseña</summary>
-          <!-- POST /api/auth/password (RN-12, RN-15). "Repite la nueva contraseña" se comprueba solo en el cliente
-               y no se envía. Nunca GET: sin JS, las contraseñas no pueden acabar en la URL. -->
-          <form class="form profile-card__form" id="password-form" method="post" action="/api/auth/password">
-            <!-- Para los gestores de contraseñas: la cuenta a la que pertenece la contraseña (sin name, no se envía). -->
-            <input type="email" value="{{email}}" autocomplete="username" readonly hidden>
-            <div class="form__field">
-              <label class="form__label" for="password-current">Contraseña actual</label>
-              <input class="form__input" id="password-current" name="currentPassword" type="password" placeholder="Contraseña actual" autocomplete="current-password" required aria-describedby="password-current-error">
-              <p class="form__error" id="password-current-error" hidden></p>
+        <div class="settings-list" data-settings-list>
+        <div class="settings-row" data-settings-row>
+          <h3 class="settings-row__heading">
+            <button class="settings-row__trigger" type="button" id="row-password-trigger" aria-expanded="true" aria-controls="row-password-panel" data-settings-trigger>
+              <svg class="icon settings-row__icon" aria-hidden="true"><use href="/icons/sprite.svg#icon-lock"/></svg>
+              <span class="settings-row__title">Contraseña</span>
+              <span class="settings-row__summary" data-summary="password"><span aria-hidden="true">••••••••</span><span class="visually-hidden">Oculta</span></span>
+              <svg class="icon icon--small settings-row__chevron" aria-hidden="true"><use href="/icons/sprite.svg#icon-chevron"/></svg>
+            </button>
+          </h3>
+          <div class="settings-row__panel" id="row-password-panel" role="region" aria-labelledby="row-password-trigger">
+            <div class="settings-row__inner">
+              <!-- POST /api/auth/password (RN-12, RN-15). "Repite la nueva contraseña" se comprueba solo en el cliente
+                   y no se envía. Nunca GET: sin JS, las contraseñas no pueden acabar en la URL. -->
+              <form class="form profile-card__form" id="password-form" method="post" action="/api/auth/password">
+                <!-- Para los gestores de contraseñas: la cuenta a la que pertenece la contraseña (sin name, no se envía). -->
+                <input type="email" value="{{email}}" autocomplete="username" readonly hidden>
+                <div class="form__field">
+                  <label class="form__label" for="password-current">Contraseña actual</label>
+                  <input class="form__input" id="password-current" name="currentPassword" type="password" placeholder="Contraseña actual" autocomplete="current-password" required aria-describedby="password-current-error">
+                  <p class="form__error" id="password-current-error" hidden></p>
+                </div>
+                <div class="form__field">
+                  <label class="form__label" for="password-new">Nueva contraseña</label>
+                  <input class="form__input" id="password-new" name="newPassword" type="password" placeholder="Nueva contraseña" autocomplete="new-password" required minlength="10" aria-describedby="password-new-hint password-new-error">
+                  <p class="form__hint" id="password-new-hint">Mínimo 10 caracteres.</p>
+                  <p class="form__error" id="password-new-error" hidden></p>
+                </div>
+                <div class="form__field">
+                  <label class="form__label" for="password-confirm">Repite la nueva contraseña</label>
+                  <input class="form__input" id="password-confirm" name="newPasswordConfirm" type="password" placeholder="Repite la nueva contraseña" autocomplete="new-password" required aria-describedby="password-confirm-error">
+                  <p class="form__error" id="password-confirm-error" hidden></p>
+                </div>
+                <!-- Sin JS el botón sigue desactivado (data-needs-js; profile.ts lo activa) y lo explica este noscript, que
+                     sustituye al aviso general que había encima de las tarjetas. -->
+                <noscript>
+                  <p class="form__notice">Para cambiar la contraseña hace falta JavaScript.</p>
+                </noscript>
+                <p class="form__error form__error--form" data-form-error role="alert" hidden></p>
+                <div class="profile-card__actions">
+                  <button class="button button--outline" type="submit" disabled data-needs-js>Cambiar contraseña</button>
+                <button class="button button--outline" type="button" data-settings-cancel>Cancelar</button>
+                  <p class="form__status" data-form-status role="status"></p>
+                </div>
+              </form>
             </div>
-            <div class="form__field">
-              <label class="form__label" for="password-new">Nueva contraseña</label>
-              <input class="form__input" id="password-new" name="newPassword" type="password" placeholder="Nueva contraseña" autocomplete="new-password" required minlength="10" aria-describedby="password-new-hint password-new-error">
-              <p class="form__hint" id="password-new-hint">Mínimo 10 caracteres.</p>
-              <p class="form__error" id="password-new-error" hidden></p>
-            </div>
-            <div class="form__field">
-              <label class="form__label" for="password-confirm">Repite la nueva contraseña</label>
-              <input class="form__input" id="password-confirm" name="newPasswordConfirm" type="password" placeholder="Repite la nueva contraseña" autocomplete="new-password" required aria-describedby="password-confirm-error">
-              <p class="form__error" id="password-confirm-error" hidden></p>
-            </div>
-            <!-- Sin JS el botón sigue desactivado (data-needs-js; profile.ts lo activa) y lo explica este noscript, que
-                 sustituye al aviso general que había encima de las tarjetas. -->
-            <noscript>
-              <p class="form__notice">Para cambiar la contraseña hace falta JavaScript.</p>
-            </noscript>
-            <p class="form__error form__error--form" data-form-error role="alert" hidden></p>
-            <div class="profile-card__actions">
-              <button class="button button--outline" type="submit" disabled data-needs-js>Cambiar contraseña</button>
-              <p class="form__status" data-form-status role="status"></p>
-            </div>
-          </form>
-        </details>
+          </div>
+        </div>
+        </div>
       </section>
 
       <!-- «Mi ficha de autor» (1-dic): PATCH /api/me/author. La arranca components/own-author.ts; sin JS, y para el admin

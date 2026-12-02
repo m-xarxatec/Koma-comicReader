@@ -57,8 +57,7 @@
   gap: var(--space-2);
 }
 
-.site-header__login,
-.site-header__logout {
+.site-header__login {
   padding-inline: var(--space-2);
 }
 
@@ -94,26 +93,96 @@
   display: none;
 }
 
-/* Con sesión: nombre (textContent, recortado si es largo), enlazado a /perfil (D16), y "Salir" */
-.site-header__user {
-  display: inline-block;
-  overflow: hidden;
-  min-width: var(--touch-target); /* área táctil también con un nombre corto ("Ana") */
-  max-width: var(--header-user-max);
-  line-height: var(--touch-target);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  text-overflow: ellipsis;
-  text-align: center;
-  white-space: nowrap;
+/* Con sesión (2-dic): avatar en círculo enlazado a /perfil y menú de la cuenta (header.ts). */
+.site-header__avatar-link {
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+  border-radius: 50%;
 }
 
-.site-header__user:hover,
-.site-header__user[aria-current="page"] {
+.site-header__avatar {
+  width: var(--header-avatar-size);
+  height: var(--header-avatar-size);
+  font-size: var(--font-size-sm);
+}
+
+.site-header__avatar-link:hover .site-header__avatar,
+.site-header__avatar-link[aria-current="page"] .site-header__avatar {
+  box-shadow: 0 0 0 var(--border-width) var(--color-text);
+}
+
+.account-menu {
+  position: relative;
+}
+
+.account-menu__toggle {
+  display: grid;
+  place-items: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  padding: 0;
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: transparent;
   color: var(--color-text);
-  text-decoration: underline;
-  text-underline-offset: var(--underline-offset);
+  cursor: pointer;
+}
+
+.account-menu__toggle:hover,
+.account-menu__toggle[aria-expanded="true"] {
+  background: var(--color-surface-soft);
+}
+
+.account-menu__panel {
+  position: absolute;
+  top: calc(100% + var(--account-menu-offset));
+  right: 0;
+  z-index: var(--layer-raised);
+  width: var(--account-menu-width);
+  padding: var(--space-1);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-panel);
+}
+
+.account-menu__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.account-menu__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--touch-target);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  text-align: start;
+  cursor: pointer;
+}
+
+.account-menu__item:hover {
+  background: var(--color-surface-soft);
+}
+
+.account-menu__separated {
+  margin-top: var(--space-1);
+  padding-top: var(--space-1);
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.account-menu__logout {
+  color: var(--color-accent-soft);
 }
 
 .site-search {
@@ -168,6 +237,44 @@
   cursor: pointer;
 }
 
+/* Premium activo (header.ts pone data-premium-active): corona dorada con halo lento y un destello diagonal.
+   Todo sobre el propio icono (filter y background no cambian su caja): no mueve la cabecera. */
+.site-header__premium[data-premium-active] {
+  color: var(--color-gold);
+}
+
+.site-header__premium[data-premium-active] .icon {
+  border-radius: var(--radius-sm);
+  fill: var(--color-gold-fill);
+  background: linear-gradient(115deg, transparent 40%, var(--color-gold-shine) 50%, transparent 60%) no-repeat -150% 0 / 250% 100%;
+  animation:
+    crown-halo var(--duration-crown-halo) ease-in-out infinite,
+    crown-shine var(--duration-crown-shine) ease-in-out infinite;
+}
+
+@keyframes crown-halo {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 1px var(--color-gold-glow));
+  }
+
+  50% {
+    filter: drop-shadow(0 0 4px var(--color-gold-glow)) drop-shadow(0 0 1px var(--color-gold-bright));
+  }
+}
+
+@keyframes crown-shine {
+  0%,
+  70% {
+    background-position: 150% 0;
+  }
+
+  100% {
+    background-position: -150% 0;
+  }
+}
+
+
 .site-search__submit:hover {
   color: var(--color-accent);
 }
@@ -193,10 +300,6 @@
     display: inline-flex;
   }
 
-  /* Hasta 80rem sobra sitio para el nombre de la sesión; desde 80rem comparte la fila con la navegación. */
-  .site-header__user {
-    max-width: var(--header-user-max-wide);
-  }
 }
 
 @media (min-width: 64rem) {
@@ -278,8 +381,13 @@
   .site-header__inner:not(:has(.site-search)) {
     grid-template-columns: auto minmax(0, max-content) minmax(0, 1fr) auto;
   }
+}
 
-  .site-header__user {
-    max-width: var(--header-user-max);
+/* Sin movimiento: solo el dorado, con un halo fijo */
+@media (prefers-reduced-motion: reduce) {
+  .site-header__premium[data-premium-active] .icon {
+    animation: none;
+    background: none;
+    filter: drop-shadow(0 0 2px var(--color-gold-glow));
   }
 }

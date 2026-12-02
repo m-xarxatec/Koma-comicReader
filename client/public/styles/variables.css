@@ -29,6 +29,11 @@
   --color-highlight: #00e5ff;
   --color-success: #61dbaf;
   --color-warning: #ffd47b;
+  --color-gold: #ffc933; /* corona premium de la cabecera */
+  --color-gold-bright: #fff0b3;
+  --color-gold-glow: #ffc933b3;
+  --color-gold-fill: #ffc9332e;
+  --color-gold-shine: #fff8d9cc;
   --color-danger: #ff8b9a;
   --color-focus: #00e5ff;
   --color-shadow: #00000088;
@@ -142,6 +147,8 @@
   --duration-breathe: 3.8s;
   --duration-sleep: 4s;
   --duration-spark: 3.2s;
+  --duration-crown-halo: 2.8s;
+  --duration-crown-shine: 5s;
   --delay-spark: 0.85s;
   --lift-hover: -1px; /* botón al pasar el puntero */
 
@@ -162,8 +169,22 @@
   --header-search-min-wide: 180px;
   --header-search-max: 330px;
   --header-gap-wide: clamp(0.65rem, 1.3vw, 1.35rem);
-  --header-user-max: 6rem; /* nombre de la sesión en la cabecera (se recorta con …) */
-  --header-user-max-wide: 12rem;
+  /* Avatar de la cuenta (2-dic): seis tonos estables por nombre (components/avatar.ts) y medidas. */
+  --color-avatar-tone-0: #7a3cff;
+  --color-avatar-tone-1: #c2186b;
+  --color-avatar-tone-2: #0f766e;
+  --color-avatar-tone-3: #b45309;
+  --color-avatar-tone-4: #1d4ed8;
+  --color-avatar-tone-5: #9d174d;
+  --color-avatar-text: #ffffff;
+  --header-avatar-size: 2.25rem;
+  --profile-avatar-photo-size: 6rem; /* vista previa de la foto en «Datos» */
+  --settings-row-avatar-size: 2rem; /* miniatura del avatar en la fila «Foto de perfil» */
+  --settings-row-title-width: 13rem; /* columna del título de una fila de ajustes (desde 40rem) */
+  --duration-settings: 240ms; /* apertura de una fila de ajustes */
+  --account-menu-width: 13rem;
+  --account-menu-offset: var(--space-2);
+  --profile-links-gap: var(--space-2);
   --logo-width: 128px;
   --logo-width-wide: 155px;
   --mobile-nav-height: 65px;
@@ -534,7 +555,6 @@
   --profile-head-accent-width: 3px;
   --profile-avatar-size: 70px;
   --profile-avatar-size-medium: 84px;
-  --profile-avatar-radius: 22px;
   --font-size-profile-avatar: 1.65rem;
   --font-weight-profile-avatar: 850;
   --profile-title-margin: 0.3rem 0 0.2rem;
