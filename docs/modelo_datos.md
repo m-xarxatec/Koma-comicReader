@@ -438,6 +438,21 @@ CREATE INDEX favorite_authors_author_idx ON favorite_authors (author_id);
 
 - Una fila por cuenta y objetivo, sin relaciones polimórficas; `created_at` ordena las listas propias y repetir el corazón no la cambia (`ON CONFLICT DO NOTHING`). Quitarlo borra la fila (no es contenido). Retirar el objetivo no la borra: deja de salir y de contar en las listas.
 
+### 013_user_profile (perfil ampliado, aprobada el 2-dic)
+
+```sql
+ALTER TABLE users
+  ADD COLUMN avatar_key TEXT CHECK (avatar_key ~ '^[0-9a-f-]{36}\.(jpg|png|webp)$'),
+  ADD COLUMN about      TEXT,
+  ADD COLUMN website    TEXT,
+  ADD COLUMN instagram  TEXT,
+  ADD COLUMN x          TEXT,
+  ADD COLUMN youtube    TEXT,
+  ADD COLUMN tiktok     TEXT;
+```
+
+- Todo opcional. `avatar_key`, clave `UUID.ext` del almacenamiento (sale solo con URL firmada; al cambiarla, la anterior se borra tras el COMMIT). `about` («Sobre mí», hasta `USER_ABOUT_MAX`, regla común de textos) y las redes, ya normalizadas como URL https (`checkAuthorLink`; un handle `@nombre` se convierte en la URL de su red). Cambios auditados como `user.update_profile` (solo los campos que cambian). Seed: «Sobre mí» y redes inventadas en las cuentas demo, sin foto.
+
 ## Consultas clave
 
 Búsqueda combinando etiquetas (Y, RN y CU-01):

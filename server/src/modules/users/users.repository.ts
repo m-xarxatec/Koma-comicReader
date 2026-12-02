@@ -17,7 +17,18 @@ export interface User {
   premiumUntil: Date | null;
   stripeCustomerId: string | null; // nunca sale del servidor ni va a la auditoría
   createdAt: Date;
+  // Perfil ampliado (2-dic, 013_user_profile).
+  avatarKey: string | null; // solo sale como URL firmada
+  about: string | null;
+  website: string | null;
+  instagram: string | null;
+  x: string | null;
+  youtube: string | null;
+  tiktok: string | null;
 }
+
+export const PROFILE_FIELDS = ['about', 'website', 'instagram', 'x', 'youtube', 'tiktok'] as const;
+export type ProfileField = (typeof PROFILE_FIELDS)[number];
 
 interface UserRow {
   id: number;
@@ -31,9 +42,17 @@ interface UserRow {
   premium_until: Date | null;
   stripe_customer_id: string | null;
   created_at: Date;
+  avatar_key: string | null;
+  about: string | null;
+  website: string | null;
+  instagram: string | null;
+  x: string | null;
+  youtube: string | null;
+  tiktok: string | null;
 }
 
-const COLUMNS = 'id, email, password_hash, display_name, role, is_author, status, token_version, premium_until, stripe_customer_id, created_at';
+const COLUMNS =
+  'id, email, password_hash, display_name, role, is_author, status, token_version, premium_until, stripe_customer_id, created_at, avatar_key, about, website, instagram, x, youtube, tiktok';
 
 function toUser(row: UserRow): User {
   return {
@@ -48,6 +67,13 @@ function toUser(row: UserRow): User {
     premiumUntil: row.premium_until,
     stripeCustomerId: row.stripe_customer_id,
     createdAt: row.created_at,
+    avatarKey: row.avatar_key,
+    about: row.about,
+    website: row.website,
+    instagram: row.instagram,
+    x: row.x,
+    youtube: row.youtube,
+    tiktok: row.tiktok,
   };
 }
 
@@ -103,6 +129,19 @@ export async function updateDisplayName(db: Queryable, id: number, displayName: 
     [id, displayName],
   );
   return rows[0] ? toUser(rows[0]) : null;
+}
+
+// Perfil ampliado (2-dic): los campos dados (nombres de la lista blanca PROFILE_FIELDS, valores parametrizados).
+export async function updateProfileFields(db: Queryable, id: number, fields: Partial<Record<ProfileField, string | null>>): Promise<User> {
+  const names = PROFILE_FIELDS.filter((name) => name in fields);
+  const sets = names.map((name, i) => `${name} = $${i + 2}`).join(', ');
+  const { rows } = await db.query<UserRow>(`UPDATE users SET ${sets} WHERE id = $1 RETURNING ${COLUMNS}`, [id, ...names.map((name) => fields[name] ?? null)]);
+  return toUser(rows[0]!);
+}
+
+export async function updateAvatarKey(db: Queryable, id: number, avatarKey: string | null): Promise<User> {
+  const { rows } = await db.query<UserRow>(`UPDATE users SET avatar_key = $2 WHERE id = $1 RETURNING ${COLUMNS}`, [id, avatarKey]);
+  return toUser(rows[0]!);
 }
 
 // RN-15: el hash nuevo incrementa token_version (las demás sesiones dejan de valer). Solo si token_version sigue

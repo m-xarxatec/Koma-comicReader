@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { fillDemoProfile } from './demo-profiles.js';
 import { once } from 'node:events';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import type { Server } from 'node:http';
@@ -383,6 +384,7 @@ async function createIllustrators(client: PoolClient, audit: Audit, requestId: s
     } else {
       summary.illustrators.existing++;
     }
+    await fillDemoProfile(client, email);
   }
 }
 
