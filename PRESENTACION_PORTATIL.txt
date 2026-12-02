@@ -1,0 +1,126 @@
+KOMA · PREPARAR EL PORTÁTIL PARA LA PRESENTACIÓN (3-dic)
+=========================================================
+
+Portátil Windows, SIN Docker: Node + PostgreSQL nativo (servicio postgresql-x64-18).
+Todo en PowerShell, desde la raíz del repositorio. Detalle de cada paso: docs/comandos.md (apartados 2.1, 9, 10.7 y 10.12).
+Las contraseñas NO van aquí: están en .env y en docs/credenciales.local.md.
+
+
+0. HERRAMIENTAS (una vez; comprobar que están)
+----------------------------------------------
+  node --version                 # v24.2 o superior
+  git --version
+  python --version               # 3.x, para tools\import_comics.py e import_illustrations.py
+  psql --version                 # viene con PostgreSQL 18
+  Get-Service postgresql-x64-18  # Status: Running
+
+  Si npm dice que «la ejecución de scripts está deshabilitada»:
+  Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+
+  Opcional (vídeos de Tutoriales sin internet; se puede hacer en el PC y copiar la carpeta):
+    yt-dlp y ffmpeg instalados  ->  python tools\descargar_tutoriales.py
+    luego, en .env: TUTORIAL_VIDEOS_DIR=<ruta absoluta de la carpeta videos>
+
+
+1. COPIAR DESDE EL PC (USB o red)
+---------------------------------
+  - La carpeta de cómics (MisComics, con las obras y la subcarpeta ilustraciones\).
+    Cópiala DESPUÉS de haber importado en el PC: lleva las respuestas guardadas (koma-ficha.json)
+    y en el portátil casi no preguntará nada.
+  - En la copia, BORRA  ilustraciones\.koma-subidas.json
+    (si no, el script de ilustraciones cree que ya está todo subido y no sube nada).
+  - Opcional: la carpeta videos\ de Tutoriales.
+
+
+2. CÓDIGO AL DÍA
+----------------
+  cd C:\Users\micha\Desktop\portfolio\ultimo_entregable_xarxa
+  git pull
+  npm ci                         # solo si cambió package-lock.json
+  npm run build
+
+
+3. BASE DE DATOS LIMPIA (borra TODO lo de la BD local koma y sus imágenes)
+-------------------------------------------------------------------------
+  <usuario> es el de DATABASE_URL en .env (pedirá su contraseña):
+
+  psql -U <usuario> -d koma -c "DROP SCHEMA public CASCADE; CREATE SCHEMA public;"
+  Remove-Item -Recurse -Force storage\*
+
+  npm run migrate                # crea las tablas (15 migraciones). ¡NO saltarse este paso!
+  npm run seed                   # cuentas demo, etiquetas, anuncios y ajustes
+
+
+4. CARGAR CONTENIDO
+-------------------
+  a) Obras (prepara content\ e importa):
+     python tools\import_comics.py --entrada "C:\ruta\MisComics" --simular
+     python tools\import_comics.py --entrada "C:\ruta\MisComics"
+     Revisa la salida: «se ignora», «obra omitida», «descartada». Los PDF no se leen.
+
+  b) Cuentas de los ilustradores:
+     npm run demo:ilustradores
+
+  c) Ilustraciones (con la app arrancada en otra terminal: npm run dev, puerto 3000):
+     npm run ilustraciones -- --carpeta "C:\ruta\MisComics\ilustraciones" --simular
+     npm run ilustraciones -- --carpeta "C:\ruta\MisComics\ilustraciones"
+     (pide la contraseña de admin@demo.test; las etiquetas que falten, las pregunta)
+
+  d) Actividad masiva (historial de 30 días: ~150 cuentas, lecturas, comentarios, favoritos,
+     reportes, solicitudes de autor, suspensiones). Solo BD local, por SQL, sin la app:
+     npm run demo:masivo
+
+  NO ejecutar npm run demo:data: crearía las obras de muestra.
+
+  Comprobar: abre http://localhost:3000 y mira catálogo, /admin (reportes y solicitudes) y una ficha de autor.
+  Para la app de desarrollo con Ctrl+C antes del paso 6.
+
+
+5. RED Y CORTAFUEGOS (PowerShell COMO ADMINISTRADOR, una vez por cada red nueva)
+-------------------------------------------------------------------------------
+  Get-NetConnectionProfile                                                   # mira la categoría
+  Set-NetConnectionProfile -InterfaceAlias "Wi-Fi" -NetworkCategory Private  # si sale Public
+  New-NetFirewallRule -DisplayName "Koma demo (HTTP 80)" -Direction Inbound -Protocol TCP -LocalPort 80 -Action Allow -Profile Private
+  New-NetFirewallRule -DisplayName "Koma demo (mDNS)" -Direction Inbound -Protocol UDP -LocalPort 5353 -Action Allow -Profile Private
+
+  Atajo que sugiere estas mismas órdenes:  npm run abrir-puerto -- 80
+  Si Windows pregunta si permite a Node.js en esta red: «Permitir».
+
+
+6. DÍA DE LA PRESENTACIÓN
+-------------------------
+  Portátil en la MISMA wifi que los móviles.  Get-Service postgresql-x64-18  -> Running
+
+  Terminal 1 · la app (puerto 80):
+    $ip = (Get-NetIPAddress -AddressFamily IPv4 -InterfaceAlias "Wi-Fi*" | Select-Object -First 1).IPAddress
+    $env:HOST = "0.0.0.0"
+    $env:PORT = "80"
+    $env:APP_URL = "http://koma.local"
+    $env:ALLOWED_ORIGINS = "http://koma.local,http://$ip,http://127.0.0.1,http://localhost"
+    "Plan B para los móviles: http://$ip"
+    node --env-file=.env server/dist/server.js
+
+  Terminal 2 · el nombre koma.local en la red:
+    npm run demo:mdns
+
+  Comprobar:
+    curl.exe http://koma.local/api/health      # {"status":"ok","db":"ok"}
+    Desde un móvil: http://koma.local  (escribiendo http:// delante)
+
+  Terminal 3 · actividad simulada en vivo (con la app ya arrancada; ~15-20 min por pasada):
+    npm run demo:activity
+
+
+7. SI ALGO FALLA
+----------------
+  - Un móvil no resuelve koma.local  -> que entre por http://<IP> (lo imprime la terminal 1).
+  - Nadie entra, ni por nombre ni por IP -> la wifi aísla dispositivos: zona wifi de un MÓVIL,
+    conecta portátil y móviles a ella y reinicia terminales 1 y 2.
+  - Cambió la IP del portátil -> reinicia la terminal 1 (ALLOWED_ORIGINS lleva la IP).
+  - La web da error 500 en todo -> faltan tablas: npm run migrate (y seed).
+  - Sin internet -> la demo local funciona igual.
+
+
+8. AL TERMINAR
+--------------
+  Ctrl+C en las terminales 1, 2 y 3. No dejes el puerto 80 abierto en una red ajena.

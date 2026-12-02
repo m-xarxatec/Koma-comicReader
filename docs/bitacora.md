@@ -2435,3 +2435,26 @@ Las entradas van en orden y agrupadas por bloque. Para verlas todas con su líne
 - **Tests:** nuevo `tools/test_split_chapters.py` (140, 151 → 76+75, 320 → 107+107+106, renumeración). Excepción aprobada por el usuario el 2-dic: `test_max_panels.py` (`…_151_se_dividen`) y `test_import_comics.py` (`…_divide_el_capitulo`) pasan de esperar el capítulo omitido con error a esperar las partes con aviso, porque cambia la regla del importador.
 - **Comprobación (IA):** `python3 -m unittest discover -s tools -p "test_*.py"`, 164 OK.
 - **Pendiente (desarrollador):** actualizar la línea de imágenes del apartado 3 de `comics-inbox/LEEME.txt` (la IA no tenía permiso de lectura).
+
+### 2026-12-02 · Pulido · Reportes de contenido
+- **Pedido a la IA:** reportar comentarios, obras e ilustraciones y revisarlos en `/admin`. Función nueva aprobada por el desarrollador el 2-dic pese a la congelación (contrato en `plan_mvp.md`, «Reportes de contenido»).
+- **Resultado:** migración `014_reports`; módulo `reports` (`POST /api/reports`, `GET /api/admin/reports`, `POST /api/admin/reports/:id/resolve|dismiss`), `canReport` en `permissions.ts`, limitador 20/h, auditoría `report.resolve` y `report.dismiss` (entidad `reports`).
+- **Cliente:** `report-dialog` (botón «Reportar» en comentario, ficha de obra y detalle de ilustración) y `admin-reports` (pestañas Imágenes, Cómics y Comentarios con pendientes); ocultar o retirar se enlaza a lo existente.
+- **Tests:** nuevos `reports.test.ts` (API, 5, `Seguridad:`) y `client-reports.test.ts` (unitario, 2), vistos fallar antes.
+- **Pendiente (orquestador/desarrollador):** `npm run migrate` en la BD local; revisar en navegador (360 px, teclado).
+
+### 2026-12-02 · Pulido · Solicitud para ser autor
+- **Pedido a la IA:** que un usuario pida el rol de autor desde `/perfil` con una obra de muestra y que el admin la apruebe o rechace en `/admin`.
+- **Resultado:** migración `015_author_requests`; módulo `author-requests` (`GET`/`POST /api/me/author-request`, `GET /api/admin/author-requests`, `POST …/:id/approve|reject`); `canRequestAuthorRole` en `permissions.ts`; `changeUserIn` en `users.service.ts` para reutilizar `user.author_grant` dentro de la transacción; formulario `#quiero-ser-autor` en `/perfil`, sección `#solicitudes-autor` en `/admin`, y `/crear` enlaza al formulario.
+- **Tests:** `author-requests.test.ts` (API, 5 tests: `Seguridad:`, RN-10, una pendiente, aprobar audita, rechazar y reenviar), vistos fallar con 404 antes de implementar.
+- **Decisiones del desarrollador:** excepción a la congelación del 25-nov aprobada el 2-dic.
+- **Comprobación (IA):** `npm run build` sin errores, `npm test` 449/449; `npm run test:api` con los 5 nuevos en verde (lo que falla es de los reportes, que se están construyendo en paralelo).
+- **Pendiente (desarrollador):** `npm run migrate` en local; probar en el navegador (360 px, teclado).
+
+### 2026-12-02 · Pulido · Datos masivos de demostración (`demo:masivo`)
+- **Pedido a la IA:** script aprobado hoy: simular 30 días de uso intenso sobre las obras ya publicadas, solo en BD local e idempotente.
+- **Resultado:** `server/src/scripts/demo-bulk-plan.ts` (plan puro con PRNG de semilla fija) y `demo-bulk.ts` (SQL en una transacción): 150 cuentas `masivo*@demo.test` (~15 % premium con suscripción fake), ~5.000 lecturas con viñeta máxima y `chapter_read_counts`, ~600 comentarios (positivos, neutros y críticas razonables), ~800 favoritos, 60 reportes (revisados con `report.resolve`/`report.dismiss`), 14 solicitudes de autor (aprobadas con `changeUserIn` → `user.author_grant`) y 3 suspensiones (`user.suspend`). `npm run demo:masivo`, filas en `docs/comandos.md` y `CLAUDE.md`.
+- **Tests:** `demo-bulk-plan.test.ts` (8: `Seguridad:`, `RN-21`, `RN-11`).
+- **Fallos:** el permiso para ejecutarlo contra `koma_test` se denegó; queda sin probar contra BD (`--bd-test` lo permite solo en la BD de tests local).
+- **Ajuste:** 0 lecturas (obras importadas hoy): paso que antedata las importadas recientes (`comics.created_at`, `chapters.published_at`/`created_at`, `panels.created_at`; 45 días, último capítulo ≥ 3 días) y modo completar si las cuentas existen sin lecturas (`demo-bulk-backdate.test.ts`, 2 tests).
+
