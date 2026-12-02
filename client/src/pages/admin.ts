@@ -1,3 +1,5 @@
+import { setUpAdminAuthorRequests } from '../components/admin-author-requests.js';
+import { setUpAdminReports } from '../components/admin-reports.js';
 import { authorEditForm } from '../components/author-edit-form.js';
 import {
   changeUser,
@@ -894,3 +896,11 @@ bindFilters('users', usersView, usersState, loadUsers);
 bindFilters('audit', auditView, auditState, loadAudit);
 fillAuditFilters();
 void Promise.all([loadStats(), loadReview(), loadIllustrations(), loadComments(), loadUsers(), loadAuthors(), setUpSettings(), loadAudit()]);
+
+// Solicitudes para ser autor (2-dic).
+const authorRequestsSection = document.querySelector<HTMLElement>('#solicitudes-autor');
+if (authorRequestsSection) void setUpAdminAuthorRequests(authorRequestsSection);
+
+// Reportes de contenido (2-dic).
+const reportsSection = document.querySelector<HTMLElement>('#reportes');
+if (reportsSection) setUpAdminReports(reportsSection);

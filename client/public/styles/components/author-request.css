@@ -1,0 +1,67 @@
+/* «Quiero ser autor» (2-dic) en /perfil y «Solicitudes de autor» en /admin. */
+.author-request__form,
+.author-request__state {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.author-request__sample {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.author-request__legend {
+  padding-inline: var(--space-2);
+  font-weight: 700;
+}
+
+.author-request__status {
+  margin: 0;
+  font-weight: 700;
+}
+
+.author-request__status--approved { color: var(--color-success); }
+.author-request__status--rejected { color: var(--color-danger); }
+
+.author-request__reason {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.author-request__item {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.author-request__list {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.author-request__thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.author-request__thumb {
+  width: var(--author-request-thumb-width);
+  height: auto;
+  border-radius: var(--radius-md);
+}
+
+.author-request__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}

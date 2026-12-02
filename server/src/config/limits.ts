@@ -95,3 +95,12 @@ export const PUBLISHER_CREDITS = ['KOMA Original', 'KOMA Originals'] as const;
 // Corazones y favoritos (1-dic): listas propias y límite por usuario de dar y quitar (RN-13).
 export const FAVORITES_PAGE_SIZE = 24;
 export const FAVORITES_PER_MINUTE = 60;
+
+// Solicitud para ser autor (2-dic)
+export const AUTHOR_REQUEST_SAMPLES_MAX = 3; // páginas de muestra, de 1 a 3 (RN-10 en cada una)
+export const AUTHOR_REQUEST_NAME_MAX = 50; // nombre artístico
+export const AUTHOR_REQUEST_MOTIVATION_MAX = 1000;
+
+// Reportes de contenido (2-dic)
+export const REPORT_DETAILS_MAX = 300; // texto opcional del reporte (regla común de textos)
+export const REPORTS_PER_HOUR = 20; // RN-13: por usuario

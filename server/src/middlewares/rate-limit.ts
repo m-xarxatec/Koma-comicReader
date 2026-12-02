@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express';
 import { ipKeyGenerator, MemoryStore, rateLimit, type AugmentedRequest, type Options } from 'express-rate-limit';
-import { FAVORITES_PER_MINUTE } from '../config/limits.js';
+import { FAVORITES_PER_MINUTE, REPORTS_PER_HOUR } from '../config/limits.js';
 import { EMAIL_MAX_CHARS, type LoginInput } from '../modules/auth/auth.schema.js';
 import { AppError, INTERNAL_ERROR_MESSAGE } from '../utils/app-error.js';
 
@@ -119,3 +119,6 @@ export const progressRateLimit = rateLimit({ ...common, windowMs: PROGRESS_WINDO
 // Corazones: 60 / min por usuario entre las seis rutas de dar y quitar (RN-13; 1-dic). Cuenta cada intento que pasa la
 // validación, también un 404 o un 410 del servicio.
 export const favoriteRateLimit = rateLimit({ ...common, windowMs: MINUTE_MS, limit: FAVORITES_PER_MINUTE, keyGenerator: userKey });
+
+// Reportes de contenido: 20 / h por usuario (RN-13; 2-dic). Cuenta cada intento que pasa la validación.
+export const reportRateLimit = rateLimit({ ...common, windowMs: 60 * MINUTE_MS, limit: REPORTS_PER_HOUR, keyGenerator: userKey });

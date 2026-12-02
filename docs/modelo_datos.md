@@ -453,6 +453,55 @@ ALTER TABLE users
 
 - Todo opcional. `avatar_key`, clave `UUID.ext` del almacenamiento (sale solo con URL firmada; al cambiarla, la anterior se borra tras el COMMIT). `about` («Sobre mí», hasta `USER_ABOUT_MAX`, regla común de textos) y las redes, ya normalizadas como URL https (`checkAuthorLink`; un handle `@nombre` se convierte en la URL de su red). Cambios auditados como `user.update_profile` (solo los campos que cambian). Seed: «Sobre mí» y redes inventadas en las cuentas demo, sin foto.
 
+### 014_reports (reportes de contenido, aprobada el 2-dic)
+
+```sql
+CREATE TABLE reports (
+  id          INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  target_type TEXT NOT NULL CHECK (target_type IN ('comment', 'comic', 'illustration')),
+  target_id   INTEGER NOT NULL,
+  reporter_id INTEGER NOT NULL REFERENCES users(id),
+  reason      TEXT NOT NULL CHECK (reason IN ('spam', 'offensive', 'inappropriate', 'copyright', 'other')),
+  details     TEXT CHECK (details IS NULL OR char_length(details) BETWEEN 1 AND 300),
+  status      TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'resolved', 'dismissed')),
+  resolved_by INTEGER REFERENCES users(id),
+  resolved_at TIMESTAMPTZ,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CONSTRAINT reports_resolution_check CHECK ((status = 'pending') = (resolved_at IS NULL) AND (resolved_by IS NULL) = (resolved_at IS NULL)),
+  CONSTRAINT reports_one_per_target UNIQUE (reporter_id, target_type, target_id)
+);
+CREATE INDEX reports_queue_idx ON reports (target_type, status, created_at DESC);
+```
+
+- `target_id` sin clave foránea (depende de `target_type`): el servicio comprueba al crear que el objetivo existe y es público. Un reporte por cuenta y objetivo. Resolver o descartar rellena `resolved_by` y `resolved_at` y se audita (`report.resolve`, `report.dismiss`). Sin seed.
+
+### 015_author_requests (solicitud para ser autor, aprobada el 2-dic)
+
+```sql
+CREATE TABLE author_requests (
+  id               INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  user_id          INTEGER NOT NULL REFERENCES users(id),
+  artist_name      TEXT NOT NULL,
+  motivation       TEXT NOT NULL,
+  portfolio_url    TEXT,
+  comic_title      TEXT NOT NULL,
+  synopsis         TEXT NOT NULL,
+  genre_tag_id     INTEGER NOT NULL REFERENCES tags(id),
+  sample_keys      TEXT[] NOT NULL CHECK (cardinality(sample_keys) BETWEEN 1 AND 3),
+  status           TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected')),
+  rejection_reason TEXT,
+  reviewed_by      INTEGER REFERENCES users(id),
+  reviewed_at      TIMESTAMPTZ,
+  created_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CONSTRAINT author_requests_reason CHECK ((status = 'rejected') = (rejection_reason IS NOT NULL)),
+  CONSTRAINT author_requests_reviewed CHECK ((status = 'pending') = (reviewed_at IS NULL))
+);
+CREATE UNIQUE INDEX author_requests_one_pending ON author_requests (user_id) WHERE status = 'pending';
+CREATE INDEX author_requests_user_idx ON author_requests (user_id, created_at DESC);
+```
+
+- Las páginas de muestra van en `sample_keys` (claves `UUID.ext`, de 1 a 3, `AUTHOR_REQUEST_SAMPLES_MAX`); no se publican: salen solo con URL firmada al solicitante y al admin. Una pendiente por cuenta (índice parcial); tras un rechazo se puede enviar otra. Sin borrado. Auditoría: `author_request.create`, `.approve` y `.reject`. Sin seed.
+
 ## Consultas clave
 
 Búsqueda combinando etiquetas (Y, RN y CU-01):

@@ -853,6 +853,9 @@
      con los valores del panel del admin: el diseño final los sustituye aquí. */
   --confirm-dialog-width: var(--admin-dialog-width);
   --confirm-dialog-backdrop: var(--color-comments-backdrop);
+  /* Diálogo «Reportar» (2-dic; components/report-dialog.ts): la caja de los diálogos de Koma. */
+  --report-dialog-width: var(--share-dialog-width);
+  --report-dialog-backdrop: var(--color-comments-backdrop);
   --floating-notice-offset: var(--admin-feedback-offset);
   --floating-notice-offset-wide: var(--admin-feedback-offset-wide);
   --floating-notice-width: var(--admin-feedback-width);
@@ -887,4 +890,7 @@
   --studio-state-tint: 12%;
   --work-tile-state: var(--color-secondary);
   --work-tile-wash: linear-gradient(120deg, color-mix(in srgb, currentColor var(--studio-state-tint), var(--color-surface)), var(--color-surface));
+
+  /* Solicitud para ser autor (2-dic): miniatura de una página de muestra en /admin */
+  --author-request-thumb-width: 6rem;
 }

@@ -2,6 +2,7 @@ import type { IllustrationDto } from '../services/illustrations.js';
 import { authorLink } from './author-link.js';
 import { favoriteButton, illustrationFavorite, releaseButton } from './favorite-button.js';
 import { tagLink } from './illustration-board.js';
+import { reportButton } from './report-dialog.js';
 
 // Detalle de una ilustración (D8), sin ruta propia, en el <dialog id="illustration-detail"> de /comunidad y de
 // /autores/:slug; si la página no lo trae (/perfil), se crea al abrir la primera. Devuelve la función que lo abre.
@@ -96,7 +97,7 @@ function bindDetail(detail: HTMLDialogElement, { showAuthor = true, onClose }: D
     meta?.replaceChildren('De ', authorLink(displayName, showAuthor ? slug : null, true), ` · ${dateFormat.format(new Date(illustration.publishedAt))}`);
     const favorite = illustrationFavorite(illustration);
     const button = favoriteButton(favorite, 'outline');
-    heart?.replaceChildren(button);
+    heart?.replaceChildren(button, reportButton({ targetType: 'illustration', targetId: illustration.id }, `la ilustración «${illustration.title}»`));
     closed = () => {
       releaseButton(favorite, button);
       onClose?.(illustration);

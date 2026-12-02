@@ -1,3 +1,4 @@
+import { setUpAuthorRequest } from '../components/author-request.js';
 import { setUpFavorites } from '../components/favorites.js';
 import { setUpOwnAuthor } from '../components/own-author.js';
 import { setUpOwnIllustrations } from '../components/own-illustrations.js';
@@ -427,3 +428,7 @@ function focusSection(): void {
 }
 window.addEventListener('hashchange', focusSection);
 focusSection();
+
+// «Quiero ser autor» (2-dic): el componente decide si se muestra.
+const authorRequestSection = document.querySelector<HTMLElement>('#quiero-ser-autor');
+if (authorRequestSection) void setUpAuthorRequest(authorRequestSection);

@@ -1,0 +1,94 @@
+/* Botón «Reportar» y su <dialog> (2-dic; components/report-dialog.ts). La caja es la de los diálogos de Koma
+   (share-dialog.css); el botón, un enlace discreto con su área táctil de 44 px. */
+.report-dialog__trigger {
+  min-height: var(--touch-target);
+  padding: 0 var(--space-2);
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--font-size-xs);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.report-dialog__trigger:hover {
+  color: var(--color-text);
+}
+
+.report-dialog__trigger:focus-visible {
+  outline: var(--border-width-strong) solid var(--color-focus);
+  outline-offset: var(--space-1);
+}
+
+.report-dialog {
+  width: min(100% - var(--space-4), var(--report-dialog-width));
+  max-height: calc(100% - var(--space-4));
+  margin: auto;
+  padding: var(--space-panel);
+  overflow-y: auto;
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-panel);
+  overscroll-behavior: contain;
+}
+
+.report-dialog::backdrop {
+  background: var(--report-dialog-backdrop);
+}
+
+.report-dialog__form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.report-dialog__title {
+  margin: 0;
+  font-size: var(--font-size-xl);
+}
+
+.report-dialog__text,
+.report-dialog__message {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.report-dialog__message:empty {
+  display: none;
+}
+
+.report-dialog__reasons {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.report-dialog__reason {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  cursor: pointer;
+}
+
+.report-dialog__details {
+  resize: vertical;
+}
+
+.report-dialog__actions {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--space-3);
+}
+
+@media (min-width: 40rem) {
+  .report-dialog__actions {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+}

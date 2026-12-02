@@ -34,6 +34,8 @@
   <link rel="stylesheet" href="/styles/components/favorite-button.css">
   <link rel="stylesheet" href="/styles/components/favorites.css">
   <link rel="stylesheet" href="/styles/components/floating-notice.css">
+  <link rel="stylesheet" href="/styles/components/author-request.css">
+  <link rel="stylesheet" href="/styles/components/report-dialog.css">
   <script type="module" src="/js/pages/profile.js"></script>
 </head>
 <body>
@@ -258,6 +260,62 @@
           </div>
         </div>
         </div>
+      </section>
+
+      <!-- Solicitud para ser autor (2-dic): POST /api/me/author-request. Llega oculta; author-request.ts la muestra a quien
+           no es autor ni admin. -->
+      <section class="profile-card profile-card--wide author-request" id="quiero-ser-autor" aria-labelledby="author-request-title" tabindex="-1" hidden>
+        <div class="profile-card__header">
+          <h2 class="profile-card__title" id="author-request-title">Quiero ser autor</h2>
+          <p class="profile-card__text">Cuéntanos quién eres y envía tu primera obra de muestra. Las páginas solo las ve el equipo de Koma.</p>
+        </div>
+        <div class="author-request__state" data-author-request-status role="status" hidden></div>
+        <form class="form author-request__form" data-author-request-form>
+          <div class="form__field">
+            <label class="form__label" for="author-request-name">Nombre artístico</label>
+            <input class="form__input" id="author-request-name" name="artistName" type="text" required minlength="2" maxlength="50" aria-describedby="author-request-name-error">
+            <p class="form__error" id="author-request-name-error" hidden></p>
+          </div>
+          <div class="form__field">
+            <label class="form__label" for="author-request-motivation">Por qué quieres publicar</label>
+            <textarea class="form__input form__textarea" id="author-request-motivation" name="motivation" rows="4" required maxlength="1000" aria-describedby="author-request-motivation-hint author-request-motivation-error"></textarea>
+            <p class="form__hint" id="author-request-motivation-hint">Una descripción breve, de 10 a 1000 caracteres.</p>
+            <p class="form__error" id="author-request-motivation-error" hidden></p>
+          </div>
+          <div class="form__field">
+            <label class="form__label" for="author-request-portfolio">Portafolio (opcional)</label>
+            <input class="form__input" id="author-request-portfolio" name="portfolioUrl" type="url" inputmode="url" placeholder="https://" aria-describedby="author-request-portfolio-error">
+            <p class="form__error" id="author-request-portfolio-error" hidden></p>
+          </div>
+          <fieldset class="author-request__sample">
+            <legend class="author-request__legend">Obra de muestra</legend>
+            <div class="form__field">
+              <label class="form__label" for="author-request-title-input">Título</label>
+              <input class="form__input" id="author-request-title-input" name="comicTitle" type="text" required maxlength="100" aria-describedby="author-request-title-input-error">
+              <p class="form__error" id="author-request-title-input-error" hidden></p>
+            </div>
+            <div class="form__field">
+              <label class="form__label" for="author-request-synopsis">Sinopsis</label>
+              <textarea class="form__input form__textarea" id="author-request-synopsis" name="synopsis" rows="3" required maxlength="1000" aria-describedby="author-request-synopsis-error"></textarea>
+              <p class="form__error" id="author-request-synopsis-error" hidden></p>
+            </div>
+            <div class="form__field">
+              <label class="form__label" for="author-request-genre">Género</label>
+              <select class="form__input" id="author-request-genre" name="genre" required aria-describedby="author-request-genre-error">
+                <option value="">Elige un género</option>
+              </select>
+              <p class="form__error" id="author-request-genre-error" hidden></p>
+            </div>
+            <div class="form__field">
+              <label class="form__label" for="author-request-images">Páginas de muestra</label>
+              <input class="form__input" id="author-request-images" name="images" type="file" multiple accept="image/jpeg,image/png,image/webp" aria-describedby="author-request-images-hint author-request-images-error">
+              <p class="form__hint" id="author-request-images-hint">De 1 a 3 páginas JPG, PNG o WebP, de hasta 5 MB cada una.</p>
+              <p class="form__error" id="author-request-images-error" hidden></p>
+            </div>
+          </fieldset>
+          <p class="form__error form__error--form" data-form-error role="alert" hidden></p>
+          <button class="button button--primary" type="submit">Enviar solicitud</button>
+        </form>
       </section>
 
       <section class="profile-card" id="configuracion" aria-labelledby="password-title" tabindex="-1">
