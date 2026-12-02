@@ -12,6 +12,12 @@ Todos se ejecutan desde la raíz del repositorio. Los que llevan `sudo` piden la
 | `npm run build` | Compila una vez. También sirve para comprobar tipos |
 | `npm run typecheck` | Comprueba tipos sin arrancar nada |
 
+### 1.1. Entrar desde el móvil (misma LAN, sin Docker)
+
+1. En tu archivo de entorno: `HOST=0.0.0.0` (con `NODE_ENV=development`). Arranca con `npm run dev`.
+2. El log «Entrada desde la LAN» da las URL `http://<ip-lan>:<PORT>`; esos orígenes se aceptan en CSRF solo en ese arranque. Si cambia la IP, reinicia la terminal 2.
+3. `npm run abrir-puerto [-- <puerto>]` revisa el cortafuegos (ufw, firewalld o iptables; en Windows, `New-NetFirewallRule`/`netsh`, perfil privado) e imprime los comandos; no ejecuta nada.
+
 ## 2. Base de datos y contenido (local)
 
 | Comando | Para qué sirve |
@@ -372,6 +378,12 @@ npm run demo:mdns
 ```
 
 Cada móvil que pregunta por `koma.local` aparece aquí. «resolvedor simple» es Android; «mDNS», iPhone o un ordenador.
+
+#### Alternativa: modo LAN, sin escribir `ALLOWED_ORIGINS` (también con la zona wifi del portátil, 192.168.137.1)
+
+1. Una vez, en PowerShell como administrador: `npm run abrir-puerto -- 80` y copia lo que sugiere (TCP 80 y UDP 5353, perfil privado; la red, «Privada» con `Set-NetConnectionProfile`).
+2. Terminal 1: `$env:HOST = "0.0.0.0"; $env:PORT = "80"; $env:APP_URL = "http://koma.local"; npm start` (con `NODE_ENV=development`; o `npm run dev`). Sin `$env:ALLOWED_ORIGINS`: al arrancar se suman `http://koma.local` (con `:PORT` si no es 80) y `http://<ip-privada>`, y salen en el log «Entrada desde la LAN».
+3. Terminal 2: `npm run demo:mdns`. Responde con la IP del portátil en la red de quien pregunta (192.168.137.1 en la zona wifi).
 
 #### Comprobar
 

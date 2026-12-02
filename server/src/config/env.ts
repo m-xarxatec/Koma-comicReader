@@ -1,5 +1,6 @@
+import { networkInterfaces } from 'node:os';
 import { z } from 'zod';
-import { isValidOrigin } from '../utils/origin.js';
+import { DEMO_MDNS_HOST, isValidOrigin, lanOrigins } from '../utils/origin.js';
 
 const secret = z.string().min(32, { error: 'Debe tener al menos 32 caracteres aleatorios' });
 const positiveInt = z.coerce.number().int().positive();
@@ -94,7 +95,11 @@ function loadEnv() {
     console.error(`Configuración inválida; revisa las variables de entorno:\n${lines.join('\n')}`);
     process.exit(1);
   }
-  return { ...result.data, ALLOWED_ORIGINS: result.data.ALLOWED_ORIGINS ?? [new URL(result.data.APP_URL).origin] };
+  const data = result.data;
+  // Solo en desarrollo con HOST=0.0.0.0 y http: añade los orígenes exactos de las IPv4 privadas de este arranque.
+  const lan = lanOrigins(networkInterfaces(), { nodeEnv: data.NODE_ENV, host: data.HOST, appUrl: data.APP_URL, port: data.PORT, mdnsHost: DEMO_MDNS_HOST });
+  const base = data.ALLOWED_ORIGINS ?? [new URL(data.APP_URL).origin];
+  return { ...data, ALLOWED_ORIGINS: [...new Set([...base, ...lan])], LAN_ORIGINS: lan };
 }
 
 export const env = loadEnv();

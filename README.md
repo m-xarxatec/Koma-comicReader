@@ -282,6 +282,8 @@ Todas están en `.env.example`, con una nota cada una. Estas son las que cambian
 | `DISCORD_INVITE_URL` (opcional) | vacía: sin enlace | vacía o la invitación (sin internet no abre) | la invitación (`https://discord.gg/…`) |
 | `TUTORIAL_VIDEOS_DIR` (opcional) | vacía, o la carpeta con los `<id>.mp4` de Tutoriales | la carpeta con los `<id>.mp4` (respaldo sin internet) | vacía: con HTTPS la app no arranca |
 
+Desde el móvil en la misma LAN con `npm run dev`: pon `HOST=0.0.0.0` (con `NODE_ENV=development` y `APP_URL` en http). Al arrancar, el log imprime `http://<ip-lan>:<PORT>` y esos orígenes exactos (IPv4 privadas de ese arranque) se suman a `ALLOWED_ORIGINS`; si cambia la IP, reinicia. Nunca en producción ni con https. `npm run abrir-puerto` sugiere (sin ejecutar) la regla del cortafuegos. En modo LAN también se acepta `http://koma.local` (con `:PORT` si no es 80). Demo en Windows: `HOST=0.0.0.0`, `PORT=80`, `APP_URL=http://koma.local`; `npm run abrir-puerto -- 80` (TCP del puerto y UDP 5353, red «Privada»), `npm run demo:mdns` y `npm start` (`docs/comandos.md`, 10.12).
+
 - `JWT_SECRET` y `COOKIE_SECRET`: al menos 32 caracteres aleatorios, distintos en cada entorno.
 - `SEED_*_PASSWORD`: contraseñas de las cuentas demo, de 10 caracteres a 72 bytes. Las locales están en `docs/credenciales.local.md`.
 - La demo en Docker ya fija sus valores en `docker-compose.yml`; el resto los toma de `.env`.

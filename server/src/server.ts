@@ -28,4 +28,9 @@ app.listen(env.PORT, env.HOST, (err) => {
     process.exit(1);
   }
   logger.info('Servidor escuchando', { requestId, url: `http://${env.HOST}:${env.PORT}`, nodeEnv: env.NODE_ENV });
+  if (env.HOST !== '127.0.0.1') {
+    // Con NODE_ENV=development y HOST=0.0.0.0, estos orígenes ya están en ALLOWED_ORIGINS (CSRF) para este arranque.
+    const urls = env.LAN_ORIGINS.length > 0 ? env.LAN_ORIGINS : 'ninguna (orígenes LAN solo en desarrollo con HOST=0.0.0.0 y http)';
+    logger.info('Entrada desde la LAN: abre una de estas URL en el móvil', { requestId, urls });
+  }
 });
