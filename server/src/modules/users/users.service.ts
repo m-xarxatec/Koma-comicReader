@@ -1,3 +1,4 @@
+import type { PoolClient } from 'pg';
 import { ADMIN_PAGE_SIZE } from '../../config/limits.js';
 import { storage } from '../../integrations/storage/index.js';
 import { pool, withTransaction } from '../../db/pool.js';
@@ -225,7 +226,12 @@ const PROBLEMS = {
 // luego la cuenta: dos admins que se quitan el rol a la vez no dejan la plataforma sin admins (RN-14). Rol y estado
 // incrementan token_version y cierran sus sesiones (RN-15, D8); el de autor, no.
 export async function changeUser(admin: User, targetId: number, change: AdminUserChange, ctx: RequestContext): Promise<AdminUserDto> {
-  return withTransaction(async (client) => {
+  return withTransaction((client) => changeUserIn(client, admin, targetId, change, ctx));
+}
+
+// El mismo cambio dentro de una transacción ya abierta (la aprobación de una solicitud de autor, 2-dic).
+export async function changeUserIn(client: PoolClient, admin: User, targetId: number, change: AdminUserChange, ctx: RequestContext): Promise<AdminUserDto> {
+  {
     const activeAdminIds = await usersRepository.lockActiveAdminIds(client);
     const target = await usersRepository.findByIdForUpdate(client, targetId);
     if (!target) throw new AppError(404, 'NOT_FOUND', 'El usuario no existe');
@@ -255,5 +261,5 @@ export async function changeUser(admin: User, targetId: number, change: AdminUse
       });
     }
     return toAdminUserDto(updated, admin);
-  });
+  }
 }

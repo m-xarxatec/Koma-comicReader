@@ -19,7 +19,11 @@
       "Bash(docker compose rm *)",
       "Bash(docker compose * rm)",
       "Bash(docker compose * rm *)",
-      "Bash(docker volume rm *)"
+      "Bash(docker volume rm *)",
+      "Read(/comics-inbox/**)",
+      "Read(/content/**)",
+      "Read(/content-adultos/**)",
+      "Read(/storage/**)"
     ],
     "ask": [
       "Bash(npm run seed:online *)",
@@ -50,7 +54,9 @@
           {
             "type": "command",
             "command": "node",
-            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/proteger-tests.mjs"],
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/proteger-tests.mjs"
+            ],
             "timeout": 15,
             "onFailure": "block"
           }
@@ -62,7 +68,9 @@
           {
             "type": "command",
             "command": "node",
-            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/proteger-secretos.mjs"],
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/proteger-secretos.mjs"
+            ],
             "timeout": 15,
             "onFailure": "block"
           }
@@ -75,7 +83,9 @@
           {
             "type": "command",
             "command": "node",
-            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/verificar-al-terminar.mjs"],
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/verificar-al-terminar.mjs"
+            ],
             "timeout": 300
           }
         ]
@@ -87,7 +97,9 @@
           {
             "type": "command",
             "command": "node",
-            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/inicio-sesion.mjs"],
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/inicio-sesion.mjs"
+            ],
             "timeout": 15
           }
         ]

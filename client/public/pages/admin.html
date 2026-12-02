@@ -27,6 +27,8 @@
   <link rel="stylesheet" href="/styles/components/admin-notes.css">
   <link rel="stylesheet" href="/styles/components/admin-stats.css">
   <link rel="stylesheet" href="/styles/components/admin-dialog.css">
+  <link rel="stylesheet" href="/styles/components/admin-reports.css">
+  <link rel="stylesheet" href="/styles/components/author-request.css">
   <script type="module" src="/js/pages/admin.js"></script>
 </head>
 <body>
@@ -73,8 +75,10 @@
       <nav class="author-page__nav" aria-label="Secciones del panel">
         <a class="author-page__nav-link" href="#ilustraciones">Ilustraciones</a>
         <a class="author-page__nav-link" href="#comentarios">Comentarios</a>
+        <a class="author-page__nav-link" href="#reportes">Reportes</a>
         <a class="author-page__nav-link" href="#usuarios">Usuarios</a>
         <a class="author-page__nav-link" href="#autores">Autores</a>
+        <a class="author-page__nav-link" href="#solicitudes-autor">Solicitudes de autor</a>
         <a class="author-page__nav-link" href="#parametros">Parámetros</a>
         <a class="author-page__nav-link" href="#auditoria">Auditoría</a>
       </nav>
@@ -215,6 +219,51 @@
       </div>
     </section>
 
+    <!-- Reportes de contenido (2-dic) -->
+    <section id="reportes" class="author-page__section" aria-labelledby="reportes-title">
+      <div class="author-page__heading">
+        <div>
+          <p class="eyebrow author-page__heading-eyebrow">Comunidad</p>
+          <h2 class="author-page__heading-title" id="reportes-title">Reportes</h2>
+          <p class="author-page__muted">Contenido reportado por los usuarios. <span data-reports-pending></span></p>
+        </div>
+      </div>
+      <div class="admin-data-panel">
+        <div class="admin-data-panel__toolbar">
+          <div class="admin-reports__tabs" role="group" aria-label="Tipo de contenido">
+            <button class="admin-reports__tab" type="button" data-report-type="illustration" aria-pressed="true" disabled>Imágenes <span class="admin-reports__count" data-report-count></span></button>
+            <button class="admin-reports__tab" type="button" data-report-type="comic" aria-pressed="false" disabled>Cómics <span class="admin-reports__count" data-report-count></span></button>
+            <button class="admin-reports__tab" type="button" data-report-type="comment" aria-pressed="false" disabled>Comentarios <span class="admin-reports__count" data-report-count></span></button>
+          </div>
+          <div class="form__field">
+            <label class="form__label" for="reports-status">Estado</label>
+            <select class="form__input" id="reports-status" data-report-status disabled>
+              <option value="pending">Pendientes</option>
+              <option value="resolved">Resueltos</option>
+              <option value="dismissed">Descartados</option>
+            </select>
+          </div>
+        </div>
+        <p class="author-page__message admin-data-panel__message" data-message="reports" role="status" tabindex="-1">Cargando reportes…</p>
+        <div class="chapter-table__scroll" role="region" aria-labelledby="reportes-title" tabindex="0" data-table="reports" hidden>
+          <table class="chapter-table" aria-labelledby="reportes-title">
+            <thead><tr>
+              <th class="chapter-table__head" scope="col">Contenido</th>
+              <th class="chapter-table__head" scope="col">Motivo</th>
+              <th class="chapter-table__head" scope="col">Reportado por</th>
+              <th class="chapter-table__head" scope="col">Acciones</th>
+            </tr></thead>
+            <tbody data-rows="reports"></tbody>
+          </table>
+        </div>
+        <nav class="admin-page__pager" aria-label="Páginas de reportes" data-pager="reports" hidden>
+          <button class="button button--outline" type="button" data-page="prev">Anterior</button>
+          <span class="author-page__muted" data-page="label"></span>
+          <button class="button button--outline" type="button" data-page="next">Siguiente</button>
+        </nav>
+      </div>
+    </section>
+
     <!-- CU-35 · RN-14, RN-15 -->
     <section id="usuarios" class="author-page__section" aria-labelledby="usuarios-title">
       <div class="author-page__heading">
@@ -300,6 +349,21 @@
           <span class="author-page__muted" data-page="label"></span>
           <button class="button button--outline" type="button" data-page="next">Siguiente</button>
         </nav>
+      </div>
+    </section>
+
+    <!-- Solicitudes para ser autor (2-dic): GET /api/admin/author-requests; aprobar o rechazar (motivo obligatorio). -->
+    <section id="solicitudes-autor" class="author-page__section author-request" aria-labelledby="solicitudes-autor-title">
+      <div class="author-page__heading">
+        <div>
+          <p class="eyebrow author-page__heading-eyebrow">Nuevos autores</p>
+          <h2 class="author-page__heading-title" id="solicitudes-autor-title">Solicitudes de autor</h2>
+          <p class="author-page__muted">Al aprobar, la cuenta recibe el rol de autor y ya puede crear su obra en el estudio.</p>
+        </div>
+      </div>
+      <div class="admin-data-panel">
+        <p class="author-page__message admin-data-panel__message" data-message="author-requests" role="status" tabindex="-1">Cargando solicitudes…</p>
+        <ul class="author-request__list" data-rows="author-requests"></ul>
       </div>
     </section>
 

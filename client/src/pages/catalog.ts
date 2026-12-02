@@ -2,7 +2,9 @@ import type { ComicCardDto, TagDto } from '../components/comic-card.js';
 import { homeCard } from '../components/home-cover.js';
 import { api } from '../services/api.js';
 import {
+  CATALOG_GENRES_FOLDED,
   catalogQueryString,
+  foldGenres,
   countLabel,
   hasMorePages,
   mergeBySlug,
@@ -39,6 +41,8 @@ const genreGroup = document.querySelector<HTMLElement>('#genre-group');
 const genreFilters = document.querySelector<HTMLElement>('#genre-filters');
 const genreNotice = document.querySelector<HTMLElement>('#genre-notice');
 const genreRetry = document.querySelector<HTMLButtonElement>('#genre-retry');
+const genreToggle = document.querySelector<HTMLButtonElement>('#genre-toggle');
+const genreExtra = document.querySelector<HTMLElement>('#genre-extra');
 
 function say(value: string): void {
   if (status) status.textContent = value;
@@ -98,9 +102,22 @@ async function loadGenres(): Promise<void> {
   genreNotice.hidden = result.ok;
   if (!result.ok) return;
   const choices = result.data.tags.filter((tag) => tag.type === 'genre' || tags.includes(tag.slug));
-  genreFilters.replaceChildren(...choices.map(makeChoice));
+  // Plegados: los marcados siempre a la vista; el resto, tras «Ver más».
+  const { visible, hidden } = foldGenres(choices, tags, CATALOG_GENRES_FOLDED);
+  genreFilters.replaceChildren(...visible.map(makeChoice));
+  genreExtra?.replaceChildren(...hidden.map(makeChoice));
+  setGenresOpen(false, hidden.length);
   genreGroup.hidden = choices.length === 0;
   if (retried) (genreFilters.querySelector('input') ?? queryInput)?.focus();
+}
+
+function setGenresOpen(open: boolean, count: number): void {
+  if (!genreToggle || !genreExtra) return;
+  genreToggle.hidden = count === 0;
+  genreExtra.hidden = !open || count === 0;
+  genreToggle.setAttribute('aria-expanded', String(open));
+  genreToggle.dataset['count'] = String(count);
+  genreToggle.textContent = open ? 'Ver menos' : `Ver más (${count})`;
 }
 
 // --- Obras ---
@@ -160,13 +177,24 @@ async function loadNext(button: HTMLButtonElement | null = null): Promise<void> 
   }
   results?.setAttribute('aria-busy', 'false');
   store.loading = false;
+  if (filtered && !scrolled) {
+    scrolled = true;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    results?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  }
 }
+
+// Tras buscar (q o tags), la vista va a los resultados una sola vez, con la primera página pintada.
+let scrolled = false;
 
 if (queryInput) queryInput.value = q;
 if (clear) clear.hidden = !filtered && search.getAll('q').length < 2;
 keepTags();
 const genresReady = loadGenres().catch(() => undefined);
 genreRetry?.addEventListener('click', () => { void loadGenres(); });
+genreToggle?.addEventListener('click', () => {
+  setGenresOpen(genreToggle.getAttribute('aria-expanded') !== 'true', Number(genreToggle.dataset['count'] ?? '0'));
+});
 more?.addEventListener('click', () => { void loadNext(more); });
 retry?.addEventListener('click', () => { void loadNext(retry); });
 

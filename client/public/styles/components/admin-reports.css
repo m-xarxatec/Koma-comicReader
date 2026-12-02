@@ -1,0 +1,37 @@
+/* Pestañas de la sección «Reportes» de /admin (2-dic; components/admin-reports.ts): botones con aria-pressed y el
+   contador de pendientes de cada tipo. */
+.admin-reports__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.admin-reports__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  padding: 0 var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  color: var(--color-text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.admin-reports__tab[aria-pressed="true"] {
+  border-color: var(--color-accent);
+  color: var(--color-text);
+}
+
+.admin-reports__tab:focus-visible {
+  outline: var(--border-width-strong) solid var(--color-focus);
+  outline-offset: var(--space-1);
+}
+
+.admin-reports__count {
+  min-width: 1.5em;
+  color: var(--color-accent-soft);
+  font-weight: 700;
+}

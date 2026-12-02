@@ -133,9 +133,33 @@
   gap: var(--space-3) var(--space-4);
 }
 
+/* «Ver más (N)» / «Ver menos» de los géneros plegados. */
+.catalog-filters__toggle {
+  min-height: var(--touch-target);
+  margin-top: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  background: none;
+  color: var(--color-accent);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.catalog-filters__toggle:focus-visible {
+  outline: var(--focus-ring) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+}
+
+
 @media (hover: hover) {
   .catalog-filters__choice:hover {
     border-color: var(--color-accent);
+  }
+
+  .catalog-filters__toggle:hover {
+    text-decoration: underline;
   }
 }
 

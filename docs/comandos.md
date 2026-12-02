@@ -26,6 +26,7 @@ Todos se ejecutan desde la raíz del repositorio. Los que llevan `sudo` piden la
 | `npm run seed` | Crea las cuentas demo, etiquetas, anuncios y parámetros. Repetirlo no duplica nada |
 | `npm run content:import` | Importa las obras de `content/`. Solo añade lo nuevo |
 | `npm run demo:data` | Datos de demostración del panel del autor (obras, lectores, lecturas, comentarios). Solo BD local: aborta si no lo es |
+| `npm run demo:masivo` | 30 días de uso simulado sobre las obras ya publicadas: 150 cuentas `masivo*@demo.test` (~15 % premium), ~5.000 lecturas, ~600 comentarios, ~800 favoritos, 60 reportes, 14 solicitudes de autor y 3 suspensiones, con su auditoría. No crea obras: antes antedata las importadas con capítulos de hace < 2 días (alta y capítulos repartidos en 45 días, el último hace ≥ 3). Solo BD local; si sus cuentas ya existen sin lecturas, completa (antedatar, lecturas y comentarios); si ya tienen lecturas, no toca nada |
 | `npm run demo:ilustradores` | Solo las 10 cuentas `ilustrador1…10@demo.test` que publican las ilustraciones, sin obras de muestra. Solo BD local; repetirlo no duplica nada |
 | `npm run demo:activity` | Una pasada de la actividad simulada (idea 24), con la app arrancada: seis cuentas `actividad*@demo.test` y tres invitados leen y comentan por la API. Solo en local (`http` y host local); `-- --fast` para probar. Online: `npm run demo:activity:online -- --confirm <host de APP_URL>` |
 
@@ -61,6 +62,8 @@ Se puede repetir: solo entra lo nuevo. Los datos de una obra ya importada (títu
 | `npm run ilustraciones -- --url http://koma.local` | Con la app arrancada para los móviles (apartado 9), no en `localhost:3000` |
 
 Al pasar a otro equipo, o si vacías la BD, no copies (o borra) `comics-inbox/ilustraciones/.koma-subidas.json`: recuerda lo subido y lo saltaría.
+
+**Vídeos de Tutoriales (respaldo sin internet):** `python3 tools/descargar_tutoriales.py` (`--simular`, `--solo ID…`, `--destino`) baja a `./videos` los que falten (necesita `yt-dlp` y `ffmpeg`; si falla, `yt-dlp -U` o `pipx upgrade yt-dlp`). Luego pon `TUTORIAL_VIDEOS_DIR=<ruta absoluta de videos>` en `.env` y reinicia `npm run dev`.
 
 **Tests de los scripts:** `python3 -m unittest discover -s tools -p "test_*.py"` (Windows: `python`).
 

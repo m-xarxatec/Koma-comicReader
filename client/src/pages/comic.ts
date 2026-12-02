@@ -1,5 +1,6 @@
 import { authorLink } from '../components/author-link.js';
 import type { ComicCardDto, TagDto } from '../components/comic-card.js';
+import { reportButton } from '../components/report-dialog.js';
 import { createFavorite, favoriteButton, loadFavorite } from '../components/favorite-button.js';
 import { icon } from '../components/icon.js';
 import { api } from '../services/api.js';
@@ -229,6 +230,7 @@ function renderComic(comic: ComicDto): void {
     const favorite = createFavorite({ title: comic.title, path: comicFavoritePath(slug), state: null });
     actions.append(favoriteButton(favorite, 'outline'));
     void loadFavorite(favorite);
+    actions.append(reportButton({ targetType: 'comic', slug }, `la obra «${comic.title}»`));
   }
   if (body) body.hidden = false;
   void showWithdraw();

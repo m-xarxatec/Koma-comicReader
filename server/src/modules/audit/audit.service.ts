@@ -34,6 +34,11 @@ export const AUDIT_ACTIONS = [
   'illustration.reject',
   'illustration.withdraw',
   'author.update', // fichas de autor (1-dic)
+  'author_request.create', // solicitud para ser autor (2-dic)
+  'author_request.approve',
+  'author_request.reject',
+  'report.resolve', // reportes de contenido (2-dic)
+  'report.dismiss',
   'subscription.start',
   'subscription.renew',
   'subscription.cancel',
@@ -47,7 +52,7 @@ export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 
 // Tablas que aparecen como entity_type. Es también la lista del filtro de la consulta del admin (CU-40): AuditEntry
 // solo acepta estos valores, así que tsc rechaza auditar una entidad que el filtro no ofrecería.
-export const AUDIT_ENTITY_TYPES = ['users', 'comics', 'chapters', 'comments', 'subscriptions', 'settings', 'tags', 'ads', 'illustrations', 'authors'] as const;
+export const AUDIT_ENTITY_TYPES = ['users', 'comics', 'chapters', 'comments', 'subscriptions', 'settings', 'tags', 'ads', 'illustrations', 'authors', 'reports', 'author_requests'] as const;
 export type AuditEntityType = (typeof AUDIT_ENTITY_TYPES)[number];
 
 export interface AuditEntry {

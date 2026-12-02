@@ -155,6 +155,82 @@
   overflow-wrap: anywhere;
 }
 
+/* Canales recomendados: enlaces estáticos a YouTube bajo la lista de vídeos. */
+.tutorials-channels {
+  margin-top: var(--tutorials-intro-margin);
+}
+
+.tutorials-channels__title {
+  margin: 0;
+  font-size: var(--font-size-lg);
+}
+
+.tutorials-channels__lead {
+  margin: var(--space-2) 0 var(--space-4);
+  color: var(--color-text-muted);
+}
+
+.tutorials-channels__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tutorials-channels__link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  height: 100%;
+  padding: var(--space-4) var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition: border-color var(--duration-fast) ease-out, transform var(--duration-fast) ease-out;
+}
+
+.tutorials-channels__link:hover,
+.tutorials-channels__link:focus-visible {
+  border-color: var(--color-secondary);
+  transform: translateY(calc(-1 * var(--space-1)));
+}
+
+.tutorials-channels__avatar {
+  width: 5.5rem;
+  height: 5.5rem;
+  margin-bottom: var(--space-1);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.tutorials-channels__link:hover .tutorials-channels__avatar,
+.tutorials-channels__link:focus-visible .tutorials-channels__avatar {
+  border-color: var(--color-secondary);
+}
+
+.tutorials-channels__name {
+  font-weight: 600;
+}
+
+.tutorials-channels__handle {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tutorials-channels__link { transition: none; }
+  .tutorials-channels__link:hover,
+  .tutorials-channels__link:focus-visible { transform: none; }
+}
+
 @keyframes tutorial-zoom {
   from { transform: scale(var(--tutorials-viewer-start-scale)); }
   to { transform: none; }

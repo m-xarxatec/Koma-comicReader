@@ -11,8 +11,9 @@ Qué hace, obra por obra (cada carpeta o .cbz/.zip de la entrada es una obra):
      sinopsis.txt, ComicInfo.xml) y pregunta en caliente lo que falte; sin terminal, usa valores por
      defecto y sigue. Las respuestas se guardan en <obra>/koma-ficha.json (o <obra>.koma-ficha.json junto
      a un .cbz) para no repetirlas.
-  5. Comprueba cada imagen con las reglas de RN-10 (JPG, PNG o WebP por firma, 5 MB, 150 por capítulo):
-     un capítulo con una imagen mala se omite con su motivo y el resto sigue.
+  5. Comprueba cada imagen con las reglas de RN-10 (JPG, PNG o WebP por firma, 5 MB):
+     un capítulo con una imagen mala se omite con su motivo y el resto sigue. Un capítulo de más de
+     150 páginas se divide en partes iguales (capítulos consecutivos; los siguientes se renumeran).
   5b. Obras +18 (por el nombre de la carpeta, por una carpeta «+18» que las agrupa, por la ficha o con
      --adultos): se confirman y se apartan en content-adultos/ con isAdult: true, nunca en content/. No se
      importan: Koma no las admite hoy (RN-17, CHECK comics_adult_not_approved; la sección +18 es de fase 3).
@@ -708,10 +709,47 @@ def _load_pages(directory: Path, label: str, allow_nested: bool = True) -> _Chap
 
     if load.pages:
         load.warnings.extend(f'{label}: {w}' for w in analyze_pages([p.path.name for p in load.pages]))
-    if len(load.pages) > MAX_PANELS_PER_CHAPTER:
-        load.errors.append(f'{label}: tiene {len(load.pages)} páginas y el máximo es {MAX_PANELS_PER_CHAPTER} por capítulo '
-                           f'(pártelo en dos carpetas de capítulo).')
     return load
+
+
+def split_sizes(total: int) -> list[int]:
+    """Reparte `total` páginas en ceil(total/150) partes lo más iguales posible, en orden (RN-10)."""
+    parts = max(1, -(-total // MAX_PANELS_PER_CHAPTER))
+    size, extra = divmod(total, parts)
+    return [size + (1 if i < extra else 0) for i in range(parts)]
+
+
+def split_long_chapters(scan: ComicScan) -> None:
+    """Divide los capítulos de más de 150 páginas en capítulos consecutivos y renumera los siguientes."""
+    if all(len(c.pages) <= MAX_PANELS_PER_CHAPTER for c in scan.chapters):
+        return
+    ficha_titles: dict[int, str] = scan.ficha.get('chapters', {}) or {}
+    result: list[Chapter] = []
+    new_titles: dict[int, str] = {}
+    for chapter in scan.chapters:
+        base_title = ficha_titles.get(chapter.number) or chapter.title
+        sizes = split_sizes(len(chapter.pages))
+        first = len(result) + 1
+        if len(sizes) == 1:
+            if chapter.number in ficha_titles:
+                new_titles[first] = ficha_titles[chapter.number]
+            result.append(Chapter(first, chapter.title, chapter.source, chapter.pages))
+            continue
+        start = 0
+        for k, size in enumerate(sizes, 1):
+            title = f'{base_title} (parte {k})' if base_title else f'Parte {k}'
+            result.append(Chapter(first + k - 1, title, chapter.source, chapter.pages[start:start + size]))
+            if chapter.number in ficha_titles:
+                new_titles[first + k - 1] = title
+            start += size
+        detail = ', '.join(f'capítulo {first + k} con {size} páginas' for k, size in enumerate(sizes))
+        scan.warnings.append(f'Obra «{scan.name}»: el capítulo {chapter.number} tiene {len(chapter.pages)} páginas '
+                             f'(máximo {MAX_PANELS_PER_CHAPTER}); dividido en {len(sizes)} partes: {detail}. Los siguientes se '
+                             f'renumeran: si la obra ya estaba importada con la numeración antigua, usa '
+                             f'`-- --replace <slug>:<n>,…` con los capítulos afectados.')
+    scan.chapters = result
+    if ficha_titles:
+        scan.ficha['chapters'] = new_titles
 
 
 def _collect_chapter_dirs(directory: Path, work_dir: Path, scan: ComicScan, depth: int = 0) -> list[tuple[ChapterName, Path]]:
@@ -822,6 +860,7 @@ def scan_comic(comic_dir: Path, asker: Asker, work_dir: Path) -> ComicScan:
             continue
         scan.chapters.append(Chapter(number, parsed.title, directory, load.pages))
 
+    split_long_chapters(scan)
     scan.cover = _pick_cover(scan, covers, asker)
     return scan
 

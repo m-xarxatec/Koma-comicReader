@@ -42,3 +42,25 @@ export const discardUpload: ErrorRequestHandler = async (err, req, _res, next) =
   if (req.file?.path) await rm(req.file.path, { force: true });
   next(err);
 };
+
+// Solicitud para ser autor (2-dic): de 1 a 3 páginas de muestra en el campo `images` y seis textos que zod valida
+// después. El temporal de cada archivo lo borra siempre el servicio (o discardAuthorRequestUpload si algo falla antes).
+export const AUTHOR_REQUEST_TEXT_FIELDS: readonly string[] = ['artistName', 'motivation', 'portfolioUrl', 'comicTitle', 'synopsis', 'genre'];
+export const AUTHOR_REQUEST_FILES_MAX = 3; // = AUTHOR_REQUEST_SAMPLES_MAX (config/limits.ts)
+
+export const uploadAuthorRequest = multer({
+  storage: multer.diskStorage({ destination: (_req, _file, cb) => cb(null, os.tmpdir()) }),
+  limits: {
+    fileSize: MAX_IMAGE_BYTES,
+    files: AUTHOR_REQUEST_FILES_MAX,
+    fields: AUTHOR_REQUEST_TEXT_FIELDS.length,
+    fieldSize: ILLUSTRATION_FIELD_BYTES * 2,
+    parts: AUTHOR_REQUEST_TEXT_FIELDS.length + AUTHOR_REQUEST_FILES_MAX,
+  },
+}).array('images', AUTHOR_REQUEST_FILES_MAX);
+
+export const discardAuthorRequestUpload: ErrorRequestHandler = async (err, req, _res, next) => {
+  const files = Array.isArray(req.files) ? req.files : [];
+  await Promise.all(files.map((file) => rm(file.path, { force: true })));
+  next(err);
+};

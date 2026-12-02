@@ -1,5 +1,6 @@
 import { api } from '../services/api.js';
 import { getMe } from '../services/auth.js';
+import { reportButton } from './report-dialog.js';
 import { bindForm, COMMENT_BODY_MAX, commentProblem, textLength } from '../utils/validate.js';
 
 // Comentarios por viñeta (CU-05, CU-13; RN-11) y compartir viñeta (CU-06) en el lector. El HTML del <dialog>
@@ -146,6 +147,8 @@ export function createCommentPanel(options: CommentPanelOptions): CommentPanel |
       remove.textContent = 'Eliminar mi comentario';
       remove.addEventListener('click', () => { void removeComment(comment, item, remove); });
       item.append(remove);
+    } else {
+      item.append(reportButton({ targetType: 'comment', targetId: comment.id }, `el comentario de ${comment.authorName}`));
     }
     return item;
   }

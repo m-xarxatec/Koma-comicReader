@@ -159,3 +159,18 @@ export function canEditOwnAuthor(user: PermissionSubject): boolean {
 export function canChangeAuthorKind(user: PermissionSubject, author: AuthorOwnership): boolean {
   return isAdmin(user) && author.userId === null;
 }
+
+// --- Reportes de contenido (2-dic) ---
+
+// Reporta cualquier cuenta con sesión (activa: la sesión ya lo exige) salvo el admin, que modera; nunca su propio
+// contenido (`ownerId`: quien escribió el comentario, autor de la obra o de la ilustración; NULL = obra importada).
+export function canReport(user: PermissionSubject, target: { ownerId: number | null }): boolean {
+  return !isAdmin(user) && target.ownerId !== user.id;
+}
+
+// --- Solicitud para ser autor (2-dic) ---
+
+// Pide el rol de autor una cuenta con sesión que aún no es autor; el admin nunca es autor (D7).
+export function canRequestAuthorRole(user: PermissionSubject): boolean {
+  return !isAdmin(user) && !user.isAuthor;
+}
